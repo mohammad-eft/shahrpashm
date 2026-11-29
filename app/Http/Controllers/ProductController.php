@@ -26,12 +26,13 @@ class ProductController extends Controller
         $validated = $request->validate(
             [
                 'title' => ['required'],
-                'mainImage' => ['max:100'],
+                'mainImage' => ['max:100' , 'required'],
                 'gallery.*' => ['max:500'],
             ],
             [
                 'title.required' => 'پر کردن این فیلد الزامی است.',
                 'mainImage.max' => 'حجم فایل نباید بیشتر از 100 کیلوبایت باشد.',
+                'mainImage.required' => 'پر کردن این فیلد الزامی است.',
                 'gallery.*.max' => 'حجم کل فایل ها نباید بیشتر از 500 کیلوبایت باشد.',
             ]
         );

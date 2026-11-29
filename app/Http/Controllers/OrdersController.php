@@ -134,7 +134,7 @@ class OrdersController extends Controller
             }
         }
 
-        return redirect('/')->with('clearStorage', true);
+        return to_route('checkout')->with('clearStorage', true);
     }
     public function index()
     {
