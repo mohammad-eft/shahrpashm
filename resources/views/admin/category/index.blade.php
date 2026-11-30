@@ -10,9 +10,19 @@
     <div class="w-11/12 mx-auto flex flex-col pb-4">
         <div class="bg-white rounded-lg">
             <h2 class="text-lg font-bold text-gray-800 p-4 text-center">لیست دسته بندی ها</h2>
+
+
+            <div class="w-11/12 md:w-1/2 mx-auto px-2 pb-5">
+                <input
+                    type="text"
+                    id="categorySearch"
+                    placeholder="جستجو در دسته‌بندی‌ها..."
+                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-500 transition"
+                >
+            </div>
             {{-- <form class="flex flex-col gap-5 w-10/12 mx-auto" action="{{ route('category.deleteAll') }}" method="post"> --}}
             {{-- @csrf --}}
-            <div class="w-full flex flex-row justify-between items-center mb-5">
+            {{-- <div class="w-full flex flex-row justify-between items-center mb-5">
                 <div class="flex flex-row items-center gap-3">
                     <input type="checkbox" id="all" onchange="checkAll()">
                     <label for="all" class="text-gray-700 text-xs">انتخاب همه</label>
@@ -27,7 +37,7 @@
                         </svg>
                     </button>
                 </div>
-            </div>
+            </div> --}}
             <div class="w-full shadow-md [&::-webkit-scrollbar]:hidden lg:overflow-visible overflow-x-auto">
                 <div class="w-full min-w-[550px] h-120 max-h-120 overflow-auto">
                     <div class="w-full grid grid-cols-9 divide-x divide-slate-400 sticky top-0 z-1">
@@ -52,7 +62,8 @@
                             $i = 1;
                         @endphp
                         @foreach ($categories as $category)
-                            <div class="w-full grid grid-cols-9 divide-x divide-slate-400 py-4">
+                            <div class="category-row w-full grid grid-cols-9 divide-x divide-slate-400 py-4"
+                            data-search="{{ $category->title }} @foreach ($category->children as $child) {{ $child->title }} @endforeach">
                                 <div
                                     class="p-1 lg:p-3 text-xs lg:text-sm h-full flex items-center justify-center  text-center text-gray-900">
                                     <div class="w-10 lg:w-full flex items-center justify-center gap-2">
@@ -78,20 +89,16 @@
                                 </div>
                                 <div
                                     class="p-1 lg:p-3 text-xs lg:text-sm h-full flex items-center justify-center text-gray-900 text-center col-span-2 relative">
-                                    @if (count($category->children))
-                                        <span
-                                            class="block w-30 lg:w-full font-bold text-blue-500 hover:text-blue-600 cursor-pointer subCats">مشاهده</span>
-                                        <ul
-                                            class="absolute w-full top-15 bg-white right-0 max-h-0 transition-all duration-300 flex flex-col items-center divide-y divide-gray-300 opacity-0 invisible border border-gray-300 rounded-sm z-555">
-                                            <div class="w-full overflow-auto max-h-60">
-                                                @foreach ($category->children as $child)
-                                                    <li class="w-full py-2">{{ $child->title }}</li>
-                                                @endforeach
-                                            </div>
-                                        </ul>
+                                    @if ($category->children->count())
+                                        <div class="w-full flex flex-col items-center gap-1">
+                                            @foreach ($category->children as $child)
+                                                <span class="text-xs text-gray-700 bg-gray-100 rounded-md px-3 py-1.5 w-11/12 text-center">
+                                                    {{ $child->title }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     @else
-                                        <span
-                                            class="block w-30 lg:w-full font-bold text-blue-500 hover:text-blue-600 cursor-pointer">-</span>
+                                        <span class="text-gray-400">-</span>
                                     @endif
                                 </div>
                                 <div class="col-span-2 flex items-center">
@@ -429,6 +436,20 @@
                 showSinglePopup.classList.add('opacity-0', 'invisible')
             }
         }
+
+        document.getElementById('categorySearch').addEventListener('input', function () {
+            let searchValue = this.value.trim().toLowerCase();
+
+            document.querySelectorAll('.category-row').forEach(function (category) {
+                let categoryInfo = category.getAttribute('data-search').toLowerCase();
+
+                if (categoryInfo.includes(searchValue)) {
+                    category.style.display = '';
+                } else {
+                    category.style.display = 'none';
+                }
+            });
+        });
     </script>
 
 @endsection
