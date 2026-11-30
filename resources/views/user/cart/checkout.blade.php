@@ -1,6 +1,11 @@
 @extends('app.document')
 @section('title', 'پرداخت')
 @section('content')
+@session('clearStorage')
+    <script>
+        localStorage.clear();
+    </script>
+@endsession
     <style>
         .card-glow {
             box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
@@ -18,10 +23,79 @@
             letter-spacing: 0.06em;
         }
     </style>
-    
-    <div class="fixed z-9999 top-20 lg:left-10 lg:translate-x-0 left-1/2 translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-2 border-red-500 transition-all duration-300 @if(!session('clearStorage')) invisible opacity-0 @endif" id="setOrderMessage">
-        محصول با موفقیت ثبت شد
+
+@if(session('clearStorage'))
+<div id="successModal"
+    class="fixed inset-0 z-[99999] flex items-center justify-center bg-[#101827]/60 backdrop-blur-md px-4">
+
+    <div class="relative w-full max-w-md overflow-hidden rounded-[28px] bg-white shadow-2xl">
+
+        {{-- نوار تزئینی بالای مودال --}}
+        <div class="h-1.5 w-full bg-gradient-to-l from-[#1E3F34] via-[#6AA28D] to-[#D5E6DC]"></div>
+
+        <div class="px-7 pt-9 pb-8 text-center sm:px-9">
+
+            {{-- آیکون موفقیت --}}
+            <div class="relative mx-auto mb-7 flex h-24 w-24 items-center justify-center">
+
+                <div class="absolute inset-0 rounded-full bg-[#EAF3EE]"></div>
+
+                <div class="absolute inset-2 rounded-full border border-[#D5E6DC]"></div>
+
+                <div class="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#1E3F34] shadow-lg shadow-[#1E3F34]/20">
+
+                    <svg class="h-9 w-9 text-white" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2.5"
+                            d="M5 13l4 4L19 7"/>
+                    </svg>
+
+                </div>
+            </div>
+
+            {{-- عنوان --}}
+            <span class="mb-3 inline-block rounded-full bg-[#EAF3EE] px-4 py-1.5 text-xs font-semibold text-[#1E3F34]">
+                ثبت سفارش موفق
+            </span>
+
+            <h2 class="mb-4 text-xl font-extrabold text-[#1E3F34] sm:text-2xl">
+                خریدت با موفقیت انجام شد!
+            </h2>
+
+            <p class="mx-auto mb-8 max-w-[300px] text-sm leading-8 text-gray-500">
+                از اینکه شهرپشم رو برای خریدت انتخاب کردی، ممنونیم.
+                سفارش شما ثبت شده و به‌زودی مراحل آماده‌سازی اون آغاز می‌شه.
+            </p>
+
+            {{-- جداکننده --}}
+            <div class="mb-7 flex items-center gap-3">
+                <div class="h-px flex-1 bg-gray-100"></div>
+                <span class="text-xs text-gray-400">از خریدت لذت ببر 🌿</span>
+                <div class="h-px flex-1 bg-gray-100"></div>
+            </div>
+
+            {{-- دکمه بازگشت --}}
+            <a href="{{ route('home') }}"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E3F34] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1E3F34]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#294F41] hover:shadow-xl">
+
+                <span>بازگشت به صفحه اصلی</span>
+
+                <svg class="h-4 w-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+
+            </a>
+
+        </div>
     </div>
+</div>
+@endif
+
     <form action="{{ route('order.store') }}" method="POST" enctype="multipart/form-data"
         class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
 
