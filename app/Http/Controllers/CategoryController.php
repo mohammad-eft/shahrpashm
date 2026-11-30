@@ -50,13 +50,13 @@ class CategoryController extends Controller
     }
     public function adminIndex()
     {
-        $cats = category::all();
-        // $logo = logo::first();
+        $cats = category::with('children')->where('parent_id', 0)->get();
+
         $setting = homeSetting::document();
+
         return view('admin.category.index', [
             'categories' => $cats,
-            // 'logo' => $logo
-            'setting'=>$setting
+            'setting' => $setting
         ]);
     }
     public function showChildren($param)

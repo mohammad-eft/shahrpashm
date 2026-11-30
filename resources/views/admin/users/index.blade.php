@@ -5,7 +5,23 @@
     <div class="bg-white rounded-lg">
 
         <h2 class="text-lg font-bold text-gray-800 p-4 text-center">لیست کاربران</h2>
+        <div class="w-10/12 mx-auto mt-4 mb-5">
+            <div class="relative">
+                <input
+                    type="text"
+                    id="userSearch"
+                    placeholder="جستجو بر اساس نام یا شماره تلفن..."
+                    class="w-full border border-gray-200 rounded-xl py-3 pr-11 pl-4 text-sm outline-none focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20 transition"
+                >
 
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m21 21-4.35-4.35M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z" />
+                </svg>
+            </div>
+        </div>
         <div class="flex flex-col gap-5">
             <div class="w-10/12 mx-auto shadow-md rounded mb-5 overflow-x-auto [&::-webkit-scrollbar]:hidden">
                 <div class="w-full flex flex-row lg:grid lg:grid-cols-9 items-center divide-x divide-[#f1f1f4] sticky -top-5">
@@ -32,7 +48,7 @@
                     @endphp
 
                     @foreach ($users as $user)
-                    <div class="w-full flex flex-row lg:grid lg:grid-cols-9 items-center divide-x divide-[#f1f1f4]">
+                    <div class="user-row w-full flex flex-row lg:grid lg:grid-cols-9 items-center divide-x divide-[#f1f1f4]">
                         <div class="p-1 lg:p-3 text-xs lg:text-sm h-full flex items-center justify-center text-gray-900 text-center">
                             <span class="block w-20 lg:w-full">{{ $i }}</span>
                         </div>
@@ -96,5 +112,22 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById('userSearch').addEventListener('input', function () {
+        let searchValue = this.value.trim().toLowerCase();
+
+        document.querySelectorAll('.user-row').forEach(function (row) {
+            let userName = row.children[1].innerText.toLowerCase();
+            let userPhone = row.children[2].innerText.toLowerCase();
+
+            if (userName.includes(searchValue) || userPhone.includes(searchValue)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
 
 @endsection

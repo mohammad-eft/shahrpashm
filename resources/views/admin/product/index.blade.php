@@ -10,9 +10,27 @@
 <div class="w-full flex flex-col pb-4">
     <div class="bg-white rounded-lg">
         <h2 class="text-lg font-bold text-gray-800 p-4 text-center">لیست محصولات</h2>
+        
+        <div class="w-11/12 mx-auto mt-2 mb-5">
+            <div class="relative">
+                <input
+                    type="text"
+                    id="productSearch"
+                    placeholder="جستجوی نام محصول، خلاصه یا دسته‌بندی..."
+                    class="w-full bg-white border border-gray-200 rounded-xl py-3 pr-11 pl-4 text-sm outline-none focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20 transition"
+                >
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m21 21-4.35-4.35M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z" />
+                </svg>
+            </div>
+        </div>
         {{-- <form class="flex flex-col gap-5" action="{{ route('product.deleteAll') }}" method="post"> --}}
         {{-- @csrf --}}
-        <div class="w-full flex flex-row justify-between items-center mb-5">
+        {{-- <div class="w-full flex flex-row justify-between items-center mb-5">
             <div class="flex flex-row items-center gap-3">
                 <input type="checkbox" id="all" onchange="checkAll()">
                 <label for="all" class="text-gray-700 text-xs">انتخاب همه</label>
@@ -27,7 +45,7 @@
                     </svg>
                 </button>
             </div>
-        </div>
+        </div> --}}
         <div class="w-full shadow-md [&::-webkit-scrollbar]:hidden lg:overflow-visible overflow-x-auto">
             <div class="w-full min-w-[620px] h-120 max-h-120 overflow-auto">
                 <div class="w-full grid grid-cols-12 divide-x divide-slate-400 sticky top-0 z-1">
@@ -55,7 +73,8 @@
                     $i = 1;
                     @endphp
                     @foreach ($products as $product)
-                    <div class="w-full grid grid-cols-12 divide-x divide-slate-400 py-4">
+                    <div class="product-row w-full grid grid-cols-12 divide-x divide-slate-400 py-4"
+                    data-search="{{ $product->title }} {{ $product->summary }} @foreach ($product['categories'] as $category) {{ $category['title'] }} @endforeach">
                         <div
                             class="p-1 lg:p-3 text-xs lg:text-sm h-full flex items-center justify-center text-center text-gray-900">
                             <div class="w-10 lg:w-full flex items-center justify-center gap-2">
@@ -487,6 +506,26 @@
             }
         }
     }
+
+
+    document.getElementById('productSearch').addEventListener('input', function () {
+
+        let searchValue = this.value.trim().toLowerCase();
+
+        document.querySelectorAll('.product-row').forEach(function (product) {
+
+            let productInfo = product.getAttribute('data-search').toLowerCase();
+
+            if (productInfo.includes(searchValue)) {
+                product.style.display = '';
+            } else {
+                product.style.display = 'none';
+            }
+
+        });
+
+    });
+
 </script>
 <script src="{{ url('assets/js/attribute.js') }}"></script>
 <script src="{{ asset('assets/js/checkAll.js') }}"></script>

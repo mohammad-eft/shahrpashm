@@ -42,15 +42,25 @@
             <h2 class="text-md font-bold text-(--primary-text-color)">لیست سفارشات</h2>
             <span class="text-xs text-(--secondary-text-color)">مدیریت و مشاهده سفارشات</span>
         </div>
-        <button
-            class="flex flex-row items-center justify-center gap-2 px-3 py-1.5 rounded-md border-1 border-gray-200 bg-white cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="size-4 fill-(--primary-text-color)" viewBox="0 0 512 512">
-                <path
-                    d="M0 73.7C0 50.7 18.7 32 41.7 32H470.3c23 0 41.7 18.7 41.7 41.7c0 9.6-3.3 18.9-9.4 26.3L336 304.5V447.7c0 17.8-14.5 32.3-32.3 32.3c-7.3 0-14.4-2.5-20.1-7l-92.5-73.4c-9.6-7.6-15.1-19.1-15.1-31.3V304.5L9.4 100C3.3 92.6 0 83.3 0 73.7zM55 80L218.6 280.8c3.5 4.3 5.4 9.6 5.4 15.2v68.4l64 50.8V296c0-5.5 1.9-10.9 5.4-15.2L457 80H55z" />
-            </svg>
-            <span class="text-xs font-bold text-(--primary-text-color)">فیلتر</span>
-        </button>
+        
     </div>
+    <div class="w-full md:w-1/2 lg:w-1/3 mt-2">
+    <div class="relative">
+        <input
+            type="text"
+            id="orderSearch"
+            placeholder="جستجو شماره سفارش، نام مشتری، تلفن..."
+            class="w-full bg-white border border-gray-200 rounded-xl py-3 pr-11 pl-4 text-sm outline-none focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20 transition"
+        >
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="m21 21-4.35-4.35M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z" />
+        </svg>
+    </div>
+</div>
 
    
 <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -89,7 +99,8 @@
                         $i++;
                     @endphp
 
-                    <tr class="hover:bg-gray-50 orders">
+                    <tr class="hover:bg-gray-50 orders order-search-item"
+                        data-search="{{ $order->order_code }} {{ $order->user->name }} {{ $order->user->family }} {{ $order->user->phoneNumber }} {{ $order->date }} {{ $order->time }} {{ $order->state->title }} {{ $order->state->admin_title }}">
                         <td class="px-2 py-3 text-center font-medium whitespace-nowrap">
                             {{ $i }}
                         </td>
@@ -303,7 +314,8 @@
 $i++;
 @endphp
 
-<div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3 orders">
+<div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3 orders order-search-item"
+    data-search="{{ $order->order_code }} {{ $order->user->name }} {{ $order->user->family }} {{ $order->user->phoneNumber }} {{ $order->date }} {{ $order->time }} {{ $order->state->title }} {{ $order->state->admin_title }}">
     <div class="flex justify-between items-start">
         <div>
             <p class="text-sm text-gray-500 mt-1">{{ $i }}</p>
@@ -607,6 +619,24 @@ $i++;
     function closeReceipt() {
         receiptBlock.classList.add('invisible', 'opacity-0')
     }
+    
+    document.getElementById('orderSearch').addEventListener('input', function () {
+
+    let searchValue = this.value.trim().toLowerCase();
+
+    document.querySelectorAll('.order-search-item').forEach(function (order) {
+
+        let orderInfo = order.getAttribute('data-search').toLowerCase();
+
+        if (orderInfo.includes(searchValue)) {
+            order.style.display = '';
+        } else {
+            order.style.display = 'none';
+        }
+
+    });
+
+});
 </script>
 
 
