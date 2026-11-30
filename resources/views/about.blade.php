@@ -45,57 +45,101 @@
 
 <div class="bg-white text-slate-800">
 
-<!-- Top Bar -->
-<div class="bg-brand text-white text-center text-xs sm:text-sm py-2 px-4">
-    هر کتاب کوچک، شروع یک ایده بزرگ است 🌱
-</div>
 
 <!-- Header -->
 
 
 <main>
 
-    <!-- Hero -->
-    <section id="about" class="bg-cream overflow-hidden">
-        <div class="container-x grid lg:grid-cols-2 items-stretch">
-            <div class="py-14 sm:py-20 lg:py-24 flex flex-col justify-center">
-                <div class="flex items-center gap-3 mb-5">
-                    <span class="w-12 h-[3px] bg-brand rounded-full"></span>
-                    <span class="text-brand font-semibold">{{ $aboutUs->title }}</span>
-                </div>
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.35] text-slate-900">
+    
+<!-- Hero -->
+<section id="about" class="bg-cream overflow-hidden py-12 sm:py-16 lg:py-20">
+    <div class="container-x">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+            <!-- Right: About Text -->
+            <div class="order-2 lg:order-1 text-right">
+
+                
+
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.7] text-slate-900">
                     درباره ما
                 </h1>
-                {{-- <p class="mt-5 text-lg sm:text-xl font-medium leading-9 text-slate-700">
-                    ما اینجا هستیم تا کتاب، بخشی از زندگی شما باشد.
-                </p> --}}
-                <p class="mt-4 text-sm sm:text-base leading-8 text-slate-600 max-w-xl">
-                   {{ $aboutUs->description }}
+
+                <h2 class="mt-4 text-xl sm:text-2xl font-bold text-brand leading-relaxed">
+                    {{ $aboutUs->title }}
+                </h2>
+
+                <p class="mt-6 text-sm sm:text-base leading-9 text-slate-600 text-justify whitespace-pre-line">
+                    {{ $aboutUs->description }}
                 </p>
-                {{-- <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="#story" class="px-6 py-3 rounded-xl bg-brand text-white font-semibold hover:bg-brandDark transition">
-                        داستان ما
-                    </a>
-                    <a href="#values" class="px-6 py-3 rounded-xl border border-brand/30 text-brand font-semibold hover:bg-white transition">
-                        ارزش‌های ما
-                    </a>
-                </div> --}}
+
+                <div class="mt-8 flex items-center gap-3">
+                    <span class="w-12 h-1 rounded-full bg-brand"></span>
+                    <span class="w-3 h-1 rounded-full bg-brand/30"></span>
+                    <span class="w-2 h-1 rounded-full bg-brand/20"></span>
+                </div>
+
             </div>
 
-            <div class="hero-image relative overflow-hidden rounded-b-[35px] lg:rounded-b-none lg:rounded-r-[35px]">
-                <img
-                        src="{{asset('img/about-page-reference.webp')}}"
-                        alt="کتاب‌ها و فضای مطالعه"
-                        class="absolute inset-0 w-full h-full object-cover"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent"></div>
-                <div class="absolute bottom-6 right-6 left-6 glass rounded-2xl p-5 shadow-soft">
-                    <p class="font-bold text-slate-800">برای هر سلیقه، یک کتاب خوب</p>
-                    <p class="text-sm text-slate-600 mt-1">انتخابی ساده برای شروع یک تجربه تازه.</p>
+
+            <!-- Left: Image -->
+            <div class="order-1 lg:order-2 relative">
+
+                <div class="relative rounded-[30px] overflow-hidden bg-softGreen p-3 sm:p-4 shadow-soft">
+
+                    @if($aboutUs->image)
+
+                        <div class="relative overflow-hidden rounded-[22px] h-[300px] sm:h-[400px] lg:h-[460px]">
+
+                            <img
+                                src="{{ asset('storage/' . $aboutUs->image) }}"
+                                alt="{{ $aboutUs->image_title }}"
+                                class="w-full h-full object-cover"
+                            >
+
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+
+                            <!-- Image Text -->
+                            <div class="absolute bottom-0 right-0 left-0 p-6 sm:p-8 text-white">
+
+                                @if($aboutUs->image_title)
+                                    <h3 class="text-xl sm:text-2xl font-extrabold leading-relaxed">
+                                        {{ $aboutUs->image_title }}
+                                    </h3>
+                                @endif
+
+                                @if($aboutUs->image_subtitle)
+                                    <p class="mt-2 text-sm sm:text-base text-white/90 leading-7">
+                                        {{ $aboutUs->image_subtitle }}
+                                    </p>
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    @else
+
+                        <div class="h-[300px] sm:h-[400px] lg:h-[460px] rounded-[22px] bg-[#E3EDE0] flex items-center justify-center">
+                            <span class="text-slate-500 text-sm">تصویری برای نمایش ثبت نشده است.</span>
+                        </div>
+
+                    @endif
+
                 </div>
+
+                <!-- Decorative Element -->
+                <div class="absolute -bottom-4 -left-4 w-20 h-20 rounded-3xl bg-brand/10 -z-10"></div>
+
             </div>
+
         </div>
-    </section>
+
+    </div>
+</section>
+
 
     <!-- Why -->
     {{-- <section class="py-16 sm:py-20">

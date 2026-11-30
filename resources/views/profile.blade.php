@@ -93,9 +93,9 @@
                         <span class="text-gray-500 text-sm">شماره تلفن</span>
                         <div class="flex items-center gap-2">
                             <span class="text-gray-800 font-medium">{{ $user->phoneNumber ?? 'ثبت نشده' }}</span>
-                            @if($user->phoneNumber)
+                            {{-- @if($user->phoneNumber)
                             <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">تایید شده</span>
-                            @endif
+                            @endif --}}
                         </div>
                     </div>
 

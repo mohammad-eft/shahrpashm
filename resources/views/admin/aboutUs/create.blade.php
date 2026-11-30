@@ -1,111 +1,274 @@
 @extends('admin.app.dashboard')
-@section('title', 'ایجاد درباره ما')
+
+@section('title', 'شهرپشم | درباره ما')
+
 @section('content')
 
-    <div class="absolute top-0 opacity-0 invisible right-1/2 translate-x-1/2 w-2/3 lg:w-1/3 bg-white rounded-lg shadow-md transition-all duration-500"
-         id="message">
-        <div class="relative">
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="size-4 absolute top-1/2 -translate-y-1/2 right-3 cursor-pointer" onclick="showMessage('close')"
-                 viewBox="0 0 384 512">
-                <path
-                        d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>
-            </svg>
+<div id="message" class="fixed top-[-100px] left-1/2 -translate-x-1/2 z-[200] transition-all duration-500">
+    <div class="bg-white rounded-xl shadow-lg px-5 py-3"></div>
+</div>
 
-        </div>
-    </div>
+<div class="w-full px-3 lg:px-6 py-6">
 
-    <div class="text-center mb-4">
-        <h1 class="text-lg font-bold text-gray-800">
-            ایجاد صفحه درباره ما
-        </h1>
-    </div>
-    <form action="{{ route('aboutUs.updateOrcreate') }}" method="post" id="form">
-        @csrf
-        @if($aboutUs)
-            <input type="hidden" name="id" value="{{$aboutUs->id}}">
-        @endif
-        <div class="min-h-screen flex items-start justify-center">
-            <div class="bg-white rounded-2xl shadow-md p-3 w-full lg:w-3/4">
-                <div class="text-center mb-4">
-                    <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-3 my-4">
-                        <div class="w-full flex flex-col gap-3 itmes-center max-md:flex-col max-md:gap-1">
-                            <label for="title" class="w-30 text-sm mb-1 mt-2.5 flex">عنوان</label>
-                            <div
-                                    class="rounded-lg focus:border-none focus:outline-none focus:bg-[#F1F1F4] bg-[#F9F9F9] text-[#99A1B7] w-full flex">
-                                <input class="p-4 w-full focus:outline-none text-sm font-bold mr-2" type="text"
-                                       name='title' placeholder="عنوان" title="عنوان" value="{{ $aboutUs?->title }}"
-                                       id="title">
-                            </div>
-                        </div>
-                        <div class="w-full flex flex-col gap-3 itmes-center max-md:flex-col max-md:gap-1 lg:col-span-2">
-                            <label class="w-30 text-sm mb-1 mt-2.5 flex">توضیحات</label>
-                            <div
-                                    class="rounded-lg focus:border-none focus:outline-none focus:bg-[#F1F1F4] bg-[#F9F9F9] text-[#99A1B7] w-full flex">
-                                    <textarea class="p-4 w-full focus:outline-none text-sm font-bold mr-2"
-                                              type="text" name='description' placeholder="توضیحات"
-                                              title="توضیحات">{{ $aboutUs?->description }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="w-full text-center">
-                        <button type="button" onclick="showText(this)"
-                                class="active:bg-[#0080e5] mt-2 bg-[#03A9F4] text-white p-3 max-md:p-2 rounded-md hover:bg-blue-700 transition duration-200 font-medium cursor-pointer">
-                            ثبت
-                        </button>
-                    </div>
-                </div>
+    <div class="bg-white rounded-3xl shadow-lg border border-[#EAE6D9] overflow-hidden">
+
+        {{-- Header --}}
+        <div class="bg-[#EAF0E7] px-6 py-6 lg:px-8 flex items-center gap-4 border-b border-[#DCE5D8]">
+            <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-sm">
+                <svg class="w-7 h-7 text-[#42634F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 6.5c-4.5 0-8 2.5-8 5.5s3.5 5.5 8 5.5 8-2.5 8-5.5-3.5-5.5-8-5.5Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                        d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+                </svg>
+            </div>
+
+            <div>
+                <h1 class="text-xl lg:text-2xl font-black text-[#294A38]">
+                    مدیریت صفحه درباره ما
+                </h1>
+                <p class="text-sm text-[#718574] mt-1">
+                    اطلاعات و محتوای معرفی فروشگاه را ویرایش کنید.
+                </p>
             </div>
         </div>
-    </form>
-    <script>
-        let message = document.getElementById('message')
-        let element = document.createElement('div')
-        element.classList = "text-sm font-bold flex flex-row items-center justify-center py-3 gap-2 lg:gap-3"
 
-        function showText(el) {
-            let title = document.getElementById('title');
-            if (title.value === '') {
-                element.innerHTML = `
-                            <span class="text-red-500">!</span>
-                            <span>لطفا یک عنوان وارد کنید.</span>
-                        `
-                message.children[0].appendChild(element)
-                showMessage('open')
-                setTimeout(() => {
-                    showMessage('close')
-                }, 2000)
-            } else {
-                document.forms[0].submit()
-                element.innerHTML = `
-                            <span class="text-red-500">!</span>
-                            <span>لطفا صبر کنید.</span>
-                        `
-                message.children[0].appendChild(element)
-                showMessage('open')
-                el.setAttribute('disabled', true)
-                el.classList.remove('cursor-pointer')
-                el.classList.add('cursor-no-drop')
-                setTimeout(() => {
-                    showMessage('close')
-                }, 3000)
-            }
+        <form action="{{ route('aboutUs.updateOrcreate') }}"
+              method="post"
+              id="form"
+              enctype="multipart/form-data"
+              class="p-5 lg:p-8">
+
+            @csrf
+
+            @if($aboutUs)
+                <input type="hidden" name="id" value="{{ $aboutUs->id }}">
+            @endif
+
+            {{-- Main information --}}
+            <div class="rounded-2xl border border-[#E8E2D3] overflow-hidden mb-7">
+
+                <div class="bg-[#F7F4EA] px-5 py-4 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#E9EEDC] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-[#647449]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M4 6h16M4 12h16M4 18h10"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-[#354C3C]">اطلاعات اصلی</h2>
+                        <p class="text-xs text-[#8B8B76] mt-1">عنوان و توضیحات صفحه درباره ما</p>
+                    </div>
+                </div>
+
+                <div class="p-5 lg:p-6 grid grid-cols-1 gap-5">
+
+                    <div>
+                        <label for="title" class="block text-sm font-bold text-[#405444] mb-2">
+                            عنوان صفحه
+                            <span class="text-red-500">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="title"
+                            id="title"
+                            value="{{ $aboutUs?->title }}"
+                            placeholder="عنوان درباره ما را وارد کنید..."
+                            class="w-full rounded-xl border border-[#E2DED1] bg-[#FCFBF7] px-4 py-3 text-sm text-[#354C3C] outline-none transition focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-[#405444] mb-2">
+                            توضیحات صفحه
+                        </label>
+
+                        <textarea
+                            name="description"
+                            rows="7"
+                            placeholder="متن معرفی فروشگاه را وارد کنید..."
+                            class="w-full rounded-xl border border-[#E2DED1] bg-[#FCFBF7] px-4 py-3 text-sm text-[#354C3C] outline-none resize-y transition focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20"
+                        >{{ $aboutUs?->description }}</textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- Image information --}}
+            <div class="rounded-2xl border border-[#E5DEC9] overflow-hidden">
+
+                <div class="bg-[#F3F0E3] px-5 py-4 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#E8E6D1] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-[#7B8050]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M4 5h16v14H4z"/>
+                            <circle cx="9" cy="10" r="1.5" stroke-width="1.8"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="m20 15-5-5L5 19"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-[#514F36]">تصویر صفحه</h2>
+                        <p class="text-xs text-[#89856B] mt-1">تصویر و متن همراه آن</p>
+                    </div>
+                </div>
+
+                <div class="p-5 lg:p-6 space-y-5">
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                        <div>
+                            <label for="image_title" class="block text-sm font-bold text-[#405444] mb-2">
+                                عنوان تصویر
+                            </label>
+
+                            <input
+                                type="text"
+                                name="image_title"
+                                id="image_title"
+                                value="{{ $aboutUs?->image_title }}"
+                                placeholder="عنوان تصویر را وارد کنید..."
+                                class="w-full rounded-xl border border-[#E2DED1] bg-[#FCFBF7] px-4 py-3 text-sm text-[#354C3C] outline-none transition focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="image_subtitle" class="block text-sm font-bold text-[#405444] mb-2">
+                                زیرعنوان تصویر
+                            </label>
+
+                            <input
+                                type="text"
+                                name="image_subtitle"
+                                id="image_subtitle"
+                                value="{{ $aboutUs?->image_subtitle }}"
+                                placeholder="زیرعنوان تصویر را وارد کنید..."
+                                class="w-full rounded-xl border border-[#E2DED1] bg-[#FCFBF7] px-4 py-3 text-sm text-[#354C3C] outline-none transition focus:border-[#6AA28D] focus:ring-2 focus:ring-[#6AA28D]/20"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <label for="image" class="block text-sm font-bold text-[#405444] mb-2">
+                            انتخاب تصویر
+                        </label>
+
+                        <div class="rounded-2xl border-2 border-dashed border-[#B8C5A5] bg-[#F8F7EF] p-5 lg:p-7">
+
+                            <div class="flex flex-col lg:flex-row items-center gap-5">
+
+                                <div class="w-full lg:w-1/3">
+                                    @if($aboutUs?->image)
+                                        <img
+                                            src="{{ asset('storage/' . $aboutUs->image) }}"
+                                            alt="تصویر درباره ما"
+                                            class="w-full max-h-52 object-contain rounded-xl"
+                                        >
+                                    @else
+                                        <div class="h-40 rounded-xl bg-[#EAEBDD] flex flex-col items-center justify-center gap-3">
+                                            <svg class="w-12 h-12 text-[#87936B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                    d="M4 5h16v14H4z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                    d="m4 16 5-5 4 4 3-3 4 4"/>
+                                            </svg>
+                                            <span class="text-xs text-[#81876C]">پیش‌نمایش تصویر</span>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div class="flex-1 text-center lg:text-right">
+                                    <p class="text-sm font-bold text-[#405444] mb-2">
+                                        تصویر موردنظر خود را انتخاب کنید
+                                    </p>
+
+                                    <p class="text-xs text-[#898B78] mb-4">
+                                        فرمت‌های مجاز: JPG، PNG و WEBP
+                                    </p>
+
+                                    <input
+                                        type="file"
+                                        name="image"
+                                        id="image"
+                                        accept="image/*"
+                                        class="block w-full text-sm text-[#69745E]
+                                        file:ml-4 file:rounded-lg file:border-0
+                                        file:bg-[#647B58] file:px-4 file:py-2.5
+                                        file:text-sm file:font-bold file:text-white
+                                        hover:file:bg-[#506747] file:cursor-pointer"
+                                    >
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- Submit --}}
+            <div class="flex justify-end mt-7">
+                <button
+                    type="button"
+                    onclick="showText(this)"
+                    class="flex items-center justify-center gap-2 rounded-xl bg-[#294A38] hover:bg-[#1E3F34] text-white font-bold text-sm px-9 py-3.5 shadow-md shadow-[#294A38]/20 transition duration-200 cursor-pointer"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 13l4 4L19 7"/>
+                    </svg>
+                    ذخیره اطلاعات
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    let message = document.getElementById('message');
+    let messageContent = message.children[0];
+
+    function showText(el) {
+        let title = document.getElementById('title');
+
+        if (title.value.trim() === '') {
+            messageContent.innerHTML = `
+                <div class="text-sm font-bold text-red-500">
+                    لطفاً یک عنوان وارد کنید.
+                </div>
+            `;
+
+            showMessage('open');
+            setTimeout(() => showMessage('close'), 2000);
+            title.focus();
+        } else {
+            messageContent.innerHTML = `
+                <div class="text-sm font-bold text-[#42634F]">
+                    در حال ذخیره اطلاعات...
+                </div>
+            `;
+
+            showMessage('open');
+
+            el.disabled = true;
+            el.classList.add('opacity-60', 'cursor-not-allowed');
+
+            document.getElementById('form').submit();
         }
+    }
 
-
-        function showMessage(state) {
-            if (state == 'open') {
-                message.classList.remove('top-0')
-                message.classList.remove('opacity-0')
-                message.classList.remove('invisible')
-                message.classList.add('top-2/10')
-            }
-            if (state == 'close') {
-                message.classList.remove('top-2/10')
-                message.classList.add('top-0')
-                message.classList.add('opacity-0')
-                message.classList.add('invisible')
-            }
+    function showMessage(state) {
+        if (state === 'open') {
+            message.classList.remove('top-[-100px]');
+            message.classList.add('top-5');
+        } else {
+            message.classList.remove('top-5');
+            message.classList.add('top-[-100px]');
         }
-    </script>
+    }
+</script>
+
 @endsection

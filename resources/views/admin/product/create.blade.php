@@ -3,7 +3,7 @@
 @section('content')
 @if (session('message'))
 <div
-    class="modal py-5 px-8 rounded-lg shadow-lg bg-slate-100 fixed top-10 right-10 z-5 flex justify-center items-center transition-all duration-300">
+    class="modal py-5 px-8 rounded-lg shadow-lg bg-slate-100 fixed top-10 left-10 border-2 border-red-500 z-5 flex justify-center items-center transition-all duration-300">
     <span class="font-bold text-sm text-slate-500"> {{ session('message') }} </span>
 </div>
 @endif
@@ -108,9 +108,9 @@
                         </div>
                     </div>
                     <div class="w-full mt-3 lg:mt-5 flex flex-col">
-                        <label for="mainImage" class="mb-2">عکس اصلی:</label>
+                        <label for="mainImage" class="mb-2">عکس اصلی: <span class="text-rose-500">*</span></label>
                         <input type="file"
-                            class="w-full outline-none pr-5 py-3 bg-[#F9F9F9] rounded-xl focus:bg-[#f1f1f4]"
+                            class="w-full outline-none pr-5 py-3 bg-[#F9F9F9] rounded-xl focus:bg-[#f1f1f4]" required
                             name="mainImage" id="mainImage">
                         @error('mainImage')
                         <span class="text-xs text-red-500">{{ $message }}</span>

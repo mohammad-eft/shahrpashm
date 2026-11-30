@@ -43,22 +43,22 @@
                 alt="">
         </a>
         <div class="w-full bg-white fixed top-0 right-0 z-2 transition-all duration-300" id="headerMenu">
-            <section class="max-w-[1800px] w-11/12 mx-auto flex flex-col gap-4 justify-start items-center bg-white">
-                <div class="w-full flex justify-between gap-1 items-center pt-3 pb-3 lg:pt-5 lg:pb-2">
+            <section class="max-w-[1800px] w-11/12 mx-auto flex flex-col gap-0 justify-start items-center bg-white">
+                <div class="w-full min-h-[62px] flex justify-between gap-3 items-center py-2 lg:py-2">
                     <div class="w-7 h-5 flex flex-col items-start justify-between lg:hidden" id="openHamburgerMenu">
                         <span class="w-full h-0.5 bg-black rounded-full"></span>
                         <span class="w-full h-0.5 bg-black rounded-full"></span>
                         <span class="w-full h-0.5 bg-black rounded-full"></span>
                     </div>
                     <a href="{{ route('home') }}"
-                        class="hidden xl:w-1/6 lg:w-1/4 max-lg:w-1/3 h-full lg:flex lg:justify-start justify-center items-center">
+                        class="hidden xl:w-[13%] lg:w-[12%] max-lg:w-1/3 h-12 lg:flex lg:justify-start justify-center items-center shrink-0">
                         {{-- <img src="{{ asset('storage/' . $setting['logo']) }}" alt="" class="w-40"> --}}
                         <img src="{{ asset('storage/' . $setting['logo']) }}"
                         alt="شهرپشم"
-                        class="w-20 h-16 object-contain">
+                        class="w-20 h-12 object-contain">
                     </a>
 
-                    <ul class="h-full flex gap-4 lg:gap-6 xl:gap-10 justify-center items-center max-lg:hidden">
+                    <ul class="h-full flex flex-1 gap-4 lg:gap-5 xl:gap-8 justify-center items-center max-lg:hidden whitespace-nowrap">
                         <li>
                             <a href="{{ route('home') }}"
                                 class="flex justify-center flex-col items-center cursor-pointer py-1 group transition-all duration-300">
@@ -105,13 +105,27 @@
                             </a>
                         </li>
                     </ul>
-                    <div class="w-1/6 h-full flex justify-end items-center gap-5">
-                        <div class="relative cursor-pointer" onclick="search_pupup('open')">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-gray-800">
+                    <div class="flex items-center justify-end gap-3 lg:gap-4 shrink-0">
+                        <form action="{{ route('search.page') }}" method="POST"
+                            class="hidden md:flex w-40 xl:w-56 h-10 items-center rounded-full border border-[#E6E7DF] bg-[#F8F7F1] px-3 transition-all duration-300 focus-within:border-[#1E3F34] focus-within:bg-white focus-within:shadow-sm">
+                            @csrf
+                            <input type="text" name="title"
+                                class="w-full min-w-0 bg-transparent text-xs text-[#263C32] outline-none placeholder:text-[#92988F]"
+                                placeholder="دنبال چی می‌گردی؟">
+                            <button type="submit" class="flex size-7 shrink-0 items-center justify-center rounded-full text-[#1E3F34] hover:bg-[#E9EEE9] transition"
+                                aria-label="جستجو">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-4 fill-gray-800">
                                 <path
                                     d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z" />
                             </svg>
-                        </div>
+                            </button>
+                        </form>
+                        <button type="button" class="md:hidden flex size-9 items-center justify-center rounded-full hover:bg-[#F5F4EE]"
+                            onclick="search_pupup('open')" aria-label="جستجو">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-[#263C32]">
+                                <path d="M416 208c0 45.9-14.9 88.3-40 122.7L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/>
+                            </svg>
+                        </button>
                         <div class="block relative group cursor-pointer" onclick="account_pupup('open')">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="size-5">
                                 <path
@@ -156,7 +170,7 @@
                         </div>
                         <div class="relative">
                             <button class="block relative cursor-pointer" id="orderBasket">
-                                <svg class="w-[29px] h-[29px] text-gray-800" aria-hidden="true"
+                                <svg class="w-6 h-6 text-[#263C32]" aria-hidden="true"
                                     xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
                                     viewBox="0 0 24 24">
                                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
@@ -279,3 +293,4 @@
             onclick="account_pupup('close')" id="account_pupup_close"></div>
         {{--        account_pupup_close --}}
     </header>
+    

@@ -27,10 +27,11 @@ class CategoryController extends Controller
         $validated = $request->validate(
             [
                 'title' => ['required'],
-                'image' => ['max:500']
+                'image' => ['max:500' , 'required']
             ],
             [
                 'title.required' => 'پر کردن این فیلد الزامی است.',
+                'image.required' => 'پر کردن این فیلد الزامی است.',
                 'image.max' => 'حجم فایل نباید بیشتر از 500 کیلوبایت باشد',
             ]
         );

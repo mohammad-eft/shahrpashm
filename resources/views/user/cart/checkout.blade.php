@@ -18,6 +18,10 @@
             letter-spacing: 0.06em;
         }
     </style>
+    
+    <div class="fixed z-9999 top-20 lg:left-10 lg:translate-x-0 left-1/2 translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-2 border-red-500 transition-all duration-300 @if(!session('clearStorage')) invisible opacity-0 @endif" id="setOrderMessage">
+        محصول با موفقیت ثبت شد
+    </div>
     <form action="{{ route('order.store') }}" method="POST" enctype="multipart/form-data"
         class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
 

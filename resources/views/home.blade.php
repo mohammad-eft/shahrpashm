@@ -17,97 +17,84 @@
 <main class="w-full overflow-x-clip text-[#263C32]">
 
     {{-- HERO --}}
-    <section id="hiro" class="relative isolate min-h-[390px] sm:min-h-[460px] lg:min-h-[540px] w-full overflow-hidden bg-[#F5F0E6]">
-
+    <section id="hiro" class="relative isolate h-[300px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden bg-[#F5F0E6]">
         <img
             src="{{ asset('storage/'.$setting['heroBanner']) }}"
             alt="محصولات پشمی شهرپشم"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="absolute inset-y-0 left-0 h-full w-full sm:w-[68%] object-cover object-center"
         >
 
-        <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-l from-[#F5F0E6]/95 via-[#F5F0E6]/75 to-transparent"></div>
+        <div class="absolute inset-y-0 right-0 hidden w-[43%] bg-[#F5F0E6] sm:block"></div>
+        <div class="absolute inset-y-0 right-0 w-full bg-[#F5F0E6]/90 sm:hidden"></div>
 
-        <div class="relative z-10 flex min-h-[350px] sm:min-h-[460px] lg:min-h-[540px] items-end sm:items-center px-[5%] py-8 sm:py-12">
-
-            <div class="flex w-full sm:w-3/5 lg:w-[45%] flex-col items-start gap-4 sm:gap-6">
-
+        <div class="relative z-10 mx-auto flex h-full w-[92%] max-w-[1440px] items-center justify-start">
+            <div class="flex w-full sm:w-[42%] flex-col items-start gap-3 sm:gap-4 text-right">
                 @php
                     $titleParts = explode('|', $setting['heroTitle']);
                     $subTitleParts = explode('|', $setting['heroSubtitle']);
                 @endphp
 
-                <h1 class="flex flex-col gap-1 text-3xl sm:text-4xl lg:text-6xl font-black leading-[1.6] text-[#1E3F34]">
+                <h1 class="flex flex-col gap-0.5 text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.45] text-[#1E3F34]">
                     @foreach($titleParts as $part)
                         <span>{{ trim($part) }}</span>
                     @endforeach
                 </h1>
 
-                <div class="flex flex-col gap-1 text-xs sm:text-sm lg:text-base leading-8 text-[#46594D]">
+                <div class="flex flex-col gap-0.5 text-xs sm:text-sm leading-7 text-[#46594D]">
                     @foreach($subTitleParts as $part)
                         <span>{{ trim($part) }}</span>
                     @endforeach
                 </div>
 
                 <a href="{{ $setting['heroPrimaryButtonLink'] }}"
-                   class="inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1E3F34]/15 transition hover:-translate-y-1 hover:bg-[#142E26]">
-
+                   class="inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-[#142E26]">
                     {{ $setting['heroPrimaryButton'] }}
-
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 12H5M12 19l-7-7 7-7"/>
                     </svg>
                 </a>
-
             </div>
         </div>
     </section>
 
-
     {{-- CATEGORIES --}}
-    <section id="category" class="py-10 sm:py-14 lg:py-16">
+    <section id="category" class="py-7 sm:py-9 lg:py-10">
 
         <div class="w-[92%] max-w-[1440px] mx-auto">
 
-            <div class="flex items-center gap-3 mb-6 sm:mb-9">
+            <div class="flex items-center gap-3 mb-5 sm:mb-6">
                 <span class="w-8 sm:w-11 h-1 rounded-full bg-[#C6A77D]"></span>
                 <h2 class="sm:text-xl lg:text-2xl font-black text-[#1E3F34]">
                     دسته‌بندی محصولات
                 </h2>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
 
                 @foreach ($categories as $cat)
                     @if ($cat->title != "بدون دسته بندی")
 
                         <a href="{{ route('category.relatedProducts', $cat->id) }}"
-                           class="group relative isolate h-[180px] sm:h-[220px] lg:h-[250px] overflow-hidden rounded-2xl sm:rounded-3xl bg-[#F5F0E6]">
+                           class="group flex h-[155px] sm:h-[175px] flex-col overflow-hidden rounded-2xl border border-[#E8E4DA] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#1E3F34]/10">
 
-                            <img
-                                src="{{ asset('storage/'.$cat->image) }}"
-                                alt="{{ $cat->title }}"
-                                loading="lazy"
-                                class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110"
-                            >
+                            <div class="relative min-h-0 flex-1 overflow-hidden bg-[#F5F0E6]">
+                                <img
+                                    src="{{ asset('storage/'.$cat->image) }}"
+                                    alt="{{ $cat->title }}"
+                                    loading="lazy"
+                                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                >
+                            </div>
 
-                            <div class="absolute inset-0 bg-gradient-to-l from-[#F5F0E6]/95 via-[#F5F0E6]/75 to-transparent"></div>
-
-                            <div class="absolute inset-y-0 right-0 flex w-[70%] flex-col items-start justify-center gap-3 p-5 sm:p-6">
-
-                                <h3 class="text-lg sm:text-xl font-black text-[#1E3F34]">
+                            <div class="flex h-11 shrink-0 items-center justify-between gap-2 bg-[#F8F6F0] px-3 sm:px-4">
+                                <h3 class="truncate text-xs sm:text-sm font-bold text-[#1E3F34]">
                                     {{ $cat->title }}
                                 </h3>
-
-                                <p class="line-clamp-2 text-xs sm:text-sm leading-7 text-[#526258]">
-                                    {{ $cat->description }}
-                                </p>
-
-                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#1E3F34] text-white transition group-hover:bg-[#C6A77D] group-hover:-translate-x-1">
-                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F34] text-white transition group-hover:-translate-x-1">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M19 12H5M12 19l-7-7 7-7"/>
                                     </svg>
                                 </span>
-
                             </div>
                         </a>
 
@@ -120,15 +107,15 @@
 
 
     {{-- SERVICES --}}
-    <section id="خدمات" class="bg-[#F5F0E6] py-6 sm:py-9">
+    <section id="خدمات" class="py-2 sm:py-4">
 
-        <div class="w-[92%] max-w-[1440px] mx-auto">
+        <div class="w-[92%] max-w-[1440px] mx-auto overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#F8F6F0] px-3 py-5 sm:px-6 sm:py-6">
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
 
                 @for($i = 1; $i <= 4; $i++)
 
-                    <div class="flex items-center gap-3 sm:gap-4 min-w-0 p-2 sm:p-4">
+                    <div class="flex items-center justify-center gap-3 sm:gap-4 min-w-0 p-2 sm:p-3">
 
                         <div class="flex h-11 w-11 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-white p-2.5 shadow-sm">
                             <img
@@ -158,60 +145,12 @@
     </section>
 
 
-    {{-- ABOUT --}}
-    <section id="about" class="py-10 sm:py-14 lg:py-16">
-
-        <div class="w-[92%] max-w-[1440px] mx-auto">
-
-            <div class="relative isolate min-h-[390px] sm:min-h-[400px] overflow-hidden rounded-2xl sm:rounded-3xl bg-[#F5F0E6]">
-
-                <img
-                    src="{{ asset('storage/'.$setting['secondBanner']) }}"
-                    alt="درباره شهرپشم"
-                    loading="lazy"
-                    class="absolute inset-0 w-full h-full object-cover"
-                >
-
-                <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-l from-[#F5F0E6]/95 via-[#F5F0E6]/85 to-transparent"></div>
-
-                <div class="relative z-10 flex min-h-[390px] sm:min-h-[400px] w-full sm:w-[65%] lg:w-[55%] flex-col items-start justify-end sm:justify-center p-5 sm:p-10 lg:p-14">
-
-                    <div class="flex items-center gap-3">
-                        <span class="h-1 w-9 rounded-full bg-[#C6A77D]"></span>
-                        <span class="text-sm font-bold text-[#1E3F34]">درباره شهرپشم</span>
-                    </div>
-
-                    <h2 class="my-4 text-2xl sm:text-3xl lg:text-4xl font-black leading-[1.8] text-[#1E3F34]">
-                        {{ $setting['secondBannerTitle'] }}
-                    </h2>
-
-                    <p class="text-xs sm:text-sm leading-8 text-[#4F6055] whitespace-pre-line">
-                        {{ $setting['secondBannerSubtitle'] }}
-                    </p>
-
-                    <a href="{{ route('aboutUs.list') }}"
-                       class="mt-5 inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#142E26]">
-
-                        {{ $setting['secondBannerButton'] }}
-
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 12H5M12 19l-7-7 7-7"/>
-                        </svg>
-                    </a>
-
-                </div>
-            </div>
-        </div>
-    </section>
-
-
-    
     {{-- POPULAR PRODUCTS --}}
-    <section id="محبوب ترین محصولات" class="pb-12 sm:pb-16 lg:pb-20">
+    <section id="محبوب ترین محصولات" class="py-8 sm:py-10 lg:py-12">
 
         <div class="w-[92%] max-w-[1440px] mx-auto">
 
-            <div class="flex items-center justify-between gap-3 mb-6 sm:mb-9">
+            <div class="flex items-center justify-between gap-3 mb-5 sm:mb-6">
                 <div class="flex items-center gap-3">
                     <span class="w-8 sm:w-11 h-1 rounded-full bg-[#C6A77D]"></span>
                     <h2 class="sm:text-xl lg:text-2xl font-black text-[#1E3F34]">
@@ -233,13 +172,13 @@
                         data-product-id="{{ $product->id }}">
 
                         <a href="{{ route('product.show', [$product->id]) }}"
-                        class="relative block h-[155px] sm:h-[190px] lg:h-[220px] shrink-0 overflow-hidden bg-[#F5F0E6]">
+                        class="relative block h-[145px] sm:h-[175px] lg:h-[190px] shrink-0 overflow-hidden bg-[#F5F0E6]">
 
                             <img
                                 src="{{ asset('storage/'.$product->image) }}"
                                 alt="{{ $product->title }}"
                                 loading="lazy"
-                                class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                                class="w-full h-full object-contain transition duration-500 group-hover:scale-105"
                             >
                         </a>
 
@@ -326,6 +265,36 @@
         </div>
     </section>
 
+
+    {{-- ABOUT BANNER --}}
+    <section id="about" class="pb-8 sm:pb-10">
+        <div class="relative mx-auto flex min-h-[130px] w-[92%] max-w-[1440px] items-center overflow-hidden rounded-2xl bg-[#F3EEE4] sm:min-h-[150px]">
+            <img
+                src="{{ asset('storage/'.$setting['secondBanner']) }}"
+                alt="درباره شهرپشم"
+                loading="lazy"
+                class="absolute inset-y-0 left-0 h-full w-[58%] object-cover object-center"
+            >
+            <div class="absolute inset-y-0 right-0 w-[52%] bg-[#F3EEE4]"></div>
+
+            <div class="relative z-10 mr-auto flex w-[58%] flex-col items-start gap-2 px-4 py-5 sm:w-[48%] sm:px-8 sm:py-6">
+                <span class="text-xs font-bold text-[#8B795D]">درباره شهرپشم</span>
+                <h2 class="text-lg sm:text-2xl font-black leading-relaxed text-[#1E3F34]">
+                    {{ $setting['secondBannerTitle'] }}
+                </h2>
+                <p class="line-clamp-2 text-[10px] sm:text-xs leading-6 text-[#4F6055]">
+                    {{ $setting['secondBannerSubtitle'] }}
+                </p>
+                <a href="{{ route('aboutUs.list') }}"
+                   class="mt-1 inline-flex items-center gap-2 rounded-lg bg-[#1E3F34] px-4 py-2 text-[10px] sm:text-xs font-bold text-white transition hover:bg-[#142E26]">
+                    {{ $setting['secondBannerButton'] }}
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
 
 </main>
 <script>
