@@ -52,71 +52,106 @@
         </button>
     </div>
 
-    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm text-right">
-            <thead class="bg-gray-50 text-gray-600">
-                <tr>
-                    <th class="px-4 py-3 font-medium">ردیف</th>
-                    <th class="px-4 py-3 font-medium">شماره سفارش</th>
-                    <th class="px-4 py-3 font-medium">مشتری</th>
-                    <th class="px-4 py-3 font-medium">تاریخ</th>
-                    <th class="px-4 py-3 font-medium">مبلغ</th>
-                    <th class="px-4 py-3 font-medium">وضعیت</th>
-                    <th class="px-4 py-3 font-medium text-left">عملیات</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
+   
+<div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="w-full table-fixed text-sm text-right">
+        <colgroup>
+            <col style="width: 5%">
+            <col style="width: 10%">
+            <col style="width: 13%">
+            <col style="width: 16%">
+            <col style="width: 14%">
+            <col style="width: 12%">
+            <col style="width: 30%">
+        </colgroup>
 
-                @if (isset($orders))
+        <thead class="bg-gray-50 text-gray-600">
+            <tr>
+                <th class="px-2 py-3 font-medium text-center">ردیف</th>
+                <th class="px-2 py-3 font-medium text-center">شماره سفارش</th>
+                <th class="px-2 py-3 font-medium text-center">مشتری</th>
+                <th class="px-2 py-3 font-medium text-center">تاریخ</th>
+                <th class="px-2 py-3 font-medium text-center">مبلغ</th>
+                <th class="px-2 py-3 font-medium text-center">وضعیت</th>
+                <th class="px-2 py-3 font-medium text-center">عملیات</th>
+            </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-100">
+
+            @if (isset($orders))
                 @php
-                $i = 0;
+                    $i = 0;
                 @endphp
+
                 @foreach ($orders as $order)
-                @php
-                $i++
-                @endphp
-                <tr class="hover:bg-gray-50 orders">
-                    <td class="px-4 py-3 font-medium whitespace-nowrap">{{ $i }}</td>
-                    <td class="px-4 py-3 font-medium whitespace-nowrap in-fa">#{{ $order->order_code }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap in-fa">{{ $order->user->name.' '.$order->user->family }}</td>
-                    <td class="px-4 py-3 text-gray-500 whitespace-nowrap in-fa">{{ $order->time . ' | ' . $order->date }}</td>
-                    <td class="px-4 py-3 whitespace-nowrap in-fa">{{ number_format($order->totalPrice) }} تومان</td>
-                    <td class="px-4 py-3">
-                        <span
-                            class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[{{ $order->state->color }}] whitespace-nowrap order-status-desktop">{{ $order->state->title }}</span>
-                    </td>
-                    <td class="px-4 py-3">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <button onclick="showItems(this, {{ $order->id }})"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition whitespace-nowrap order-show-btn-desktop"
-                                title="مشاهده آیتم‌ها">
-                                📋 آیتم‌ها
-                            </button>
-                            <button onclick="showReceipt(this, '{{ $order->receipt }}')"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 transition whitespace-nowrap"
-                                title="مشاهده رسید">
-                                🧾 رسید
-                            </button>
+                    @php
+                        $i++;
+                    @endphp
 
-                            <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}" , "{{ $order->user->phoneNumber }}")'
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-[{{ $order->state->color }}] transition whitespace-nowrap order-accept-btn-desktop"
-                                title="{{ $order->state->admin_title }}">
-                                {{ $order->state->admin_title }}
-                            </button>
-                            <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
-                                title="حذف سفارش">
-                                🗑️ حذف
-                            </button>
-                        </div>
-                    </td>
-                </tr>
+                    <tr class="hover:bg-gray-50 orders">
+                        <td class="px-2 py-3 text-center font-medium whitespace-nowrap">
+                            {{ $i }}
+                        </td>
+
+                        <td class="px-2 py-3 text-center font-medium whitespace-nowrap in-fa">
+                            #{{ $order->order_code }}
+                        </td>
+
+                        <td class="px-2 py-3 text-center whitespace-nowrap in-fa">
+                            {{ $order->user->name.' '.$order->user->family }}
+                        </td>
+
+                        <td class="px-2 py-3 text-center text-gray-500 whitespace-nowrap in-fa">
+                            {{ $order->time . ' | ' . $order->date }}
+                        </td>
+
+                        <td class="px-2 py-3 text-center whitespace-nowrap in-fa">
+                            {{ number_format($order->totalPrice) }} تومان
+                        </td>
+
+                        <td class="px-2 py-3 text-center">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[{{ $order->state->color }}] whitespace-nowrap order-status-desktop">
+                                {{ $order->state->title }}
+                            </span>
+                        </td>
+
+                        <td class="px-2 py-3">
+                            <div class="flex items-center justify-center gap-1.5 flex-nowrap">
+
+                                <button onclick="showItems(this, {{ $order->id }})"
+                                    class="px-2 py-1.5 rounded-lg text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition whitespace-nowrap order-show-btn-desktop"
+                                    title="مشاهده آیتم‌ها">
+                                    📋 آیتم‌ها
+                                </button>
+
+                                <button onclick="showReceipt(this, '{{ $order->receipt }}')"
+                                    class="px-2 py-1.5 rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 transition whitespace-nowrap"
+                                    title="مشاهده رسید">
+                                    🧾 رسید
+                                </button>
+
+                                <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}" , "{{ $order->user->phoneNumber }}")'
+                                    class="px-2 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-[{{ $order->state->color }}] transition whitespace-nowrap order-accept-btn-desktop"
+                                    title="{{ $order->state->admin_title }}">
+                                    {{ $order->state->admin_title }}
+                                </button>
+
+                                <button onclick='deleteOrder(this, "{{ $order->id }}")'
+                                    class="px-2 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap">
+                                    🗑️ حذف
+                                </button>
+
+                            </div>
+                        </td>
+                    </tr>
                 @endforeach
-                @endif
+            @endif
 
-            </tbody>
-        </table>
-    </div>
+        </tbody>
+    </table>
+</div>
+
 
     <div class="md:hidden space-y-4" id="parentOrdersBlock">
         @if (isset($orders))

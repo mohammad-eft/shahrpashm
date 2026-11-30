@@ -6,6 +6,7 @@ use App\Models\aboutUs;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\classes\homeSetting;
+use Illuminate\Support\Facades\Storage;
 
 class AboutUsController extends Controller
 {
@@ -17,12 +18,25 @@ class AboutUsController extends Controller
 
     public function updateOrcreate(Request $request)
     {
-        aboutUs::upsert([
-            'id' => isset($request->id) ? $request->id : 1,
+        // dd($request->all());
+        $id = $request->id ?? 1;
+        $aboutUs = aboutUs::find($id);
+        $data = [
             'title' => $request->title,
-            'description' => $request->description],
-            ['id'], // unique
-            ['title', 'description']);
+            'description' => $request->description,
+            'image_title' => $request->image_title,
+            'image_subtitle' => $request->image_subtitle,
+        ];
+        if ($request->hasFile('image')) {
+            if ($aboutUs && $aboutUs->image) {
+                Storage::disk('public')->delete($aboutUs->image);
+            }
+            $data['image'] = $request->file('image')->store('aboutUs', 'public');
+        }
+        aboutUs::updateOrCreate(
+            ['id' => $id],
+            $data
+        );
 
         return to_route('aboutUs.list');
     }
