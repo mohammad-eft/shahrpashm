@@ -16,46 +16,54 @@
 </div>
 <main class="w-full overflow-x-clip text-[#263C32]">
 
-    {{-- HERO --}}
-    <section id="hiro" class="relative isolate h-[300px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden bg-[#F5F0E6]">
-        <img
-            src="{{ asset('storage/'.$setting['heroBanner']) }}"
-            alt="محصولات پشمی شهرپشم"
-            class="absolute inset-y-0 left-0 h-full w-full sm:w-[68%] object-cover object-center"
-        >
 
-        <div class="absolute inset-y-0 right-0 hidden w-[43%] bg-[#F5F0E6] sm:block"></div>
-        <div class="absolute inset-y-0 right-0 w-full bg-[#F5F0E6]/90 sm:hidden"></div>
+{{-- HERO --}}
+<section id="hiro" class="relative isolate h-[300px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden bg-[#F5F0E6]">
 
-        <div class="relative z-10 mx-auto flex h-full w-[92%] max-w-[1440px] items-center justify-start">
-            <div class="flex w-full sm:w-[42%] flex-col items-start gap-3 sm:gap-4 text-right">
-                @php
-                    $titleParts = explode('|', $setting['heroTitle']);
-                    $subTitleParts = explode('|', $setting['heroSubtitle']);
-                @endphp
+    <img
+        src="{{ asset('storage/'.$setting['heroBanner']) }}"
+        alt="محصولات پشمی شهرپشم"
+        class="absolute inset-0 h-full w-full object-cover object-center"
+    >
 
-                <h1 class="flex flex-col gap-0.5 text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.45] text-[#1E3F34]">
-                    @foreach($titleParts as $part)
-                        <span>{{ trim($part) }}</span>
-                    @endforeach
-                </h1>
+    {{-- ترکیب نرم تصویر و پس‌زمینه --}}
+    <div class="absolute inset-0 bg-gradient-to-l from-[#F5F0E6] via-[#F5F0E6]/95 to-[#F5F0E6]/10"></div>
 
-                <div class="flex flex-col gap-0.5 text-xs sm:text-sm leading-7 text-[#46594D]">
-                    @foreach($subTitleParts as $part)
-                        <span>{{ trim($part) }}</span>
-                    @endforeach
-                </div>
+    <div class="relative z-10 mx-auto flex h-full w-[92%] max-w-[1440px] items-center justify-start">
 
-                <a href="{{ $setting['heroPrimaryButtonLink'] }}"
-                   class="inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-[#142E26]">
-                    {{ $setting['heroPrimaryButton'] }}
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                    </svg>
-                </a>
+        <div class="flex w-full sm:w-[42%] flex-col items-start gap-3 sm:gap-4 text-right">
+
+            @php
+                $titleParts = explode('|', $setting['heroTitle']);
+                $subTitleParts = explode('|', $setting['heroSubtitle']);
+            @endphp
+
+            <h1 class="flex flex-col gap-0.5 text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.45] text-[#1E3F34]">
+                @foreach($titleParts as $part)
+                    <span>{{ trim($part) }}</span>
+                @endforeach
+            </h1>
+
+            <div class="flex flex-col gap-0.5 text-xs sm:text-sm leading-7 text-[#46594D]">
+                @foreach($subTitleParts as $part)
+                    <span>{{ trim($part) }}</span>
+                @endforeach
             </div>
+
+            <a href="{{ $setting['heroPrimaryButtonLink'] }}"
+               class="inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-[#142E26]">
+
+                {{ $setting['heroPrimaryButton'] }}
+
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </a>
+
         </div>
-    </section>
+    </div>
+</section>
+
 
     {{-- CATEGORIES --}}
     <section id="category" class="py-7 sm:py-9 lg:py-10">
@@ -266,35 +274,54 @@
     </section>
 
 
-    {{-- ABOUT BANNER --}}
-    <section id="about" class="pb-8 sm:pb-10">
-        <div class="relative mx-auto flex min-h-[130px] w-[92%] max-w-[1440px] items-center overflow-hidden rounded-2xl bg-[#F3EEE4] sm:min-h-[150px]">
-            <img
-                src="{{ asset('storage/'.$setting['secondBanner']) }}"
-                alt="درباره شهرپشم"
-                loading="lazy"
-                class="absolute inset-y-0 left-0 h-full w-[58%] object-cover object-center"
-            >
-            <div class="absolute inset-y-0 right-0 w-[52%] bg-[#F3EEE4]"></div>
 
-            <div class="relative z-10 mr-auto flex w-[58%] flex-col items-start gap-2 px-4 py-5 sm:w-[48%] sm:px-8 sm:py-6">
-                <span class="text-xs font-bold text-[#8B795D]">درباره شهرپشم</span>
-                <h2 class="text-lg sm:text-2xl font-black leading-relaxed text-[#1E3F34]">
-                    {{ $setting['secondBannerTitle'] }}
-                </h2>
-                <p class="line-clamp-2 text-[10px] sm:text-xs leading-6 text-[#4F6055]">
-                    {{ $setting['secondBannerSubtitle'] }}
-                </p>
-                <a href="{{ route('aboutUs.list') }}"
-                   class="mt-1 inline-flex items-center gap-2 rounded-lg bg-[#1E3F34] px-4 py-2 text-[10px] sm:text-xs font-bold text-white transition hover:bg-[#142E26]">
-                    {{ $setting['secondBannerButton'] }}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                    </svg>
-                </a>
-            </div>
+
+{{-- ABOUT BANNER --}}
+<section id="about" class="pb-8 sm:pb-10">
+
+    <div class="relative mx-auto min-h-[150px] sm:min-h-[165px] w-[92%] max-w-[1440px] overflow-hidden rounded-2xl bg-[#F3EEE4]">
+
+        <img
+            src="{{ asset('storage/'.$setting['secondBanner']) }}"
+            alt="درباره شهرپشم"
+            loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover object-left"
+        >
+
+        {{-- گرادینت برای خوانایی متن --}}
+        <div class="absolute inset-0 bg-gradient-to-l from-[#F3EEE4] via-[#F3EEE4]/95 to-transparent"></div>
+
+        {{-- متن در سمت راست بنر --}}
+        <div class="absolute right-0 top-0 z-10 flex h-full w-[52%] flex-col items-start justify-center gap-2 px-4 sm:px-8 text-right">
+
+            <span class="text-xs font-bold text-[#8B795D]">
+                درباره شهرپشم
+            </span>
+
+            <h2 class="text-lg sm:text-2xl font-black leading-relaxed text-[#1E3F34]">
+                {{ $setting['secondBannerTitle'] }}
+            </h2>
+
+            <p class="line-clamp-2 text-[10px] sm:text-xs leading-6 text-[#4F6055]">
+                {{ $setting['secondBannerSubtitle'] }}
+            </p>
+
+            <a href="{{ route('aboutUs.list') }}"
+               class="mt-1 inline-flex items-center gap-2 rounded-lg bg-[#1E3F34] px-4 py-2 text-[10px] sm:text-xs font-bold text-white transition hover:bg-[#142E26]">
+
+                {{ $setting['secondBannerButton'] }}
+
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+
+            </a>
         </div>
-    </section>
+
+    </div>
+</section>
+
+
 
 </main>
 <script>

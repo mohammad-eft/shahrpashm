@@ -157,15 +157,15 @@ class OrdersController extends Controller
             }
         }
         $setting = homeSetting::document();
-        foreach($orders as $order){
+        foreach ($orders as $order) {
             $total = 0;
-            foreach($order->carts as $cart){
-                if($cart->product){
-                    if($cart->product->secondary_price){
-                        $total += $cart->product->secondary_price;
-                    } else {
-                        $total += $cart->product->primary_price;
-                    }
+            foreach ($order->carts as $cart) {
+                if ($cart->product) {
+                    $price = $cart->product->secondary_price
+                        ? $cart->product->secondary_price
+                        : $cart->product->primary_price;
+
+                    $total += $price * $cart->quantity;  // ضرب در تعداد
                 }
             }
             $order->totalPrice = $total;
