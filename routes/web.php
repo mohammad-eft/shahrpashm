@@ -18,34 +18,16 @@ use Illuminate\Support\Facades\Schema;
 
 use App\Models\User;
 use App\Models\role_user;
+use App\Models\carts;
+use App\Models\order;
 
 Route::get('/test', function(){
-    // $dateTime = explode(' ', verta());
-    // $date = implode('/', explode('-', $dateTime[0]));
-    // $currentTime = explode(':', $dateTime[1]);
-    // unset($currentTime[count($currentTime)-1]);
-    // $time = implode(':', $currentTime);
-    // Schema::table('carts', function (Blueprint $table) {
-    //     $table->integer('product_id')->nullable()->change();
-    //     $table->integer('user_id')->nullable()->change();
-    //     $table->integer('pack_id')->after('product_id')->nullable();
-    // });
-    // Schema::table('packs', function(Blueprint $table){
-    //     $table->integer('count')->default(1)->after('image');
-    // });
-    // Schema::table('products', function(Blueprint $table){
-    //     $table->longText('description')->nullable()->change();
-    // });
-    // product::where('id', '>', 0)->update(['show_in_home'=>1]);
 
-    $userIds = User::pluck('id')->toArray();
-    role_user::where('id', '>', 0)->delete();
-    foreach($userIds as $userId){
-        role_user::create([
-            'user_id'=>$userId,
-            'role_id'=> $userId == 1 || $userId == 16 ? 1 : 2
-        ]);
-    }
+    $carts = carts::where('user_id', 36)->get();
+    dd($carts);
+//    foreach($carts as $cart){
+//
+//    }
 });
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
