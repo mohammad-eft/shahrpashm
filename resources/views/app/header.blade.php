@@ -36,7 +36,8 @@
 </head>
 
 <body>
-    <header id="mainHeader" class="sticky top-0 z-9999 -mb-20 {{ Route::is('home') ? 'bg-transparent' : 'bg-white' }} transition-all duration-300">
+   <header id="mainHeader"
+    class="sticky top-0 z-[9999] -mb-20 {{ Route::is('home') ? 'bg-transparent' : 'bg-white' }} transition-all duration-300">
         @if(!empty($setting['topBanner']))
             <a href="{{ $setting['topBannerLink'] ?? '#' }}" class="hidden w-full items-center justify-center lg:flex" id="topBanner">
                 <img src="{{ asset('storage/' . $setting['topBanner']) }}" class="w-full max-h-20 object-cover" alt="">
@@ -44,7 +45,7 @@
         @endif
 
         <div id="headerMenu" class="w-full bg-transparent transition-all duration-300">
-            <section class="mx-auto flex min-h-20 max-w-[1600px] items-center justify-between gap-3 px-5 lg:px-12">
+            <section class="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 lg:px-12">
                 <!-- Mobile menu trigger -->
                 <button type="button" id="openHamburgerMenu" onclick="hamburger_menu('open')" aria-label="باز کردن منو" class="flex h-7 w-7 flex-col items-start justify-between lg:hidden">
                     <span class="h-0.5 w-full rounded-full bg-[#1b4035]"></span>
@@ -53,10 +54,15 @@
                 </button>
 
                 <!-- Logo -->
-                <a href="{{ route('home') }}" class="flex h-20 w-20 shrink-0 items-center justify-center">
-                    <img src="{{ asset('storage/' . $setting['logo']) }}" alt="شهر پشم" class="h-20 w-20 object-contain">
+                <a href="{{ route('home') }}"
+                   class="flex h-22 w-42 shrink-0 items-center justify-center">
+                
+                    <img
+                        src="{{ asset('storage/' . $setting['logo']) }}"
+                        alt="شهر پشم"
+                        class="h-full w-full object-contain"
+                    >
                 </a>
-
                 <!-- Desktop Navigation -->
                 <nav id="desktopMenu" class="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9">
                     <a href="{{ route('home') }}"

@@ -28,9 +28,9 @@
             </div>
             <div class="absolute inset-0 -z-20">
                 <img
-                    src="hero_mobile.png"
+                    src="{{ asset('storage/settings/hero_mobile.png') }}"
                     alt="محصولات پشمی شهر پشم"
-                    class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden"
+                    class="h-full w-full object-cover object-bottom md:hidden"
                 >
             </div>
 
@@ -48,7 +48,7 @@
                 <!-- Text Content -->
                 <div class="relative z-10 max-w-[620px] text-center col-span-1 lg:text-right">
 
-                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-semibold text-[#1b4035] backdrop-blur-md">
+                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-lg  text-[#1b4035] backdrop-blur-md">
                         <span class="h-2 w-2 animate-pulse rounded-full bg-[#b98a5b]"></span>
                         تجربه‌ای متفاوت از لطافت و آرامش
                     </div>
@@ -132,10 +132,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/>
                             </svg>
                         </a>
-                        <a href="{{ $setting['heroSecondaryButtonLink'] }}"
-                           class="rounded-xl border border-[#1b4035]/25 bg-white/50 px-7 py-4 text-sm font-semibold text-[#1b4035] backdrop-blur-md transition-all duration-300 hover:bg-white">
-                            {{ $setting['heroSecondaryButton'] }}
-                        </a>
+                        <!--<a href="{{ $setting['heroSecondaryButtonLink'] }}"-->
+                        <!--   class="rounded-xl border border-[#1b4035]/25 bg-white/50 px-7 py-4 text-sm font-semibold text-[#1b4035] backdrop-blur-md transition-all duration-300 hover:bg-white">-->
+                        <!--    {{ $setting['heroSecondaryButton'] }}-->
+                        <!--</a>-->
                     </div>
             </div>
 
