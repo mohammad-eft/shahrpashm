@@ -29,9 +29,6 @@ Route::get('/test', function(){
 //
 //    }
 });
-Route::get('/invoice' , function(){
-    return view('/invoice');
-}); 
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
