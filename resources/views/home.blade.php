@@ -16,53 +16,131 @@
 </div>
 <main class="w-full overflow-x-clip text-[#263C32]">
 
+<section class="relative isolate h-[calc(100svh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
 
-{{-- HERO --}}
-<section id="hiro" class="relative isolate h-[300px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden bg-[#F5F0E6]">
-
-    <img
-        src="{{ asset('storage/'.$setting['heroBanner']) }}"
-        alt="محصولات پشمی شهرپشم"
-        class="absolute inset-0 h-full w-full object-cover object-center"
-    >
-
-    {{-- ترکیب نرم تصویر و پس‌زمینه --}}
-    <div class="absolute inset-0 bg-gradient-to-l from-[#F5F0E6] via-[#F5F0E6]/95 to-[#F5F0E6]/10"></div>
-
-    <div class="relative z-10 mx-auto flex h-full w-[92%] max-w-[1440px] items-center justify-start">
-
-        <div class="flex w-full sm:w-[42%] flex-col items-start gap-3 sm:gap-4 text-right">
-
-            @php
-                $titleParts = explode('|', $setting['heroTitle']);
-                $subTitleParts = explode('|', $setting['heroSubtitle']);
-            @endphp
-
-            <h1 class="flex flex-col gap-0.5 text-3xl sm:text-4xl lg:text-5xl font-black leading-[1.45] text-[#1E3F34]">
-                @foreach($titleParts as $part)
-                    <span>{{ trim($part) }}</span>
-                @endforeach
-            </h1>
-
-            <div class="flex flex-col gap-0.5 text-xs sm:text-sm leading-7 text-[#46594D]">
-                @foreach($subTitleParts as $part)
-                    <span>{{ trim($part) }}</span>
-                @endforeach
+            <!-- Background Image -->
+            <div class="absolute inset-0 -z-20">
+                <img
+                    src="{{ asset('storage/'.$setting['heroBanner']) }}"
+                    alt="محصولات پشمی شهر پشم"
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex"
+                >
+            </div>
+            <div class="absolute inset-0 -z-20">
+                <img
+                    src="hero_mobile.png"
+                    alt="محصولات پشمی شهر پشم"
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden"
+                >
             </div>
 
-            <a href="{{ $setting['heroPrimaryButtonLink'] }}"
-               class="inline-flex items-center gap-3 rounded-xl bg-[#1E3F34] px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-[#142E26]">
+            <!-- Gradient Overlay -->
+            <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent"></div>
 
-                {{ $setting['heroPrimaryButton'] }}
+            <!-- Decorative Elements -->
+            <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div>
 
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-            </a>
+            <!-- Content -->
+            <div class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
 
-        </div>
-    </div>
+
+                <!-- Text Content -->
+                <div class="relative z-10 max-w-[620px] text-center col-span-1 lg:text-right">
+
+                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-semibold text-[#1b4035] backdrop-blur-md">
+                        <span class="h-2 w-2 animate-pulse rounded-full bg-[#b98a5b]"></span>
+                        تجربه‌ای متفاوت از لطافت و آرامش
+                    </div>
+                    @php
+                        $titleParts = explode('|', $setting['heroTitle']);
+                        $subTitleParts = explode('|', $setting['heroSubtitle']);
+                    @endphp
+                    <h1 class="text-5xl font-black leading-[1.5] tracking-tight text-[#1b4035] sm:text-6xl lg:text-[76px] lg:leading-[1.45]">
+                        @foreach($titleParts as $part)
+                            <span>{{ trim($part) }}</span>
+                        @endforeach 
+                    </h1>
+
+                    <div class="mx-auto my-2 h-1 w-28 rounded-full bg-[#c99d72] lg:mx-0"></div>
+
+                    <p class="bg-[#b8cdbb]/30 rounded-md p-1 mx-auto max-w-lg text-base leading-9 text-[#53665d] sm:text-lg lg:mx-0">
+                        @foreach($subTitleParts as $part)
+                            <span>{{ trim($part) }}</span>
+                        @endforeach
+                    </p>
+
+
+
+                    <!-- Features -->
+                    <!-- <div class="mt-14 flex flex-wrap items-center justify-center gap-7 border-t border-[#1b4035]/10 pt-7 lg:justify-start lg:gap-8">
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-5.1A11.5 11.5 0 0112 2.5a11.5 11.5 0 01-8.6 2.4c-.5 2.5-.8 5.3-.3 7.9.8 4.4 4 7.5 8.9 9.2 4.9-1.7 8.1-4.8 8.9-9.2.5-2.6.2-5.4-.3-7.9z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">ضمانت کیفیت</p>
+                                <p class="mt-1 text-xs text-gray-500">تضمین اصالت کالا</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h13v11H3zM16 11h3l3 4v3h-6z"/>
+                                    <circle cx="7.5" cy="19" r="2"/>
+                                    <circle cx="18.5" cy="19" r="2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">ارسال سریع</p>
+                                <p class="mt-1 text-xs text-gray-500">ارسال به سراسر کشور</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0116 0v4a2 2 0 01-2 2h-2v-6h4M4 12v6h4v-6H4z"/>
+                                    <path stroke-linecap="round" d="M12 22h2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">پشتیبانی حرفه‌ای</p>
+                                <p class="mt-1 text-xs text-gray-500">همراه شما در خرید</p>
+                            </div>
+                        </div>
+
+                    </div> -->
+
+
+                </div>
+            </div>
+
+            <!-- Slider Controls -->
+            <div class="absolute bottom-8 left-8 hidden items-center gap-3 lg:flex">
+                    <!-- Buttons -->
+                    <div class="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+                        <a href="{{ $setting['heroPrimaryButtonLink'] }}"
+                           class="group flex items-center gap-4 rounded-xl bg-[#1b4035] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-[#1b4035]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#285747] hover:shadow-2xl">
+                                {{ $setting['heroPrimaryButton'] }}
+
+                            <svg class="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/>
+                            </svg>
+                        </a>
+                        <a href="{{ $setting['heroSecondaryButtonLink'] }}"
+                           class="rounded-xl border border-[#1b4035]/25 bg-white/50 px-7 py-4 text-sm font-semibold text-[#1b4035] backdrop-blur-md transition-all duration-300 hover:bg-white">
+                            {{ $setting['heroSecondaryButton'] }}
+                        </a>
+                    </div>
+            </div>
+
 </section>
+
 
 
     {{-- CATEGORIES --}}
