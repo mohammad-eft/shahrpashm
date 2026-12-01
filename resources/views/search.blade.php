@@ -2,10 +2,10 @@
 @section('title', 'جست و جو')
 @section('content')
     <script src="{{ asset('js/filters.js') }}"></script>
-    <main class="max-w-[1280px] mx-auto my-4 md:my-6 px-3 md:px-5">
+    <main class="max-w-[1280px] mx-auto  md:my-6 px-3 md:px-5">
         <div class="text-[#71717a] text-xs mb-[18px]">خانه / <b class="text-[#333]">جستجو</b></div>
 
-        <div class="flex items-end justify-between gap-2.5 mb-[18px]">
+        <div class="flex items-end justify-between gap-2.5 mb-[10px]">
             <div>
                 <h1 id="title" class="m-0 text-[18px] md:text-[22px]">نتایج جستجو برای "{{ $title }}"</h1>
                 <div id="resultCount" class="text-[#71717a] text-[13px]"></div>
