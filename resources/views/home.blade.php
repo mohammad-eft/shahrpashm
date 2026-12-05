@@ -505,7 +505,113 @@
 {{-- CUSTOMER REVIEWS --}}
 
 
-{{-- CUSTOMER REVIEWS --}}
+<section id="reviews" dir="rtl"
+    class="relative isolate overflow-hidden
+           max-w-[1300px] mx-auto my-10
+           px-5 sm:px-0 py-7 sm:py-9
+           rounded-[30px] bg-[#F8F1E4]">
+
+    {{-- Background --}}
+   <div class="absolute inset-0 -z-10 pointer-events-none">
+
+        {{-- Desktop Background --}}
+        <img
+            src="{{ asset('img/reviews-bg.png') }}"
+            alt=""
+            class="hidden sm:block w-full h-full object-cover object-center">
+
+        {{-- Mobile Background --}}
+        <img
+            src="{{ asset('img/reviews-bg-mobile.png') }}"
+            alt=""
+            class="block sm:hidden w-full h-full object-cover object-center">
+
+    </div>
+    <div class="max-w-[1400px] mx-auto px-5 lg:px-8">
+
+        {{-- Heading --}}
+        <div class="text-center mb-6">
+
+            <h2 class="text-xl sm:text-2xl font-black text-[#214633]">
+                رضایت مشتریان ما
+            </h2>
+
+            <p class="mt-1 text-xs sm:text-sm text-[#626B55]">
+                اعتماد شما، بزرگ‌ترین انگیزه ما برای بهتر شدن است.
+            </p>
+
+            {{-- <div class="flex items-center justify-center gap-2 mt-2 text-[#89966A]">
+                <span class="w-10 h-px bg-[#B9B795]"></span>
+                ❋
+                <span class="w-10 h-px bg-[#B9B795]"></span>
+            </div> --}}
+        </div>
+
+        {{-- Reviews --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            @foreach([
+                [
+                    'name' => 'مهدی رضایی',
+                    'review' => 'کیفیت محصولات عالی بود و بسته‌بندی خیلی مرتب و تمیز بود.',
+                    'image' => 'user.png'
+                ],
+                [
+                    'name' => 'سارا احمدی',
+                    'review' => 'محصولات بسیار باکیفیت و دقیقاً مطابق با عکس بودن. ممنون از شما.',
+                    'image' => 'user.png'
+                ],
+                [
+                    'name' => 'علی کریمی',
+                    'review' => 'ارسال سریع و پشتیبانی عالی. تجربه خرید خیلی خوبی بود.',
+                    'image' => 'user.png'
+                ]
+            ] as $review)
+
+                <div class="relative bg-[#FFFCF5]/95 rounded-2xl
+                    border border-white/80
+                    p-7 md:p-10 min-h-[190px]
+                    flex flex-col justify-center
+                    shadow-[0_6px_20px_rgba(91,75,48,0.07)]
+                    transition-all duration-300">
+
+                    {{-- <span class="absolute top-3 right-5 text-3xl
+                                 font-serif text-[#89966A]/60">”</span> --}}
+                    {{-- Customer --}}
+                    <div class="flex items-center justify-center gap-3
+                                pt-3">
+
+                        <img src="{{ asset('img/'.$review['image']) }}"
+                             alt="{{ $review['name'] }}"
+                             class="w-10 h-10 rounded-full object-cover
+                                    border-2 border-[#E4E0C5]">
+
+                        <div>
+                            <h3 class="text-sm font-bold text-[#244632]">
+                                {{ $review['name'] }}
+                            </h3>
+
+                            <p class="text-xs text-[#858274] mt-1">
+                                مشتری شهرپشم
+                            </p>
+                        </div>
+                    </div>
+                    {{-- Review Text --}}
+                    <p class="pt-7 min-h-[75px] text-sm text-[#45483C]
+                              leading-8 text-center">
+                        {{ $review['review'] }}
+                    </p>
+
+
+                    
+
+                </div>
+
+            @endforeach
+
+        </div>
+    </div>
+</section>
 
 {{-- <section id="testimonials"
     class="relative isolate overflow-hidden py-8 sm:py-10">
