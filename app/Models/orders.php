@@ -26,4 +26,7 @@ class orders extends Model
     public function state(){
         return $this->belongsTo(order_status::class, 'order_status_id');
     }
+    public function address(){
+        return $this->belongsTo(address::class);
+    }
 }

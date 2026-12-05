@@ -402,18 +402,39 @@ class UserController extends Controller
     }
 
     public function checkPassKey(Request $request){
-        $flag = false;
+        // 1 => correct
+        // 2 => user not found
+        // 3 => incorrect password
+        // 4 => password null
+        $response = "userNotFount";
+        $userId = null;
         $user = User::where('phoneNumber', $request->phoneNumber)->first();
         if($user){
+            $response = "incorrectPassword";
             if(Hash::check($request->password, $user->password)){
-                $flag = true;
+                $response = "correct";
+            }
+            if($user->password == null){
+                $userId = $user->id;
+                $response = "passwordNull";
             }
         }
-        return response()->json($flag);
+        return response()->json(['response'=>$response, 'userId'=>$userId]);
+    }
+
+    public function setPassword(User $user){
+        return view('setPassword', ['user'=>$user]);
+    }
+
+    public function savePassword(Request $request, User $user){
+        $password = Hash::make($request->password);
+        $user->update(['password' => $password]);
+        Auth::login($user);
+        return redirect('/')->with('success', 'رمز عبور شما با موفقیت بروز شد');
     }
 
     public function sendActivationCode(Request $request){
-        $phoneNumber = $request->get('phoneNumber');
+        $phoneNumber = $request->input('phoneNumber');
         $user = User::where('phoneNumber', $phoneNumber)->first();
         if(!$user){
             return response()->json(false);

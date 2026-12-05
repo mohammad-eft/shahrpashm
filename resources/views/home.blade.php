@@ -14,6 +14,12 @@
 <div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if(!session('clearStorage')) invisible opacity-0 @endif" id="setOrderMessage">
     محصول با موفقیت ثبت شد
 </div>
+
+<div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if(!session('success')) invisible opacity-0 @endif" id="passwordUpdate">
+    {{ session('success') }}
+</div>
+
+
 <main class="w-full overflow-x-clip text-[#263C32]">
 
 <section class="relative isolate h-[calc(100svh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
@@ -642,6 +648,12 @@
     if(!setOrderMessage.classList.contains('invisible')){
         setTimeout(()=>{
             setOrderMessage.classList.add('invisible', 'opacity-0')
+        }, 3000)
+    }
+    let passwordUpdate = document.getElementById('passwordUpdate')
+    if(!passwordUpdate.classList.contains('invisible')){
+        setTimeout(()=>{
+            passwordUpdate.classList.add('invisible', 'opacity-0')
         }, 3000)
     }
 </script>

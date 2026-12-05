@@ -33,6 +33,7 @@ Route::post('/cart/saveOrder', [CartsController::class, 'saveOrder']);
 Route::post('/order/store', [OrdersController::class, 'store']);
 Route::get('/order/cancelAll/{user}', [OrdersController::class, 'cancelAll']);
 Route::get('/order/showItems/{order}', [OrdersController::class, 'showItems']);
+Route::get('/order/showItems/invoice/{order}', [OrdersController::class, 'showItemsInvoice']);
 Route::post('/order/acceptOrder', [OrdersController::class, 'acceptOrder']);
 
 Route::post('/uploadImage', [ProductController::class, 'uploadImage']);
