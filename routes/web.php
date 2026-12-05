@@ -23,8 +23,8 @@ use App\Models\order;
 
 Route::get('/test', function(){
 
-    $carts = carts::where('user_id', 36)->get();
-    dd($carts);
+    $test = verta("2026-11-14");
+    dd($test, now());
 //    foreach($carts as $cart){
 //
 //    }
