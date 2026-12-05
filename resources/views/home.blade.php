@@ -54,7 +54,7 @@
                 <!-- Text Content -->
                 <div class="relative z-10 max-w-[620px] text-center col-span-1 lg:text-right">
 
-                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-semibold text-[#1b4035] backdrop-blur-md">
+                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-bold text-[#1b4035] backdrop-blur-md">
                         <span class="h-2 w-2 animate-pulse rounded-full bg-[#b98a5b]"></span>
                         تجربه‌ای متفاوت از لطافت و آرامش
                     </div>
@@ -138,10 +138,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/>
                             </svg>
                         </a>
-                        <a href="{{ $setting['heroSecondaryButtonLink'] }}"
+                        {{-- <a href="{{ $setting['heroSecondaryButtonLink'] }}"
                            class="rounded-xl border border-[#1b4035]/25 bg-white/50 px-7 py-4 text-sm font-semibold text-[#1b4035] backdrop-blur-md transition-all duration-300 hover:bg-white">
                             {{ $setting['heroSecondaryButton'] }}
-                        </a>
+                        </a> --}}
                     </div>
             </div>
 
@@ -155,11 +155,11 @@
 
     {{-- Background --}}
     <div class="absolute inset-0 -z-20 bg-[#FBF8F1]">
-        {{-- <img
+        <img
             src="{{ asset('img/why-background.png') }}"
             alt=""
             class="w-full h-full object-cover object-center"
-        > --}}
+        >
     </div>
 
     {{-- Soft Overlay --}}
@@ -191,22 +191,58 @@
         {{-- Content --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-center">
 
+       
             {{-- Video --}}
-        <div class="relative rounded-[28px] overflow-hidden shadow-xl">
+            <div class="relative rounded-[28px] overflow-hidden shadow-xl">
 
-            <video controls
+                <video
+                    controls
                     poster="{{ asset('img/about-video.jpg') }}"
-                    class="w-full aspect-[16/10] object-cover">
+                    class="w-full aspect-[16/10] object-cover"
+                >
+                    {{-- <source src="{{ asset('videos/about.mp4') }}" type="video/mp4"> --}}
+                    <source src="#" type="video/mp4">
+                </video>
 
-                <source src="{{ asset('videos/about.mp4') }}" type="video/mp4">
+                <!-- Play Button -->
+                <button
+                    type="button"
+                    aria-label="پخش ویدئوی معرفی شهرپشم"
+                    class="group absolute left-1/2 top-1/2
+                        -translate-x-1/2 -translate-y-1/2
+                        flex items-center justify-center
+                        w-28 h-28 rounded-full
+                        bg-white/30 backdrop-blur-md
+                        border border-white/70
+                        shadow-xl
+                        transition-all duration-300
+                        hover:scale-110 hover:bg-white/40"
+                >
+                    <span
+                        class="flex items-center justify-center
+                            w-20 h-20 rounded-full
+                            bg-[#174F3B]
+                            border border-white/50
+                            shadow-lg
+                            transition-all duration-300
+                            group-hover:bg-[#20694E]"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="white"
+                            class="w-9 h-9 ml-1"
+                        >
+                            <path d="M7 4.5a1 1 0 0 1 1.5-.86l12 7.5a1 1 0 0 1 0 1.72l-12 7.5A1 1 0 0 1 7 19.5v-15z"/>
+                        </svg>
+                    </span>
+                </button>
 
-            </video>
+                <span class="absolute top-5 right-5 bg-white/90 text-[#174F35] text-xs px-4 py-2 rounded-full pointer-events-none">
+                    داستان ما
+                </span>
 
-            <span class="absolute top-5 right-5 bg-white/90 text-[#174B35] text-xs px-4 py-2 rounded-full">
-                داستان ما
-            </span>
-
-        </div>
+            </div>
 
             {{-- Description --}}
             <div class="text-center lg:text-right py-4 sm:py-8">
@@ -465,84 +501,163 @@
 
 
 
+
 {{-- CUSTOMER REVIEWS --}}
 
-<section class="relative isolate overflow-hidden py-14 px-5">
 
-    {{-- Background --}}
-    {{-- <div class="absolute inset-0 -z-10">
-        <img src="{{ asset('img/why-background.png') }}"
+{{-- CUSTOMER REVIEWS --}}
+
+{{-- <section id="testimonials"
+    class="relative isolate overflow-hidden py-8 sm:py-10">
+
+    <div class="absolute inset-0 -z-10 pointer-events-none">
+        <img src="{{ asset('img/nazarat.png') }}"
              alt=""
              class="w-full h-full object-cover object-center">
-    </div> --}}
+    </div>
 
-    <div class="max-w-[1300px] mx-auto">
+    <div class="max-w-[1400px] mx-auto px-6">
 
-        <div class="text-center mb-10">
-            <div class="flex items-center justify-center gap-5">
-                <span class="w-16 md:w-24 h-px bg-[#B5A58C]"></span>
-                <h2 class="text-2xl md:text-3xl font-black">
+        <div class="text-center mb-8">
+
+            <div class="flex items-center justify-center gap-4 sm:gap-6">
+
+                <span class="w-12 sm:w-24 h-px bg-[#B7AA8F]"></span>
+
+                <h2 class="text-xl sm:text-2xl font-bold text-[#174D3C] whitespace-nowrap">
                     نظرات مشتریان
                 </h2>
-                <span class="w-16 md:w-24 h-px bg-[#B5A58C]"></span>
+
+                <span class="w-12 sm:w-24 h-px bg-[#B7AA8F]"></span>
+
             </div>
 
-            <p class="text-sm mt-3">
-                اعتماد شما بزرگ‌ترین انگیزه ماست
+            <p class="text-xs sm:text-sm font-medium text-[#44483D] mt-2">
+                اعتماد شما، بزرگترین انگیزه ماست
             </p>
+
         </div>
 
-        <div class="grid md:grid-cols-3 gap-5">
 
-            @php
-                $reviews = [
-                    [
-                        'name' => 'سارا کریمی',
-                        'text' => 'همیشه از شهرپشم خرید می‌کنم، واقعاً راضی‌ام.',
-                        'image' => asset('img/user.png')
-                    ],
-                    [
-                        'name' => 'علی محمدی',
-                        'text' => 'عالی بود، دقیقاً همون چیزی بود که می‌خواستم.',
-                        'image' => asset('img/user.png')
-                    ],
-                    [
-                        'name' => 'مینا رضایی',
-                        'text' => 'کیفیت محصولات عالیه و بسته‌بندی خیلی تمیزی داشت.',
-                        'image' => asset('img/user.png')
-                    ]
-                ];
-            @endphp
+        <div dir="rtl"
+             class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[1300px] mx-auto">
 
-            @foreach($reviews as $review)
+            <div class="relative min-h-[165px] rounded-[22px]
+                        border border-[#EAE3D5]
+                        bg-white/40
+                        shadow-[0_3px_12px_rgba(100,85,50,0.06)]
+                        px-4 py-5 pb-10
+                        flex items-center gap-4">
 
-                <div class="bg-[#FFFCF6] border border-[#EDE3D5] rounded-[25px] p-6 shadow-sm flex items-center gap-4">
+                <div class="flex-shrink-0">
+                    <img src="{{ asset('img/user.png') }}"
+                         alt="مشتری"
+                         class="w-[72px] h-[72px] sm:w-[78px] sm:h-[78px]
+                                rounded-full object-cover
+                                border-[3px] border-white shadow-md">
+                </div>
 
-                    <div class="flex-1">
-                        <div class="text-[#E8A91B] text-xl tracking-widest mb-3">
-                            ★★★★★
-                        </div>
+                <div class="flex-1 min-w-0 text-right">
 
-                        <p class="text-sm leading-7 text-[#4C463D] mb-4">
-                            {{ $review['text'] }}
-                        </p>
-
-                        <h4 class="font-bold text-sm">
-                            {{ $review['name'] }}
-                        </h4>
+                    <div class="text-[#E7AC20] text-lg tracking-[2px] mb-2"
+                         dir="ltr">
+                        ★★★★★
                     </div>
 
-                    <img src="{{ $review['image'] }}"
-                         class="w-16 h-16 rounded-full object-cover border-4 border-[#F2EADD]"
-                         alt="{{ $review['name'] }}">
+                    <p class="text-xs leading-7 font-medium text-[#393A32]">
+                        همیشه از شهر شما خرید می‌کنم،
+                        واقعاً راضیم.
+                    </p>
 
                 </div>
 
-            @endforeach
+                <p class="absolute bottom-3 left-5 text-xs sm:text-sm
+                          font-bold text-[#34382F]">
+                    سارا کریمی
+                </p>
+
+            </div>
+
+
+            <div class="relative min-h-[165px] rounded-[22px]
+                        border border-[#EAE3D5]
+                        bg-white/40
+                        shadow-[0_3px_12px_rgba(100,85,50,0.06)]
+                        px-4 py-5 pb-10
+                        flex items-center gap-4">
+
+                <div class="flex-shrink-0">
+                    <img src="{{ asset('img/user.png') }}"
+                         alt="مشتری"
+                         class="w-[72px] h-[72px] sm:w-[78px] sm:h-[78px]
+                                rounded-full object-cover
+                                border-[3px] border-white shadow-md">
+                </div>
+
+                <div class="flex-1 min-w-0 text-right">
+
+                    <div class="text-[#E7AC20] text-lg tracking-[2px] mb-2"
+                         dir="ltr">
+                        ★★★★★
+                    </div>
+
+                    <p class="text-xs leading-7 font-medium text-[#393A32]">
+                        عالی بود. دقیقاً همون چیزی بود
+                        که می‌خواستم.
+                    </p>
+
+                </div>
+
+                <p class="absolute bottom-3 left-5 text-xs sm:text-sm
+                          font-bold text-[#34382F]">
+                    علی محمدی
+                </p>
+
+            </div>
+
+
+            <div class="relative min-h-[165px] rounded-[22px]
+                        border border-[#EAE3D5]
+                        bg-white/40
+                        shadow-[0_3px_12px_rgba(100,85,50,0.06)]
+                        px-4 py-5 pb-10
+                        flex items-center gap-4">
+
+                <div class="flex-shrink-0">
+                    <img src="{{ asset('img/user.png') }}"
+                         alt="مشتری"
+                         class="w-[72px] h-[72px] sm:w-[78px] sm:h-[78px]
+                                rounded-full object-cover
+                                border-[3px] border-white shadow-md">
+                </div>
+
+                <div class="flex-1 min-w-0 text-right">
+
+                    <div class="text-[#E7AC20] text-lg tracking-[2px] mb-2"
+                         dir="ltr">
+                        ★★★★★
+                    </div>
+
+                    <p class="text-xs leading-7 font-medium text-[#393A32]">
+                        کیفیت محصولات عالیه و
+                        بسته‌بندی خیلی تمیزی داشت.
+                    </p>
+
+                </div>
+
+                <p class="absolute bottom-3 left-5 text-xs sm:text-sm
+                          font-bold text-[#34382F]">
+                    مینا رضایی
+                </p>
+
+            </div>
 
         </div>
+
     </div>
-</section>
+
+</section> --}}
+
 
 
 {{-- NEWSLETTER --}}
