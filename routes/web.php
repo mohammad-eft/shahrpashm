@@ -23,8 +23,16 @@ use App\Models\orders;
 
 Route::get('/test', function(){
 
+
     carts::whereIn('user_id', [1, 16])->delete();
     orders::whereIn('user_id', [1, 16])->delete();
+=======
+    $test = verta("2026-11-14");
+    dd($test, now());
+//    foreach($carts as $cart){
+//
+//    }
+
 });
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
