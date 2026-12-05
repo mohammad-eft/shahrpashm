@@ -419,7 +419,7 @@ $i++;
 
             <div class="w-full min-w-0">
 
-                <div class="rounded-xl p-3 sm:p-5 lg:p-10 print:rounded-none print:p-2 print:shadow-none max-h-[calc(100dvh-110px)] overflow-y-auto overflow-x-hidden">
+                <div class="invoice-content rounded-xl p-3 sm:p-5 lg:p-10 print:rounded-none print:p-2 print:shadow-none max-h-[calc(100dvh-110px)] overflow-y-auto overflow-x-hidden">
 
                     <!-- HEADER -->
                     <header class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-[#E8EEE9] pb-5 sm:pb-6">
@@ -455,7 +455,7 @@ $i++;
                             <strong id="previewDate" class="text-xs sm:text-sm text-[#1E3F34] in-fa">۱۴۰۵/۰۹/۱۰</strong>
                         </div>
 
-                        <div class="col-span-2 sm:col-span-1 rounded-lg bg-[#F5F8F5] p-2.5 sm:p-3 min-w-0">
+                        <div class="col-span-2 sm:col-span-1 rounded-lg bg-[#F5F8F5] p-2.5 sm:p-3 min-w-0 hidden">
                             <span class="mb-2 block text-xs text-gray-400">وضعیت سفارش</span>
                             <strong id="previewStatus" class="text-xs sm:text-sm text-[#1E3F34]">در انتظار بررسی</strong>
                         </div>
@@ -583,7 +583,7 @@ $i++;
 
                 <!-- PRINT BUTTON -->
                 <div class="mt-3 sm:mt-5 flex justify-center sm:justify-end print:hidden">
-                    <button onclick="window.print()"
+                    <button onclick="printInvoice()"
                             class="w-full sm:w-auto rounded-lg bg-[#1E3F34] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#285344]">
                         چاپ فاکتور
                     </button>
@@ -610,6 +610,201 @@ $i++;
     let receiptBlock = document.getElementById('receiptBlock')
 
     const invoice = document.getElementById('invoice')
+
+
+
+
+    async function printInvoice() {
+        const invoice = document.querySelector('#invoice');
+        const content = invoice?.querySelector('.invoice-content');
+
+        if (!content) {
+            console.error('محتوای فاکتور پیدا نشد.');
+            return;
+        }
+
+        const iframe = document.createElement('iframe');
+
+        // iframe نباید ابعاد صفر داشته باشد
+        iframe.style.cssText = `
+        position: fixed;
+        width: 100vw;
+        height: 100vh;
+        left: -10000px;
+        top: 0;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+    `;
+
+        document.body.appendChild(iframe);
+
+        const printWindow = iframe.contentWindow;
+        const printDocument = printWindow.document;
+
+        // دریافت استایل‌های اصلی پروژه
+        const styles = [...document.querySelectorAll(
+            'link[rel="stylesheet"], style'
+        )].map(el => el.outerHTML).join('\n');
+
+        // کپی محتوای فاکتور
+        const invoiceContent = content.cloneNode(true);
+        invoiceContent.id = 'invoice-print-root';
+
+        invoiceContent.querySelectorAll(
+            'button, .print\\:hidden'
+        ).forEach(el => el.remove());
+
+        // ابتدا رویداد بارگذاری را ثبت می‌کنیم
+        const loaded = new Promise(resolve => {
+            iframe.addEventListener('load', resolve, { once: true });
+        });
+
+        printDocument.open();
+
+        printDocument.write(`
+        <!DOCTYPE html>
+        <html lang="fa" dir="rtl">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <base href="${document.baseURI}">
+
+            ${styles}
+
+            <style>
+                @page {
+                    size: A4;
+                    margin: 12mm;
+                }
+
+                html, body {
+                    width: 100% !important;
+                    height: auto !important;
+                    min-height: 0 !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #fff !important;
+                    direction: rtl;
+                }
+
+                body {
+                    display: block !important;
+                    overflow: visible !important;
+                }
+
+                #invoice-print-root {
+                    display: block !important;
+                    position: static !important;
+                    inset: auto !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    min-height: 0 !important;
+                    max-height: none !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    overflow: visible !important;
+                    opacity: 1 !important;
+                    visibility: visible !important;
+                    background: white !important;
+                    box-shadow: none !important;
+                    border-radius: 0 !important;
+                }
+
+                #invoice-print-root * {
+                    max-height: none !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+
+                #invoice-print-root .invoice-panel,
+                #invoice-print-root .invoice-content {
+                    width: 100% !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    min-height: 0 !important;
+                    overflow: visible !important;
+                    box-shadow: none !important;
+                }
+
+                #invoice-print-root table {
+                    width: 100% !important;
+                    border-collapse: collapse;
+                    page-break-inside: auto;
+                }
+
+                #invoice-print-root tr {
+                    page-break-inside: avoid;
+                }
+
+                #invoice-print-root button {
+                    display: none !important;
+                }
+
+                #invoice-print-root img {
+                    max-width: 100%;
+                }
+            </style>
+        </head>
+
+        <body>
+            ${invoiceContent.outerHTML}
+        </body>
+        </html>
+    `);
+
+        printDocument.close();
+
+        try {
+            // صبر برای بارگذاری سند
+            await loaded;
+
+            // صبر برای بارگذاری استایل‌ها
+            await Promise.all(
+                [...printDocument.querySelectorAll('link[rel="stylesheet"]')]
+                    .map(link => {
+                        if (link.sheet) return Promise.resolve();
+
+                        return new Promise(resolve => {
+                            link.addEventListener('load', resolve, { once: true });
+                            link.addEventListener('error', resolve, { once: true });
+                        });
+                    })
+            );
+
+            // صبر برای بارگذاری تصاویر
+            await Promise.all(
+                [...printDocument.images].map(img => {
+                    if (img.complete) return Promise.resolve();
+
+                    return new Promise(resolve => {
+                        img.addEventListener('load', resolve, { once: true });
+                        img.addEventListener('error', resolve, { once: true });
+                    });
+                })
+            );
+
+            // صبر برای آماده شدن فونت‌ها
+            if (printDocument.fonts) {
+                await printDocument.fonts.ready;
+            }
+
+            setTimeout(() => {
+                printWindow.focus();
+                printWindow.print();
+            }, 500);
+
+            // حذف iframe بعد از چاپ
+            printWindow.addEventListener('afterprint', () => {
+                iframe.remove();
+            }, { once: true });
+
+        } catch (error) {
+            console.error('خطا در آماده‌سازی فاکتور:', error);
+            iframe.remove();
+        }
+    }
+
 
     // تبدیل اعداد انگلیسی به فارسی
     function toFaNum(num) {

@@ -214,7 +214,7 @@
 
                 <div class="w-full min-w-0">
 
-                    <div class="rounded-xl p-3 sm:p-5 lg:p-10 print:rounded-none print:p-2 print:shadow-none max-h-[calc(100dvh-110px)] overflow-y-auto overflow-x-hidden">
+                    <div class="invoice-content rounded-xl p-3 sm:p-5 lg:p-10 print:rounded-none print:p-2 print:shadow-none max-h-[calc(100dvh-110px)] overflow-y-auto overflow-x-hidden">
 
                         <!-- HEADER -->
                         <header class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-[#E8EEE9] pb-5 sm:pb-6">
@@ -378,7 +378,7 @@
 
                     <!-- PRINT BUTTON -->
                     <div class="mt-3 sm:mt-5 flex justify-center sm:justify-end print:hidden">
-                        <button onclick="window.print()"
+                        <button onclick="printInvoice()"
                                 class="w-full sm:w-auto rounded-lg bg-[#1E3F34] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#285344]">
                             چاپ فاکتور
                         </button>
@@ -405,6 +405,152 @@
         let receiptBlock = document.getElementById('receiptBlock')
 
         const invoice = document.getElementById('invoice')
+
+        function printInvoice() {
+            const invoice = document.querySelector('#invoice');
+            const content = invoice?.querySelector('.invoice-content');
+
+            if (!content) return;
+
+            const iframe = document.createElement('iframe');
+
+            iframe.style.cssText = `
+        position: fixed;
+        width: 0;
+        height: 0;
+        border: 0;
+        left: -9999px;
+        top: 0;
+    `;
+
+            document.body.appendChild(iframe);
+
+            const printDocument = iframe.contentWindow.document;
+
+            // دریافت استایل‌های اصلی پروژه
+            const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')]
+                .map(el => el.outerHTML)
+                .join('\n');
+
+            // فقط محتوای اصلی فاکتور
+            const invoiceContent = content.cloneNode(true);
+
+            invoiceContent.id = 'invoice-print-root';
+
+            // حذف عناصر غیرضروری
+            invoiceContent.querySelectorAll('button, .print\\:hidden').forEach(el => {
+                el.remove();
+            });
+
+            printDocument.open();
+
+            printDocument.write(`
+        <!DOCTYPE html>
+        <html lang="fa" dir="rtl">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <base href="${document.baseURI}">
+
+            ${styles}
+
+            <style>
+                @page {
+                    size: A4;
+                    margin: 12mm;
+                }
+
+                html, body {
+                    width: 100%;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #fff !important;
+                    direction: rtl;
+                }
+
+                body {
+                    display: block !important;
+                    overflow: visible !important;
+                }
+
+                #invoice-print-root {
+                    display: block !important;
+                    position: static !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    min-height: 0 !important;
+                    margin: 0 auto !important;
+                    padding: 0 !important;
+                    overflow: visible !important;
+                    opacity: 1 !important;
+                    visibility: visible !important;
+                    background: #fff !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                }
+
+                #invoice-print-root * {
+                    max-height: none !important;
+                    overflow: visible !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+
+                #invoice-print-root header {
+                    page-break-inside: avoid;
+                }
+
+                #invoice-print-root table {
+                    width: 100% !important;
+                    border-collapse: collapse;
+                    page-break-inside: auto;
+                }
+
+                #invoice-print-root tr {
+                    page-break-inside: avoid;
+                }
+
+                #invoice-print-root button {
+                    display: none !important;
+                }
+
+                img {
+                    max-width: 100%;
+                }
+            </style>
+        </head>
+
+        <body>
+            ${invoiceContent.outerHTML}
+        </body>
+        </html>
+    `);
+
+            printDocument.close();
+
+            iframe.onload = async function () {
+                const images = [...printDocument.images];
+
+                await Promise.all(images.map(img => {
+                    if (img.complete) return Promise.resolve();
+
+                    return new Promise(resolve => {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    });
+                }));
+
+                setTimeout(() => {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                }, 700);
+            };
+
+            iframe.contentWindow.addEventListener('afterprint', () => {
+                iframe.remove();
+            });
+        }
 
         // تبدیل اعداد انگلیسی به فارسی
         function toFaNum(num) {
