@@ -66,7 +66,7 @@
                 <!-- Desktop Navigation -->
                 <nav id="desktopMenu" class="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9">
                     <a href="{{ route('home') }}"
-                        class="relative text-sm font-semibold {{ Route::is('home') ? 'text-[#1b4035] after:absolute after:-bottom-3 after:right-0 after:h-0.5 after:w-full after:bg-[#d8a77b]' : 'text-black' }}">
+                        class="relative text-sm font-bold {{ Route::is('home') ? 'text-[#1b4035] after:absolute after:-bottom-3 after:right-0 after:h-0.5 after:w-full after:bg-[#d8a77b]' : 'text-black' }}">
                         خانه
                     </a>
 

@@ -19,15 +19,12 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\User;
 use App\Models\role_user;
 use App\Models\carts;
-use App\Models\order;
+use App\Models\orders;
 
 Route::get('/test', function(){
 
-    $carts = carts::where('user_id', 36)->get();
-    dd($carts);
-//    foreach($carts as $cart){
-//
-//    }
+    carts::whereIn('user_id', [1, 16])->delete();
+    orders::whereIn('user_id', [1, 16])->delete();
 });
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
@@ -36,6 +33,8 @@ Route::get('/login', [UserController::class, 'login'])->name('login');
 Route::get('/signup', [UserController::class, "create"])->name('signup');
 Route::post('/check', [UserController::class, "checkAuth"])->name('checkAuth');
 Route::get('/logout', [UserController::class, "logout"])->name('logout');
+Route::get('/setPassword/{user}', [UserController::class, 'setPassword'])->name('setPassword');
+Route::post('/savePassword/{user}', [UserController::class, 'savePassword'])->name('savePassword');
 
 Route::get('/checkout', [CartsController::class, 'checkout'])->name('checkout');
 

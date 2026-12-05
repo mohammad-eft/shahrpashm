@@ -232,6 +232,95 @@ class OrdersController extends Controller
         $order->state;
         return response()->json($order);
     }
+
+    public function showItemsInvoice(orders $order)
+    {
+        $order->load([
+            'user',
+            'state',
+            'address.city.province',
+            'carts' => function ($query) {
+                $query->with([
+                    'product',
+                    'pack',
+//                    'featureValue.feature.parentValue.feature',
+                ]);
+            },
+        ]);
+
+        $orderTotal = 0;
+        $productsFinalTotal = 0;
+
+        foreach ($order->carts as $cart) {
+
+            $quantity = (int) ($cart->quantity ?? 0);
+
+            // قیمت نهایی ثبت‌شده هنگام سفارش
+            $finalUnitPrice = (int) $cart->product->secondary_price ? $cart->product->secondary_price : $cart->product->primary_price;
+
+            $finalTotal = (int) (
+                $cart->line_total ?? ($finalUnitPrice * $quantity)
+            );
+
+            // قیمت اصلی محصول
+            $originalUnitPrice = $finalUnitPrice;
+
+//            if ($cart->featureValue) {
+//
+//                $originalUnitPrice = (int) (
+//                    $cart->featureValue->original_price
+//                    ?? $cart->featureValue->special_price
+//                    ?? $finalUnitPrice
+//                );
+//
+//            } else
+                if ($cart->product) {
+
+                $originalUnitPrice = (int) (
+                    $cart->product->primary_price
+                    ?? $finalUnitPrice
+                );
+
+            } elseif ($cart->pack) {
+
+                $originalUnitPrice = (int) (
+                    $cart->pack->primary_price
+                    ?? $finalUnitPrice
+                );
+            }
+
+            // جلوگیری از منفی شدن تخفیف
+            $originalUnitPrice = max(
+                $originalUnitPrice,
+                $finalUnitPrice
+            );
+
+//            $cart->product->secondary_price ? $productsFinalTotal += ($cart->product->secondary_price * $cart->quantity) : $productsFinalTotal += ($cart->product->primary_price * $cart->quantity);
+            
+            $orderTotal += $originalUnitPrice * $quantity;
+            $productsFinalTotal += $finalTotal;
+        }
+
+        // مبلغ تخفیف واقعی
+        $totalDiscount = max(
+            0,
+            $orderTotal - $productsFinalTotal
+        );
+
+        // هزینه ارسال فقط از فیلد cost سفارش خوانده می‌شود
+        $shippingCost = (int) ($order->cost ?? 0);
+
+
+
+        $order->setAttribute('orderTotal', $orderTotal);
+        $order->setAttribute('totalDiscount', $totalDiscount);
+        $order->setAttribute('productsFinalTotal', $productsFinalTotal);
+        $order->setAttribute('shippingCost', $shippingCost);
+
+
+
+        return response()->json($order);
+    }
     public function cancelAll(User $user)
     {
         carts::where('user_id', $user->id)->whereNull('order_id')->delete();
