@@ -15,19 +15,19 @@ function checkAll(){
 
 let rows = document.querySelectorAll('.check')
 let all = document.getElementById('all')
-let flag = true
+let checkAllFlag = true
 rows.forEach((row)=>{
     row.addEventListener('click', ()=>{
         if (!row.checked) {
             all.checked = false
-            flag = false
+            checkAllFlag = false
         }
         rows.forEach((item)=>{
             if (!item.checked) {
-                flag = false
+                checkAllFlag = false
             }
         })
-        if (flag) {
+        if (checkAllFlag) {
             all.checked = true
         }
     })

@@ -2,17 +2,139 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
 use App\classes\homeSetting;
-use App\Models\setting;
 use App\Models\category;
-use App\Models\product;
 use App\Models\pack;
+use App\Models\product;
+use App\Models\setting;
 use Illuminate\Http\Request;
-use Symfony\Component\CssSelector\Node\FunctionNode;
-
+use Illuminate\Support\Facades\Auth;
+use DB;
 class SettingController extends Controller
 {
+    private function resolveDefaultVariant(array $nodes): array
+    {
+        $result = [
+            'has_price' => false,
+            'value_ids' => [],
+            'primary_price' => null,
+            'secondary_price' => null,
+            'count' => 0,
+        ];
+
+        foreach ($nodes as $node) {
+            $values = collect($node['values']);
+            $value = $values->firstWhere('is_default', true) ?? $values->first();
+
+            if (!$value) {
+                continue;
+            }
+
+            $result['value_ids'][] = $value['id'];
+
+            if ($value['original_price'] !== null) {
+                $result['has_price'] = true;
+                $result['primary_price'] = $value['original_price'];
+                $result['secondary_price'] = $value['special_price'];
+                $result['count'] = $value['count'];
+            }
+
+            if (!empty($value['children'])) {
+                $child = $this->resolveDefaultVariant($value['children']);
+
+                $result['value_ids'] = array_merge($result['value_ids'], $child['value_ids']);
+
+                if ($child['has_price']) {
+                    $result['has_price'] = true;
+                    $result['primary_price'] = $child['primary_price'];
+                    $result['secondary_price'] = $child['secondary_price'];
+                    $result['count'] = $child['count'];
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    private function applyDefaultVariant($product): void
+    {
+        $tree = $this->buildProductFeatureTree((int) $product->id);
+        $product->setAttribute('product_features', $tree);
+
+        $variant = $this->resolveDefaultVariant($tree);
+
+        if ($variant['has_price']) {
+            // فقط روی مدل در حافظه؛ هیچ‌وقت save نکن
+            $product->primary_price = $variant['primary_price'];
+            $product->secondary_price = $variant['secondary_price'];
+            $product->count = $variant['count'];
+        }
+
+        $product->setAttribute('default_value_ids', $variant['value_ids']);
+    }
+
+    private function buildProductFeatureTree(int $productId): array
+    {
+        $features = DB::table('product_features')
+            ->where('product_id', $productId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $values = DB::table('product_feature_values')
+            ->whereIn(
+                'product_feature_id',
+                $features->pluck('id')
+            )
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return $this->buildFeatureNodes(
+            $features,
+            $values,
+            null
+        );
+    }
+
+    private function buildFeatureNodes(
+        $features,
+        $values,
+        ?int $parentValueId
+    ): array {
+        return $features
+            ->where('parent_value_id', $parentValueId)
+            ->values()
+            ->map(function ($feature) use ($features, $values) {
+                $featureValues = $values
+                    ->where('product_feature_id', $feature->id)
+                    ->values()
+                    ->map(function ($value) use ($features, $values) {
+                        return [
+                            'id' => (int) $value->id,
+                            'name' => $value->name,
+                            'original_price' => $value->original_price,
+                            'special_price' => $value->special_price,
+                            'count' => (int) ($value->count ?? 0),
+                            'is_default' => (bool) ($value->is_default ?? false),
+                            'children' => $this->buildFeatureNodes(
+                                $features,
+                                $values,
+                                (int) $value->id
+                            ),
+                        ];
+                    });
+
+                return [
+                    'attribute_id' => (int) $feature->attribute_id,
+                    'name' => $feature->name,
+                    'type' => $feature->type,
+                    'values' => $featureValues,
+                ];
+            })
+            ->all();
+    }
+
     public function headerSettings()
     {
         $logo = setting::where('meta_key', 'logo')->first();
@@ -25,7 +147,7 @@ class SettingController extends Controller
         $heroSecondaryButtonLink = setting::where('meta_key', 'heroSecondaryButtonLink')->first();
         $setting = homeSetting::document();
         return view('admin.setting.header', [
-            'setting'=>$setting,
+            'setting' => $setting,
             'logo' => $logo,
             'heroBanner' => $heroBanner,
             'heroTitle' => $heroTitle,
@@ -36,6 +158,7 @@ class SettingController extends Controller
             'heroSecondaryButtonLink' => $heroSecondaryButtonLink
         ]);
     }
+
     public function storeHeaderSetting(Request $request)
     {
         $settings = $request->setting;
@@ -50,6 +173,7 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
+
     public function bannerSettings()
     {
         $topBanner = setting::where('meta_key', 'topBanner')->first();
@@ -69,7 +193,7 @@ class SettingController extends Controller
 
         $setting = homeSetting::document();
         return view('admin.setting.banner', [
-            'setting'=>$setting,
+            'setting' => $setting,
             'topBanner' => $topBanner,
             'topBannerLink' => $topBannerLink,
             'secondBanner' => $secondBanner,
@@ -86,6 +210,7 @@ class SettingController extends Controller
             'leftBannerButtonLink' => $leftBannerButtonLink,
         ]);
     }
+
     public function storeBanners(Request $request)
     {
         $settings = $request->setting;
@@ -100,6 +225,7 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
+
     public function cardSettings()
     {
         $twoCardsRightTitle = setting::where('meta_key', 'twoCardsRightTitle')->first();
@@ -116,25 +242,26 @@ class SettingController extends Controller
         $twoCardsSectionLinkUrl = setting::where('meta_key', 'twoCardsSectionLinkUrl')->first();  // "مشاهده همه →"
         $twoCardsSectionLinkText = setting::where('meta_key', 'twoCardsSectionLinkText')->first();  // "مشاهده همه →"
         $setting = homeSetting::document();
-        return view('admin.setting.cards',[
-            'twoCardsRightTitle'=>$twoCardsRightTitle,
-            'setting'=>$setting,
-            'twoCardsRightSubtitle'=>$twoCardsRightSubtitle,
-            'twoCardsRightImage'=>$twoCardsRightImage,
-            'twoCardsRightButton'=>$twoCardsRightButton,
-            'twoCardsRightButtonLink'=>$twoCardsRightButtonLink,
-            'twoCardsLeftTitle'=>$twoCardsLeftTitle,
-            'twoCardsLeftSubtitle'=>$twoCardsLeftSubtitle,
-            'twoCardsLeftImage'=>$twoCardsLeftImage,
-            'twoCardsLeftButton'=>$twoCardsLeftButton,
-            'twoCardsLeftButtonLink'=>$twoCardsLeftButtonLink,
-            'twoCardsSectionTitle'=>$twoCardsSectionTitle,
-            'twoCardsSectionLinkUrl'=>$twoCardsSectionLinkUrl,
-            'twoCardsSectionLinkText'=>$twoCardsSectionLinkText,
+        return view('admin.setting.cards', [
+            'twoCardsRightTitle' => $twoCardsRightTitle,
+            'setting' => $setting,
+            'twoCardsRightSubtitle' => $twoCardsRightSubtitle,
+            'twoCardsRightImage' => $twoCardsRightImage,
+            'twoCardsRightButton' => $twoCardsRightButton,
+            'twoCardsRightButtonLink' => $twoCardsRightButtonLink,
+            'twoCardsLeftTitle' => $twoCardsLeftTitle,
+            'twoCardsLeftSubtitle' => $twoCardsLeftSubtitle,
+            'twoCardsLeftImage' => $twoCardsLeftImage,
+            'twoCardsLeftButton' => $twoCardsLeftButton,
+            'twoCardsLeftButtonLink' => $twoCardsLeftButtonLink,
+            'twoCardsSectionTitle' => $twoCardsSectionTitle,
+            'twoCardsSectionLinkUrl' => $twoCardsSectionLinkUrl,
+            'twoCardsSectionLinkText' => $twoCardsSectionLinkText,
         ]);
     }
+
     public function cardStore(Request $request)
-    {    
+    {
         $settings = $request->setting;
         foreach ($settings as $key => $value) {
             if ($key == 'twoCardsRightImage' || $key == 'twoCardsLeftImage') {
@@ -147,6 +274,7 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
+
     public function serviceSettings()
     {
         $serviceTitle1 = setting::where('meta_key', 'serviceTitle1')->first();
@@ -164,29 +292,30 @@ class SettingController extends Controller
         $serviceTitle5 = setting::where('meta_key', 'serviceTitle5')->first();
         $serviceSubTitle5 = setting::where('meta_key', 'serviceSubTitle5')->first();
         $serviceImage5 = setting::where('meta_key', 'serviceImage5')->first();
-        
+
         $setting = homeSetting::document();
-        return view('admin.setting.services',[
-            'setting'=>$setting,
-            'serviceTitle1'=>$serviceTitle1,
-            'serviceSubTitle1'=>$serviceSubTitle1,
-            'serviceImage1'=>$serviceImage1,
-            'serviceTitle2'=>$serviceTitle2,
-            'serviceSubTitle2'=>$serviceSubTitle2,
-            'serviceImage2'=>$serviceImage2,
-            'serviceTitle3'=>$serviceTitle3,
-            'serviceSubTitle3'=>$serviceSubTitle3,
-            'serviceImage3'=>$serviceImage3,
-            'serviceTitle4'=>$serviceTitle4,
-            'serviceSubTitle4'=>$serviceSubTitle4,
-            'serviceImage4'=>$serviceImage4,
-            'serviceTitle5'=>$serviceTitle5,
-            'serviceSubTitle5'=>$serviceSubTitle5,
-            'serviceImage5'=>$serviceImage5,
+        return view('admin.setting.services', [
+            'setting' => $setting,
+            'serviceTitle1' => $serviceTitle1,
+            'serviceSubTitle1' => $serviceSubTitle1,
+            'serviceImage1' => $serviceImage1,
+            'serviceTitle2' => $serviceTitle2,
+            'serviceSubTitle2' => $serviceSubTitle2,
+            'serviceImage2' => $serviceImage2,
+            'serviceTitle3' => $serviceTitle3,
+            'serviceSubTitle3' => $serviceSubTitle3,
+            'serviceImage3' => $serviceImage3,
+            'serviceTitle4' => $serviceTitle4,
+            'serviceSubTitle4' => $serviceSubTitle4,
+            'serviceImage4' => $serviceImage4,
+            'serviceTitle5' => $serviceTitle5,
+            'serviceSubTitle5' => $serviceSubTitle5,
+            'serviceImage5' => $serviceImage5,
         ]);
     }
+
     public function serviceStore(Request $request)
-    {    
+    {
         $settings = $request->all();
         foreach ($settings as $key => $value) {
             if ($key == 'serviceImage1' || $key == 'serviceImage2' || $key == 'serviceImage3' || $key == 'serviceImage4' || $key == 'serviceImage5') {
@@ -199,7 +328,9 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
-    public function footerSettings(){
+
+    public function footerSettings()
+    {
         $footerBrandName = setting::where('meta_key', 'footerBrandName')->first();
         $footerBrandDescription = setting::where('meta_key', 'footerBrandDescription')->first();
         $footerServicesTitle = setting::where('meta_key', 'footerServicesTitle')->first();
@@ -222,56 +353,51 @@ class SettingController extends Controller
 
         $setting = homeSetting::document();
         return view('admin.setting.footer', [
-            'setting'=>$setting,
-            'footerBrandName'=>$footerBrandName,
-            'footerBrandDescription'=>$footerBrandDescription,
-            'footerServicesTitle'=>$footerServicesTitle,
-            'footerCategoriesTitle'=>$footerCategoriesTitle,
-            'footerAboutTitle'=>$footerAboutTitle,
-            'footerPhone'=>$footerPhone,
-            'footerEmail'=>$footerEmail,
-            'footerAddress'=>$footerAddress,
-            'footerInstagram'=>$footerInstagram,
-            'footerTelegram'=>$footerTelegram,
-            'footerRubika'=> $footerRubika,
-            'footerBale'=> $footerBale,
-            'footerEitaa'=> $footerEitaa,
-            'footerCopyright'=>$footerCopyright,
-            'footerDesignerText'=>$footerDesignerText,
-            'footerDesignerPhone'=>$footerDesignerPhone,
-            'footerDesignerUrl'=>$footerDesignerUrl,
-            'footerServices'=>json_decode($footerServices),
-            'footerCategories'=>json_decode($footerCategories),
+            'setting' => $setting,
+            'footerBrandName' => $footerBrandName,
+            'footerBrandDescription' => $footerBrandDescription,
+            'footerServicesTitle' => $footerServicesTitle,
+            'footerCategoriesTitle' => $footerCategoriesTitle,
+            'footerAboutTitle' => $footerAboutTitle,
+            'footerPhone' => $footerPhone,
+            'footerEmail' => $footerEmail,
+            'footerAddress' => $footerAddress,
+            'footerInstagram' => $footerInstagram,
+            'footerTelegram' => $footerTelegram,
+            'footerRubika' => $footerRubika,
+            'footerBale' => $footerBale,
+            'footerEitaa' => $footerEitaa,
+            'footerCopyright' => $footerCopyright,
+            'footerDesignerText' => $footerDesignerText,
+            'footerDesignerPhone' => $footerDesignerPhone,
+            'footerDesignerUrl' => $footerDesignerUrl,
+            'footerServices' => json_decode($footerServices),
+            'footerCategories' => json_decode($footerCategories),
         ]);
     }
-    public function footerStore(Request $request){
+
+    public function footerStore(Request $request)
+    {
         $settings = $request->all();
         foreach ($settings as $key => $value) {
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
         return redirect()->back();
     }
-    public function home(){
+
+    public function home()
+    {
         $setting = homeSetting::all();
         $categories = category::all();
-        // $products = product::where('show_in_home', 1)->weherNotNull('secondary_price')->get();
-        // $products = product::where('show_in_home', 1)->get();
         $products = product::where('show_in_home', 1)->get();
+        $newProducts = product::where('show_in_home', 1)->orderBy('created_at', 'desc')->limit(6)->get();
 
-        $newProducts = product::where('count', '>', 0)
-            ->withCount(['carts' => function ($q) {
-                $q->whereNotNull('order_id');
-            }])
-            ->orderBy('carts_count', 'desc')
-            ->limit(5)
-            ->get();
-            // dd($newProducts);
-        // $newProducts = product::where('show_in_home', 1)->orderBy('created_at', 'desc')->limit(6)->get();
         foreach ($products as $product) {
+            $this->applyDefaultVariant($product);
             if ($product->media->isNotEmpty()) {
                 foreach ($product->media as $media) {
                     if ($media->is_main) {
-                        $product->image  = $media->media_path;
+                        $product->image = $media->media_path;
                         break;
                     } else {
                         $product->image = 'default.jpg';
@@ -287,10 +413,11 @@ class SettingController extends Controller
             }
         }
         foreach ($newProducts as $product) {
+            $this->applyDefaultVariant($product);
             if ($product->media->isNotEmpty()) {
                 foreach ($product->media as $media) {
                     if ($media->is_main) {
-                        $product->image  = $media->media_path;
+                        $product->image = $media->media_path;
                         break;
                     } else {
                         $product->image = 'default.jpg';
@@ -306,44 +433,134 @@ class SettingController extends Controller
             }
         }
         $cartProIds = [];
-        if(Auth::check()){
-            Auth::user()->load(['carts'=>function($query){
+        if (Auth::check()) {
+            Auth::user()->load(['carts' => function ($query) {
                 $query->whereNull('order_id');
             }])->pluck('id')->toArray();
             $cartProIds = Auth::user()->carts()->pluck('product_id')->toArray();
-            foreach($products as $product){
-                $product->load(['carts'=>function($q){
+            foreach ($products as $product) {
+                $product->load([
+                    'categories',
+                    'media',
+                    'productAttributes.attribute',
+                    'packages.packageAttributes.attribute',
+                    'carts',
+                ]);
+
+                $category = $product->categories->first();
+
+                // درخت ویژگی‌ها همراه شناسه و موجودی هر مقدار برای انتخاب ترکیب در صفحه محصول
+                // $productFeatures = $this->buildProductFeatureTree((int) $product->id);
+
+                $mainMedia = $product->media->firstWhere('is_main', true);
+
+                $mainImage = $mainMedia
+                    ? asset('storage/' . $mainMedia->media_path)
+                    : asset('storage/images/noImage.png');
+
+                $galleryMedia = $product->media->where('is_main', false);
+
+                $hasSecondary = (bool) $product->secondary_price;
+
+                $discountPercent = (
+                    $hasSecondary &&
+                    $product->primary_price > 0
+                )
+                    ? (int) round(
+                        (1 - $product->secondary_price / $product->primary_price) * 100
+                    )
+                    : 0;
+
+                $cart = Auth::check()
+                    ? $product
+                        ->carts
+                        ->where('user_id', Auth::id())
+                        ->whereNull('order_id')
+                        ->first()
+                    : null;
+
+                $inCart = (bool) $cart;
+                $cartQuantity = $cart?->quantity ?? 0;
+
+                $attributes = [];
+                $variants = [];
+
+                foreach ($product->productAttributes as $attribute) {
+                    if (!$attribute->attribute) {
+                        continue;
+                    }
+
+                    $attributes[] = [
+                        'key' => $attribute->attribute->key,
+                        'value' => $attribute->value,
+                    ];
+                }
+
+                if ($product->productAttributes->isNotEmpty()) {
+                    $firstAttribute = $product->productAttributes->first();
+
+                    if ($firstAttribute->attribute) {
+                        $variants[] = [
+                            'key' => $firstAttribute->attribute->key,
+                            'value' => $firstAttribute->value,
+                            'primary_price' => $product->primary_price,
+                            'secondary_price' => $product->secondary_price,
+                        ];
+                    }
+                }
+
+                foreach ($product->packages as $package) {
+                    foreach ($package->packageAttributes as $packAttribute) {
+                        if (!$packAttribute->attribute) {
+                            continue;
+                        }
+
+                        $variants[] = [
+                            'key' => $packAttribute->attribute->key,
+                            'value' => $packAttribute->value,
+                            'primary_price' => $package->primary_price,
+                            'secondary_price' => $package->secondary_price,
+                        ];
+                    }
+                }
+
+                $product->setAttribute('attributes', $attributes);
+                $product->setAttribute('variants', $variants);
+                // $product->setAttribute('product_features', $productFeatures);
+                $product->load(['carts' => function ($q) {
                     $q->where('user_id', Auth::id())->whereNull('order_id')->first();
                 }]);
             }
         }
-        $setting = homeSetting::all();
-        // dd($setting['footerTelegram']);
         $packs = pack::all();
         return view('home', [
-            'setting'=>$setting, 
-            'categories'=>$categories, 
-            'products'=>$products, 
-            'newProducts'=>$newProducts, 
-            'cartProIds'=>$cartProIds,
-            'packs'=>$packs
+            'setting' => $setting,
+            'categories' => $categories,
+            'products' => $products,
+            'newProducts' => $newProducts,
+            'cartProIds' => $cartProIds,
+            'packs' => $packs
         ]);
     }
-    public function packSetting(){
+
+    public function packSetting()
+    {
         $packTitle = setting::where('meta_key', 'packTitle')->first();
         $packSubtitle = setting::where('meta_key', 'packSubtitle')->first();
         $packLinkTitle = setting::where('meta_key', 'packLinkTitle')->first();
         $packLinkUrl = setting::where('meta_key', 'packLinkUrl')->first();
         $setting = homeSetting::document();
         return view('admin.setting.pack', [
-            'setting'=>$setting,
+            'setting' => $setting,
             'packTitle' => $packTitle,
             'packSubtitle' => $packSubtitle,
             'packLinkTitle' => $packLinkTitle,
             'packLinkUrl' => $packLinkUrl,
         ]);
-    }   
-    public function storePackSetting(Request $request){
+    }
+
+    public function storePackSetting(Request $request)
+    {
         $settings = $request->setting;
         foreach ($settings as $key => $value) {
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);

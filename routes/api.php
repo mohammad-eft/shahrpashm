@@ -9,6 +9,7 @@ use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PackController;
 
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -37,6 +38,7 @@ Route::get('/order/showItems/invoice/{order}', [OrdersController::class, 'showIt
 Route::post('/order/acceptOrder', [OrdersController::class, 'acceptOrder']);
 
 Route::post('/uploadImage', [ProductController::class, 'uploadImage']);
+Route::get('/product/edit/{product}', [ProductController::class, 'edit']);
 Route::get('/findProduct/{product}', [ProductController::class, 'findProduct']);
 Route::get('/findPack/{pack}', [PackController::class, 'findPack']);
 Route::post('/cities', [CartsController::class, 'showCities']);
