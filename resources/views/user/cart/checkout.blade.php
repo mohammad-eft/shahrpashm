@@ -238,7 +238,7 @@
                     </div>
 
                 </div>
-
+{{-- 
                 <div class='flex gap-1 text-center items-center mt-2'>
                     <input type="checkbox" id="addDiscuntCode" value=''  onclick='showDiscuntCodeForm(this)'>
                     <label class='xl:text-xs text-[9px]' for="addDiscuntCode"> کد تخفیف دارید؟ <span class='text-green-600'> برای نوشتن کد اینجا کلیک کنید </span> </label>
@@ -248,7 +248,7 @@
                         <input type="text" id="codeInput" maxlength="5" class="outline-none w-full px-4 py-2">
                         <div id='checkCodeButton' class="xl:text-sm text-xs text-nowrap xl:px-3 px-2 h-full flex justify-center items-center bg-green-500 rounded-full text-white font-bold cursor-pointer" onclick="checkCode(this)">اعمال کد تخفیف</div>
                     </div>
-                </div>
+                </div> --}}
                 <div class="mt-5 mb-3">
                     <div class="w-full max-w-[340px] sm:max-w-[380px] md:max-w-[420px] transition-all duration-300 mb-5">
                         <div
@@ -357,7 +357,7 @@
                     </div>
                 </div>
 
-                <button
+                <button onclick="loader('open')"
                     class="w-full bg-(--purple-btn) text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-pointer">
                     ثبت
                 </button>
@@ -365,9 +365,21 @@
         </div>
 
     </form>
-
+<div class="fixed w-full h-dvh top-0 right-0 z-9999999 bg-black/50 transition-all duration-300 flex justify-center items-center invisible opacity-0" id="loader">
+    <div class="w-11/12 lg:w-1/3 p-5 rounded-xl bg-white flex flex-col items-center justify-center gap-4 lg:gap-8">
+        <div class="size-16 rounded-full border-4 border-(--primary-text-color) border-t-4 border-t-white animate-spin"></div>
+        <span class="lg:text-lg font-bold text-(--primary-text-color)">لطفا شکیبا باشید ...</span>
+    </div>
+</div>
 
 <script>
+    function loader(status){
+        if(status === 'open'){
+            document.getElementById('loader').classList.remove('invisible', 'opacity-0')
+        } if(status === 'close'){
+            document.getElementById('loader').classList.remove('invisible', 'opacity-0')
+        }
+    }
 (() => {
     'use strict';
 
@@ -403,6 +415,8 @@
     // ==========================================
     // توابع عمومی
     // ==========================================
+
+    
 
     const number = (value) => {
         const parsed = Number(value);

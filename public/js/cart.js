@@ -457,17 +457,29 @@ function setCount(btn) {
 
     if (nextQuantity === 0) {
         localProducts = localProducts.filter(item => getProductCartKey(item) !== cartKey)
+
         document.querySelectorAll('.addToCartBtns').forEach(button => {
-            if (getContainerCartKey(button) === cartKey) restoreProductAddButton(button)
+            if (getContainerCartKey(button) === cartKey) {
+                restoreProductAddButton(button)
+            }
         })
 
         if (window.currentPage === 'cart') {
             document.querySelectorAll('.cartPages').forEach(item => {
-                if (String(item.dataset.cartKey || '') === cartKey) item.remove()
+                if (String(item.dataset.cartKey || '') === cartKey) {
+                    item.remove()
+                }
             })
+
+            // اگر هیچ محصول و پکیجی در سبد باقی نمانده، انتقال به صفحه هوم
+            const packs = JSON.parse(localStorage.getItem('packs') || '[]')
+
+            if (localProducts.length === 0 && packs.length === 0) {
+                localStorage.setItem('products', JSON.stringify(localProducts))
+                window.location.href = url
+                return
+            }
         }
-
-
 
         if (popupFlag && parentItem) {
             orderBasket.parentElement.children[1].classList.add('invisible', 'opacity-0')
