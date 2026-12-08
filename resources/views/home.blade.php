@@ -10,14 +10,83 @@
         </script>
     @endsession
 
-    <div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if (!session('clearStorage')) invisible opacity-0 @endif"
-        id="setOrderMessage">
-        محصول با موفقیت ثبت شد
+    <div id="setOrderMessage"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-emerald-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           @if (!session('clearStorage')) invisible opacity-0 -translate-y-4 @endif">
+
+        <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+                flex items-center justify-center text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800">
+                سفارش با موفقیت ثبت شد
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                سفارش شما با موفقیت در سیستم ثبت گردید.
+            </p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#setOrderMessage').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
     </div>
 
-    <div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if (!session('success')) invisible opacity-0 @endif"
-        id="passwordUpdate">
-        {{ session('success') }}
+    <div id="passwordUpdate"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-emerald-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           @if (!session('success')) invisible opacity-0 -translate-y-4 @endif">
+
+        <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+                flex items-center justify-center text-emerald-600">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800">
+                عملیات موفقیت‌آمیز بود
+            </p>
+
+            <p class="text-xs text-gray-500 mt-1">
+                {{ session('success') }}
+            </p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#passwordUpdate').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
     </div>
 
 
@@ -81,46 +150,46 @@
                     <!-- Features -->
                     <!-- <div class="mt-14 flex flex-wrap items-center justify-center gap-7 border-t border-[#1b4035]/10 pt-7 lg:justify-start lg:gap-8">
 
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-5.1A11.5 11.5 0 0112 2.5a11.5 11.5 0 01-8.6 2.4c-.5 2.5-.8 5.3-.3 7.9.8 4.4 4 7.5 8.9 9.2 4.9-1.7 8.1-4.8 8.9-9.2.5-2.6.2-5.4-.3-7.9z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold">ضمانت کیفیت</p>
-                                    <p class="mt-1 text-xs text-gray-500">تضمین اصالت کالا</p>
-                                </div>
-                            </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-5.1A11.5 11.5 0 0112 2.5a11.5 11.5 0 01-8.6 2.4c-.5 2.5-.8 5.3-.3 7.9.8 4.4 4 7.5 8.9 9.2 4.9-1.7 8.1-4.8 8.9-9.2.5-2.6.2-5.4-.3-7.9z"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">ضمانت کیفیت</p>
+                                            <p class="mt-1 text-xs text-gray-500">تضمین اصالت کالا</p>
+                                        </div>
+                                    </div>
 
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h13v11H3zM16 11h3l3 4v3h-6z"/>
-                                        <circle cx="7.5" cy="19" r="2"/>
-                                        <circle cx="18.5" cy="19" r="2"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold">ارسال سریع</p>
-                                    <p class="mt-1 text-xs text-gray-500">ارسال به سراسر کشور</p>
-                                </div>
-                            </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h13v11H3zM16 11h3l3 4v3h-6z"/>
+                                                <circle cx="7.5" cy="19" r="2"/>
+                                                <circle cx="18.5" cy="19" r="2"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">ارسال سریع</p>
+                                            <p class="mt-1 text-xs text-gray-500">ارسال به سراسر کشور</p>
+                                        </div>
+                                    </div>
 
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0116 0v4a2 2 0 01-2 2h-2v-6h4M4 12v6h4v-6H4z"/>
-                                        <path stroke-linecap="round" d="M12 22h2"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-bold">پشتیبانی حرفه‌ای</p>
-                                    <p class="mt-1 text-xs text-gray-500">همراه شما در خرید</p>
-                                </div>
-                            </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0116 0v4a2 2 0 01-2 2h-2v-6h4M4 12v6h4v-6H4z"/>
+                                                <path stroke-linecap="round" d="M12 22h2"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">پشتیبانی حرفه‌ای</p>
+                                            <p class="mt-1 text-xs text-gray-500">همراه شما در خرید</p>
+                                        </div>
+                                    </div>
 
-                        </div> -->
+                                </div> -->
 
 
                 </div>
@@ -695,16 +764,22 @@
 
     </main>
     <script>
-        let setOrderMessage = document.getElementById('setOrderMessage')
-        if (!setOrderMessage.classList.contains('invisible')) {
+        const setOrderMessage = document.getElementById('setOrderMessage')
+
+        if (setOrderMessage && !setOrderMessage.classList.contains('invisible')) {
             setTimeout(() => {
-                setOrderMessage.classList.add('invisible', 'opacity-0')
+                setOrderMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
             }, 3000)
         }
-        let passwordUpdate = document.getElementById('passwordUpdate')
-        if (!passwordUpdate.classList.contains('invisible')) {
+        const passwordUpdate = document.getElementById('passwordUpdate')
+
+        if (passwordUpdate && !passwordUpdate.classList.contains('invisible')) {
             setTimeout(() => {
-                passwordUpdate.classList.add('invisible', 'opacity-0')
+                passwordUpdate.classList.add(
+                    'invisible',
+                    'opacity-0',
+                    '-translate-y-4'
+                )
             }, 3000)
         }
     </script>
