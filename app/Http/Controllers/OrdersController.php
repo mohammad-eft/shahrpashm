@@ -36,6 +36,12 @@ class OrdersController extends Controller
     /**
      * تبدیل محصولات ارسالی checkout به آرایه
      */
+     
+     private function positivePrice($value): ?int
+{
+    $value = (int) $value;
+    return $value > 0 ? $value : null;
+}
     private function decodeCheckoutItems($items, string $field): array
     {
         if (is_string($items)) {
@@ -95,52 +101,41 @@ class OrdersController extends Controller
     /**
      * دریافت قیمت نهایی محصول از دیتابیس
      */
-    private function resolveOrderUnitPrice(
-        product $product,
-        ?ProductFeatureValue $featureValue
-    ): int {
+    private function resolveOrderUnitPrice(product $product, ?ProductFeatureValue $featureValue): int
+{
+    // محصول متغیر: قیمت ترکیب (فقط اگر واقعاً قیمت داشته باشد)
+    if ($featureValue) {
+        $price = $this->positivePrice($featureValue->special_price)
+            ?? $this->positivePrice($featureValue->original_price);
 
-        if ($featureValue) {
-            if ($featureValue->special_price !== null) {
-                return (int) $featureValue->special_price;
-            }
-
-            if ($featureValue->original_price !== null) {
-                return (int) $featureValue->original_price;
-            }
+        if ($price !== null) {
+            return $price;
         }
-
-        if (
-            $product->secondary_price !== null &&
-            (int) $product->secondary_price > 0
-        ) {
-            return (int) $product->secondary_price;
-        }
-
-        return (int) ($product->primary_price ?? 0);
     }
+
+    // محصول ثابت: قیمت خود محصول
+    return $this->positivePrice($product->secondary_price)
+        ?? $this->positivePrice($product->primary_price)
+        ?? 0;
+}
+
 
     /**
      * دریافت قیمت اصلی محصول
      */
-    private function resolveOriginalUnitPrice(
-        product $product,
-        ?ProductFeatureValue $featureValue,
-        int $finalUnitPrice
-    ): int {
+    private function resolveOriginalUnitPrice(product $product, ?ProductFeatureValue $featureValue, int $finalUnitPrice): int
+{
+    $featureHasPrice = $featureValue && (
+        $this->positivePrice($featureValue->special_price) ||
+        $this->positivePrice($featureValue->original_price)
+    );
 
-        if ($featureValue) {
-            $originalPrice = (int) (
-                $featureValue->original_price ?? $finalUnitPrice
-            );
-        } else {
-            $originalPrice = (int) (
-                $product->primary_price ?? $finalUnitPrice
-            );
-        }
+    $original = $featureHasPrice
+        ? $this->positivePrice($featureValue->original_price)
+        : $this->positivePrice($product->primary_price);
 
-        return max($originalPrice, $finalUnitPrice);
-    }
+    return max($original ?? $finalUnitPrice, $finalUnitPrice);
+}
 
     /**
      * تبدیل مبلغ ارسالی از فرم (ممکن است ارقام فارسی و جداکننده هزارگان داشته باشد) به عدد صحیح
@@ -612,7 +607,17 @@ class OrdersController extends Controller
      */
     public function index()
     {
-        $orders = orders::orderBy('date', 'desc')
+//        $orders = orders::orderBy('date', 'desc')
+//            ->orderBy('time', 'desc')
+//            ->get();
+        $orders = orders::with([
+            'user',
+            'state',
+            'carts.product',
+            'carts.pack',
+            'carts.featureValue',
+        ])
+            ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
             ->get();
 
@@ -656,7 +661,13 @@ class OrdersController extends Controller
      */
     public function userOrders()
     {
-        $orders = Auth::user()->orders()
+        $orders = orders::with([
+            'user',
+            'state',
+            'carts.product',
+            'carts.pack',
+            'carts.featureValue',
+        ])->where('user_id', Auth::id())
             ->orderBy('date', 'desc')
             ->orderBy('time', 'desc')
             ->get();
@@ -713,7 +724,7 @@ class OrdersController extends Controller
             'address.city.province',
             'carts' => function ($query) {
                 $query->with([
-                    'product',
+                    'product.media',
                     'pack',
                     'featureValue.feature.parentValue.feature',
                 ]);
@@ -745,20 +756,32 @@ class OrdersController extends Controller
                     ?? $finalUnitPrice
                 );
 
-            } elseif ($cart->product) {
-
-                $originalUnitPrice = (int) (
-                    $cart->product->primary_price
-                    ?? $finalUnitPrice
-                );
-
-            } elseif ($cart->pack) {
-
-                $originalUnitPrice = (int) (
-                    $cart->pack->primary_price
-                    ?? $finalUnitPrice
+            }
+            if ($cart->product) {
+                $originalUnitPrice = $this->resolveOriginalUnitPrice(
+                    $cart->product,
+                    $cart->featureValue,
+                    $finalUnitPrice
                 );
             }
+            if ($cart->pack) {
+                $originalUnitPrice = (int) ($cart->pack->primary_price ?? $finalUnitPrice);
+            }
+//            elseif ($cart->product) {
+//
+//                $originalUnitPrice = (int) (
+//                    $cart->product->primary_price
+//                    ?? $finalUnitPrice
+//                );
+//
+//            }
+//            elseif ($cart->pack) {
+//
+//                $originalUnitPrice = (int) (
+//                    $cart->pack->primary_price
+//                    ?? $finalUnitPrice
+//                );
+//            }
 
             // جلوگیری از منفی شدن تخفیف
             $originalUnitPrice = max(
