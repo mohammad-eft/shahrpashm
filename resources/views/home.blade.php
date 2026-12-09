@@ -1,61 +1,127 @@
-
 @extends('app.document')
 
 @section('title', 'فروشگاه شهرپشم')
 
 @section('content')
 
-@session('clearStorage')
-    <script>
-        localStorage.clear();
-    </script>
-@endsession
+    @session('clearStorage')
+        <script>
+            localStorage.clear();
+        </script>
+    @endsession
 
-<div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if(!session('clearStorage')) invisible opacity-0 @endif" id="setOrderMessage">
-    محصول با موفقیت ثبت شد
-</div>
+    <div id="setOrderMessage"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-emerald-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           @if (!session('clearStorage')) invisible opacity-0 -translate-y-4 @endif">
 
-<div class="fixed z-9999 top-30 lg:left-10 lg:translate-x-0 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-md text-(--primary-text-color) bg-white border-1 border-(--border-color) transition-all duration-300 @if(!session('success')) invisible opacity-0 @endif" id="passwordUpdate">
-    {{ session('success') }}
-</div>
+        <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+                flex items-center justify-center text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800">
+                سفارش با موفقیت ثبت شد
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+                سفارش شما با موفقیت در سیستم ثبت گردید.
+            </p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#setOrderMessage').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <div id="passwordUpdate"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-emerald-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           @if (!session('success')) invisible opacity-0 -translate-y-4 @endif">
+
+        <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+                flex items-center justify-center text-emerald-600">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800">
+                عملیات موفقیت‌آمیز بود
+            </p>
+
+            <p class="text-xs text-gray-500 mt-1">
+                {{ session('success') }}
+            </p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#passwordUpdate').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
 
 
-<main class="w-full overflow-x-clip text-[#263C32]">
+    <main class="w-full overflow-x-clip text-[#263C32]">
 
-<section class="relative isolate h-[calc(100svh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
+        <section class="relative isolate h-[calc(100svh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
 
             <!-- Background Image -->
             <div class="absolute inset-0 -z-20">
-                <img
-                    src="{{ asset('storage/'.$setting['heroBanner']) }}"
-                    alt="محصولات پشمی شهر پشم"
-                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex"
-                >
+                <img src="{{ asset('storage/' . $setting['heroBanner']) }}" alt="محصولات پشمی شهر پشم"
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex">
             </div>
             <div class="absolute inset-0 -z-20">
-                <img
-                    {{-- src="hero_mobile.png" --}}
-                    src="{{ asset('img/hero_mobile.png') }}"
-                    alt="محصولات پشمی شهر پشم"
-                    class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden"
-                >
+                <img {{-- src="hero_mobile.png" --}} src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden">
             </div>
 
             <!-- Gradient Overlay -->
-            <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent"></div>
+            <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent">
+            </div>
 
             <!-- Decorative Elements -->
             <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div>
             <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div>
 
             <!-- Content -->
-            <div class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
+            <div
+                class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
 
 
                 <!-- Text Content -->
                 <div class="relative z-10 max-w-[620px] text-center col-span-1 lg:text-right">
 
-                    <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-bold text-[#1b4035] backdrop-blur-md">
+                    <div
+                        class="mb-7 inline-flex items-center gap-2 rounded-full border border-[#1b4035]/15 bg-white/60 px-5 py-2 text-xs font-bold text-[#1b4035] backdrop-blur-md">
                         <span class="h-2 w-2 animate-pulse rounded-full bg-[#b98a5b]"></span>
                         تجربه‌ای متفاوت از لطافت و آرامش
                     </div>
@@ -63,16 +129,18 @@
                         $titleParts = explode('|', $setting['heroTitle']);
                         $subTitleParts = explode('|', $setting['heroSubtitle']);
                     @endphp
-                    <h1 class="text-5xl font-black leading-[1.5] tracking-tight text-[#1b4035] sm:text-6xl lg:text-[76px] lg:leading-[1.45]">
-                        @foreach($titleParts as $part)
+                    <h1
+                        class="text-5xl font-black leading-[1.5] tracking-tight text-[#1b4035] sm:text-6xl lg:text-[76px] lg:leading-[1.45]">
+                        @foreach ($titleParts as $part)
                             <span>{{ trim($part) }}</span>
-                        @endforeach 
+                        @endforeach
                     </h1>
 
                     <div class="mx-auto my-2 h-1 w-28 rounded-full bg-[#c99d72] lg:mx-0"></div>
 
-                    <p class="bg-[#b8cdbb]/30 rounded-md p-1 mx-auto max-w-lg text-base leading-9 text-[#343632] sm:text-lg lg:mx-0">
-                        @foreach($subTitleParts as $part)
+                    <p
+                        class="bg-[#b8cdbb]/30 rounded-md p-1 mx-auto max-w-lg text-base leading-9 text-[#343632] sm:text-lg lg:mx-0">
+                        @foreach ($subTitleParts as $part)
                             <span>{{ trim($part) }}</span>
                         @endforeach
                     </p>
@@ -82,46 +150,46 @@
                     <!-- Features -->
                     <!-- <div class="mt-14 flex flex-wrap items-center justify-center gap-7 border-t border-[#1b4035]/10 pt-7 lg:justify-start lg:gap-8">
 
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-5.1A11.5 11.5 0 0112 2.5a11.5 11.5 0 01-8.6 2.4c-.5 2.5-.8 5.3-.3 7.9.8 4.4 4 7.5 8.9 9.2 4.9-1.7 8.1-4.8 8.9-9.2.5-2.6.2-5.4-.3-7.9z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold">ضمانت کیفیت</p>
-                                <p class="mt-1 text-xs text-gray-500">تضمین اصالت کالا</p>
-                            </div>
-                        </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-5.1A11.5 11.5 0 0112 2.5a11.5 11.5 0 01-8.6 2.4c-.5 2.5-.8 5.3-.3 7.9.8 4.4 4 7.5 8.9 9.2 4.9-1.7 8.1-4.8 8.9-9.2.5-2.6.2-5.4-.3-7.9z"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">ضمانت کیفیت</p>
+                                            <p class="mt-1 text-xs text-gray-500">تضمین اصالت کالا</p>
+                                        </div>
+                                    </div>
 
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h13v11H3zM16 11h3l3 4v3h-6z"/>
-                                    <circle cx="7.5" cy="19" r="2"/>
-                                    <circle cx="18.5" cy="19" r="2"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold">ارسال سریع</p>
-                                <p class="mt-1 text-xs text-gray-500">ارسال به سراسر کشور</p>
-                            </div>
-                        </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h13v11H3zM16 11h3l3 4v3h-6z"/>
+                                                <circle cx="7.5" cy="19" r="2"/>
+                                                <circle cx="18.5" cy="19" r="2"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">ارسال سریع</p>
+                                            <p class="mt-1 text-xs text-gray-500">ارسال به سراسر کشور</p>
+                                        </div>
+                                    </div>
 
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
-                                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0116 0v4a2 2 0 01-2 2h-2v-6h4M4 12v6h4v-6H4z"/>
-                                    <path stroke-linecap="round" d="M12 22h2"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold">پشتیبانی حرفه‌ای</p>
-                                <p class="mt-1 text-xs text-gray-500">همراه شما در خرید</p>
-                            </div>
-                        </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/70">
+                                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0116 0v4a2 2 0 01-2 2h-2v-6h4M4 12v6h4v-6H4z"/>
+                                                <path stroke-linecap="round" d="M12 22h2"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold">پشتیبانی حرفه‌ای</p>
+                                            <p class="mt-1 text-xs text-gray-500">همراه شما در خرید</p>
+                                        </div>
+                                    </div>
 
-                    </div> -->
+                                </div> -->
 
 
                 </div>
@@ -129,87 +197,79 @@
 
             <!-- Slider Controls -->
             <div class="absolute bottom-8 left-8 hidden items-center gap-3 lg:flex">
-                    <!-- Buttons -->
-                    <div class="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-                        <a href="{{ $setting['heroPrimaryButtonLink'] }}"
-                           class="group flex items-center gap-4 rounded-xl bg-[#1b4035] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-[#1b4035]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#285747] hover:shadow-2xl">
-                                {{ $setting['heroPrimaryButton'] }}
+                <!-- Buttons -->
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+                    <a href="{{ $setting['heroPrimaryButtonLink'] }}"
+                        class="group flex items-center gap-4 rounded-xl bg-[#1b4035] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-[#1b4035]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#285747] hover:shadow-2xl">
+                        {{ $setting['heroPrimaryButton'] }}
 
-                            <svg class="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7"/>
-                            </svg>
-                        </a>
-                        {{-- <a href="{{ $setting['heroSecondaryButtonLink'] }}"
+                        <svg class="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-2" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7" />
+                        </svg>
+                    </a>
+                    {{-- <a href="{{ $setting['heroSecondaryButtonLink'] }}"
                            class="rounded-xl border border-[#1b4035]/25 bg-white/50 px-7 py-4 text-sm font-semibold text-[#1b4035] backdrop-blur-md transition-all duration-300 hover:bg-white">
                             {{ $setting['heroSecondaryButton'] }}
                         </a> --}}
+                </div>
+            </div>
+
+        </section>
+
+
+
+        {{-- ABOUT / WHY SHAHRPASHM --}}
+        <section id="about" class="relative isolate overflow-hidden py-12 sm:py-16 lg:py-20">
+
+            {{-- Background --}}
+            <div class="absolute inset-0 -z-20 bg-[#FBF8F1]">
+                <img src="{{ asset('img/why-background.png') }}" alt=""
+                    class="w-full h-full object-cover object-center">
+            </div>
+
+            {{-- Soft Overlay --}}
+            <div class="absolute inset-0 -z-10 bg-[#FBF5EA]/20"></div>
+
+            <div class="w-[92%] max-w-[1440px] mx-auto">
+
+                {{-- Title --}}
+                <div class="text-center mb-8 sm:mb-12">
+
+                    <div class="flex items-center justify-center gap-4 sm:gap-6">
+
+                        <span class="w-12 sm:w-28 h-px bg-[#B5A58C]"></span>
+
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#174B35]">
+                            چرا شهرپشم؟
+                        </h2>
+
+                        <span class="w-12 sm:w-28 h-px bg-[#B5A58C]"></span>
+
                     </div>
-            </div>
 
-</section>
+                    <p class="text-xs sm:text-sm lg:text-base text-[#554C3E] mt-3">
+                        انتخابی مطمئن برای زندگی سالم‌تر و آرام‌تر
+                    </p>
+
+                </div>
+
+                {{-- Content --}}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-center">
 
 
-  
-{{-- ABOUT / WHY SHAHRPASHM --}}
-<section id="about"
-    class="relative isolate overflow-hidden py-12 sm:py-16 lg:py-20">
+                    {{-- Video --}}
+                    <div class="relative rounded-[28px] overflow-hidden shadow-xl">
 
-    {{-- Background --}}
-    <div class="absolute inset-0 -z-20 bg-[#FBF8F1]">
-        <img
-            src="{{ asset('img/why-background.png') }}"
-            alt=""
-            class="w-full h-full object-cover object-center"
-        >
-    </div>
+                        <video controls poster="{{ asset('img/about-video.jpg') }}"
+                            class="w-full aspect-[16/10] object-cover">
+                            {{-- <source src="{{ asset('videos/about.mp4') }}" type="video/mp4"> --}}
+                            <source src="#" type="video/mp4">
+                        </video>
 
-    {{-- Soft Overlay --}}
-    <div class="absolute inset-0 -z-10 bg-[#FBF5EA]/20"></div>
-
-    <div class="w-[92%] max-w-[1440px] mx-auto">
-
-        {{-- Title --}}
-        <div class="text-center mb-8 sm:mb-12">
-
-            <div class="flex items-center justify-center gap-4 sm:gap-6">
-
-                <span class="w-12 sm:w-28 h-px bg-[#B5A58C]"></span>
-
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#174B35]">
-                    چرا شهرپشم؟
-                </h2>
-
-                <span class="w-12 sm:w-28 h-px bg-[#B5A58C]"></span>
-
-            </div>
-
-            <p class="text-xs sm:text-sm lg:text-base text-[#554C3E] mt-3">
-                انتخابی مطمئن برای زندگی سالم‌تر و آرام‌تر
-            </p>
-
-        </div>
-
-        {{-- Content --}}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-7 lg:gap-12 items-center">
-
-       
-            {{-- Video --}}
-            <div class="relative rounded-[28px] overflow-hidden shadow-xl">
-
-                <video
-                    controls
-                    poster="{{ asset('img/about-video.jpg') }}"
-                    class="w-full aspect-[16/10] object-cover"
-                >
-                    {{-- <source src="{{ asset('videos/about.mp4') }}" type="video/mp4"> --}}
-                    <source src="#" type="video/mp4">
-                </video>
-
-                <!-- Play Button -->
-                <button
-                    type="button"
-                    aria-label="پخش ویدئوی معرفی شهرپشم"
-                    class="group absolute left-1/2 top-1/2
+                        <!-- Play Button -->
+                        <button type="button" aria-label="پخش ویدئوی معرفی شهرپشم"
+                            class="group absolute left-1/2 top-1/2
                         -translate-x-1/2 -translate-y-1/2
                         flex items-center justify-center
                         w-28 h-28 rounded-full
@@ -217,82 +277,80 @@
                         border border-white/70
                         shadow-xl
                         transition-all duration-300
-                        hover:scale-110 hover:bg-white/40"
-                >
-                    <span
-                        class="flex items-center justify-center
+                        hover:scale-110 hover:bg-white/40">
+                            <span
+                                class="flex items-center justify-center
                             w-20 h-20 rounded-full
                             bg-[#174F3B]
                             border border-white/50
                             shadow-lg
                             transition-all duration-300
-                            group-hover:bg-[#20694E]"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="white"
-                            class="w-9 h-9 ml-1"
-                        >
-                            <path d="M7 4.5a1 1 0 0 1 1.5-.86l12 7.5a1 1 0 0 1 0 1.72l-12 7.5A1 1 0 0 1 7 19.5v-15z"/>
-                        </svg>
-                    </span>
-                </button>
+                            group-hover:bg-[#20694E]">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"
+                                    class="w-9 h-9 ml-1">
+                                    <path
+                                        d="M7 4.5a1 1 0 0 1 1.5-.86l12 7.5a1 1 0 0 1 0 1.72l-12 7.5A1 1 0 0 1 7 19.5v-15z" />
+                                </svg>
+                            </span>
+                        </button>
 
-                <span class="absolute top-5 right-5 bg-white/90 text-[#174F35] text-xs px-4 py-2 rounded-full pointer-events-none">
-                    داستان ما
-                </span>
+                        <span
+                            class="absolute top-5 right-5 bg-white/90 text-[#174F35] text-xs px-4 py-2 rounded-full pointer-events-none">
+                            داستان ما
+                        </span>
 
-            </div>
+                    </div>
 
-            {{-- Description --}}
-            <div class="text-center lg:text-right py-4 sm:py-8">
+                    {{-- Description --}}
+                    <div class="text-center lg:text-right py-4 sm:py-8">
 
-                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#15523A] mb-4">
-                    داستان شهرپشم
-                </h3>
+                        <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#15523A] mb-4">
+                            داستان شهرپشم
+                        </h3>
 
-                <h4 class="text-lg sm:text-xl lg:text-2xl font-bold text-[#174B35] mb-5">
-                    {{ $setting['secondBannerTitle'] }}
-                </h4>
+                        <h4 class="text-lg sm:text-xl lg:text-2xl font-bold text-[#174B35] mb-5">
+                            {{ $setting['secondBannerTitle'] }}
+                        </h4>
 
-                <p class="text-sm sm:text-base leading-8 sm:leading-9 text-[#51483E] max-w-xl mx-auto lg:mx-0 mb-7">
-                    {{ $setting['secondBannerSubtitle'] }}
-                </p>
+                        <p
+                            class="text-sm sm:text-base leading-8 sm:leading-9 text-[#51483E] max-w-xl mx-auto lg:mx-0 mb-7">
+                            {{ $setting['secondBannerSubtitle'] }}
+                        </p>
 
-                <div class="flex justify-center lg:justify-end mt-7">
+                        <div class="flex justify-center lg:justify-end mt-7">
 
-                    <a href="{{ route('aboutUs.clientList') }}"
-                        class="inline-flex items-center gap-3 bg-[#07563D] hover:bg-[#0B3F2F] text-white px-7 py-3 rounded-full text-sm font-bold transition shadow-md">
+                            <a href="{{ route('aboutUs.clientList') }}"
+                                class="inline-flex items-center gap-3 bg-[#07563D] hover:bg-[#0B3F2F] text-white px-7 py-3 rounded-full text-sm font-bold transition shadow-md">
 
-                        بیشتر بدانید
-                        <span>←</span>
+                                بیشتر بدانید
+                                <span>←</span>
 
-                    </a>
+                            </a>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
             </div>
-
-        </div>
-
-    </div>
-</section>
+        </section>
 
 
-{{-- CATEGORIES --}}
-<section id="category" class="py-7 w-full sm:py-9 lg:py-10">
-    <div class="w-11/12 mx-auto">
+        {{-- CATEGORIES --}}
+        <section id="category" class="py-7 w-full sm:py-9 lg:py-10">
+            <div class="w-11/12 mx-auto">
 
-        <div class="flex items-center gap-3 mb-5 sm:mb-6">
-            <span class="w-8 sm:w-11 h-1 rounded-full bg-[#C6A77D]"></span>
-            <h2 class="sm:text-xl lg:text-2xl font-black text-[#1E3F34]">
-                دسته‌بندی محصولات
-            </h2>
-        </div>
+                <div class="flex items-center gap-3 mb-5 sm:mb-6">
+                    <span class="w-8 sm:w-11 h-1 rounded-full bg-[#C6A77D]"></span>
+                    <h2 class="sm:text-xl lg:text-2xl font-black text-[#1E3F34]">
+                        دسته‌بندی محصولات
+                    </h2>
+                </div>
 
-        {{-- Categories --}}
-        <div class="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory
+                {{-- Categories --}}
+                <div
+                    class="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory
                     sm:gap-4
                     lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0
                     overflow-y-auto
@@ -300,55 +358,53 @@
               [&::-webkit-scrollbar-thumb]:bg-[#07563D]
               [&::-webkit-scrollbar-thumb]:rounded-full">
 
-            @foreach ($categories as $cat)
-                @if ($cat->title != "بدون دسته بندی")
-
-                    <a href="{{ route('category.relatedProducts', $cat->id) }}"
-                        class="group flex w-[65%] shrink-0 snap-start h-[155px]
+                    @foreach ($categories as $cat)
+                        @if ($cat->title != 'بدون دسته بندی')
+                            <a href="{{ route('category.relatedProducts', $cat->id) }}"
+                                class="group flex w-[65%] shrink-0 snap-start h-[155px]
                                flex-col overflow-hidden rounded-2xl border border-[#E8E4DA]
                                bg-white transition duration-300 hover:-translate-y-1
                                hover:shadow-lg hover:shadow-[#1E3F34]/10
                                sm:w-[45%] sm:h-[175px]
                                lg:w-auto lg:shrink">
 
-                        <div class="relative min-h-0 flex-1 overflow-hidden bg-[#F5F0E6]">
-                            <img
-                                src="{{ asset('storage/'.$cat->image) }}"
-                                alt="{{ $cat->title }}"
-                                loading="lazy"
-                                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                            >
-                        </div>
+                                <div class="relative min-h-0 flex-1 overflow-hidden bg-[#F5F0E6]">
+                                    <img src="{{ asset('storage/' . $cat->image) }}" alt="{{ $cat->title }}"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                </div>
 
-                        <div class="flex h-11 shrink-0 items-center justify-between gap-2 bg-[#F8F6F0] px-3 sm:px-4">
-                            <h3 class="truncate text-xs sm:text-sm font-bold text-[#1E3F34]">
-                                {{ $cat->title }}
-                            </h3>
+                                <div
+                                    class="flex h-11 shrink-0 items-center justify-between gap-2 bg-[#F8F6F0] px-3 sm:px-4">
+                                    <h3 class="truncate text-xs sm:text-sm font-bold text-[#1E3F34]">
+                                        {{ $cat->title }}
+                                    </h3>
 
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F34] text-white transition group-hover:-translate-x-1">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                                </svg>
-                            </span>
-                        </div>
+                                    <span
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F34] text-white transition group-hover:-translate-x-1">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                                        </svg>
+                                    </span>
+                                </div>
 
-                    </a>
+                            </a>
+                        @endif
+                    @endforeach
 
-                @endif
-            @endforeach
+                </div>
+            </div>
+        </section>
 
-        </div>
-    </div>
-</section>
-
-{{-- SERVICES --}}
-{{-- <section id="خدمات" class="py-2 sm:py-4">
+        {{-- SERVICES --}}
+        {{-- <section id="خدمات" class="py-2 sm:py-4">
 
     <div class="w-[92%] max-w-[1440px] mx-auto overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#F8F6F0] px-3 py-5 sm:px-6 sm:py-6">
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
 
-            @for($i = 1; $i <= 4; $i++)
+            @for ($i = 1; $i <= 4; $i++)
 
                 <div class="flex items-center justify-center gap-3 sm:gap-4 min-w-0 p-2 sm:p-3">
 
@@ -380,30 +436,32 @@
 </section> --}}
 
 
-{{-- PRODUCTS --}}
-<section id="products" class="w-full py-12 lg:py-16">
+        {{-- PRODUCTS --}}
 
-    <div class="w-11/12 mx-auto">
+        <section id="products" class="w-full py-12 lg:py-16">
 
-        {{-- Title --}}
-        <div class="text-center mb-9">
-            <div class="flex items-center justify-center gap-5">
-                <span class="w-14 md:w-24 h-px bg-[#B5A58C]"></span>
+            <div class="w-11/12 mx-auto">
 
-                <h2 class="text-2xl md:text-3xl font-black">
-                    محصولات محبوب
-                </h2>
+                {{-- Title --}}
+                <div class="text-center mb-9">
+                    <div class="flex items-center justify-center gap-5">
+                        <span class="w-14 md:w-24 h-px bg-[#B5A58C]"></span>
 
-                <span class="w-14 md:w-24 h-px bg-[#B5A58C]"></span>
-            </div>
+                        <h2 class="text-2xl md:text-3xl font-black">
+                            محصولات محبوب
+                        </h2>
 
-            <p class="text-sm mt-3 text-[#625747]">
-                انتخابی برتر از میان محصولات
-            </p>
-        </div>
+                        <span class="w-14 md:w-24 h-px bg-[#B5A58C]"></span>
+                    </div>
 
-        {{-- Products Grid --}}
-        <div class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory
+                    <p class="text-sm mt-3 text-[#625747]">
+                        انتخابی برتر از میان محصولات
+                    </p>
+                </div>
+
+                {{-- Products Grid --}}
+                <div
+                    class="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory
                     overflow-y-auto
                     [&::-webkit-scrollbar]:h-1.5
                     [&::-webkit-scrollbar-thumb]:bg-[#07563D]
@@ -411,176 +469,174 @@
                     md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0
                     lg:grid-cols-5 lg:gap-5">
 
-            @foreach($newProducts as $product)
+                    @foreach ($newProducts as $product)
+                        @php
+                            $defaultValueIds = $product->default_value_ids ?? [];
 
-                <div class="products group flex flex-col h-full min-w-0
+                            $defaultFeatureValueId = !empty($defaultValueIds) ? end($defaultValueIds) : null;
+
+                            // قیمت‌های ترکیب پیش‌فرض
+                            $displayPrimaryPrice = $product->primary_price;
+                            $displaySpecialPrice = $product->secondary_price;
+
+                            // قیمت نهایی قابل پرداخت
+                            $displayFinalPrice = $displaySpecialPrice ?: $displayPrimaryPrice;
+                        @endphp
+
+                        <div class="products group flex flex-col h-full min-w-0
                             w-[65%] shrink-0 snap-start
                             md:w-auto md:shrink
                             bg-[#FFFCF6] rounded-[22px] border border-[#E9DFCF]
                             p-3 shadow-sm hover:shadow-xl hover:-translate-y-1
                             transition duration-300"
-                    data-product-id="{{ $product->id }}">
+                            data-product-id="{{ $product->id }}">
 
-                    {{-- Product Image --}}
-                    <a href="{{ route('product.show', $product->id) }}">
+                            {{-- Product Image --}}
+                            <a href="{{ route('product.show', $product->id) }}">
 
-                        <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
+                                <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
 
-                            <img
-                                src="{{ asset('storage/'.$product->image) }}"
-                                alt="{{ $product->title }}"
-                                loading="lazy"
-                                class="w-full aspect-square object-cover group-hover:scale-105 transition duration-500"
-                            >
+                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->title }}"
+                                        loading="lazy"
+                                        class="w-full aspect-square object-cover group-hover:scale-105 transition duration-500">
+
+                                </div>
+
+                                {{-- Product Title --}}
+                                <h3 class="font-bold text-sm mt-4 text-center line-clamp-1 text-[#1E3F34]">
+                                    {{ $product->title }}
+                                </h3>
+
+                                <h4
+                                    class="mt-2 text-center text-xs leading-6 text-[#777267]
+                                   line-clamp-2 min-h-[48px]">
+                                    {{ $product->summary }}
+                                </h4>
+
+                            </a>
+
+                            {{-- Price --}}
+                            {{-- Price --}}
+                            <div class="flex flex-wrap justify-center items-center gap-2 mt-4 min-h-8">
+
+                                @if ($displaySpecialPrice && $displaySpecialPrice > 0)
+                                    <span class="font-black text-[#14563C] text-sm">
+                                        {{ number_format($displaySpecialPrice) }}
+                                        <span class="text-xs">تومان</span>
+                                    </span>
+
+                                    <del class="text-xs text-gray-400">
+                                        {{ number_format($displayPrimaryPrice) }}
+                                    </del>
+                                @else
+                                    <span class="font-black text-[#14563C] text-sm">
+                                        {{ number_format($displayPrimaryPrice) }}
+                                        <span class="text-xs">تومان</span>
+                                    </span>
+                                @endif
+
+                            </div>
+
+                            {{-- Add To Cart --}}
+                            <div class="addToCartBtns mt-auto h-11 shrink-0" data-product-id="{{ $product->id }}"
+                                data-count="{{ $product->count }}" data-value-ids='@json($defaultValueIds)'
+                                data-feature-value-id="{{ $defaultFeatureValueId }}"
+                                data-original-price="{{ $product->primary_price }}"
+                                data-special-price="{{ $product->secondary_price }}">
+
+                                @if ($product->count > 0)
+                                    <button type="button" onclick="addToCart(this)"
+                                        class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
+
+                                        <span class="font-bold">افزودن به سبد خرید</span>
+
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
+                                            viewBox="0 0 24 24">
+
+                                            <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6" />
+
+                                        </svg>
+
+                                    </button>
+                                @else
+                                    <button type="button"
+                                        class="flex w-full h-full items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-600 cursor-not-allowed"
+                                        disabled>
+
+                                        عدم موجودی
+
+                                    </button>
+                                @endif
+
+                            </div>
 
                         </div>
-
-                        {{-- Product Title --}}
-                        <h3 class="font-bold text-sm mt-4 text-center line-clamp-1 text-[#1E3F34]">
-                            {{ $product->title }}
-                        </h3>
-                    <h4 class="mt-2 text-center text-xs leading-6 text-[#777267]
-                                line-clamp-2 min-h-[48px]">
-                            {{ $product->description }}
-                        </h4>
-
-                    </a>
-
-                    {{-- Price --}}
-                    <div class="flex flex-wrap justify-center items-center gap-2 mt-4 min-h-8">
-
-                        @if($product->secondary_price)
-
-                            <span class="font-black text-[#14563C] text-sm">
-                                {{ number_format($product->secondary_price) }}
-                                <span class="text-xs">تومان</span>
-                            </span>
-
-                            <del class="text-xs text-gray-400">
-                                {{ number_format($product->primary_price) }}
-                            </del>
-
-                        @else
-
-                            <span class="font-black text-[#14563C] text-sm">
-                                {{ number_format($product->primary_price) }}
-                                <span class="text-xs">تومان</span>
-                            </span>
-
-                        @endif
-
-                    </div>
-
-                    {{-- Add To Cart --}}
-                    <div class="addToCartBtns mt-auto h-11 shrink-0"
-                        data-product-id="{{ $product->id }}">
-
-                        @if($product->count > 0)
-
-                            <button
-                                onclick="addToCart(this)"
-                                class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
-
-                                <span class="font-bold">افزودن به سبد خرید</span>
-
-                                <svg class="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    viewBox="0 0 24 24">
-
-                                    <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6"/>
-
-                                </svg>
-
-                            </button>
-
-                        @else
-
-                            <button
-                                class="flex w-full h-full items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-600 cursor-not-allowed"
-                                disabled>
-
-                                عدم موجودی
-
-                            </button>
-
-                        @endif
-
-                    </div>
+                    @endforeach
 
                 </div>
 
-            @endforeach
+            </div>
 
-        </div>
-
-
-    </div>
-
-</section>
+        </section>
 
 
-{{-- CUSTOMER REVIEWS --}}
 
-<section id="reviews" dir="rtl"
-    class="relative isolate overflow-hidden
+        {{-- CUSTOMER REVIEWS --}}
+
+        <section id="reviews" dir="rtl"
+            class="relative isolate overflow-hidden
         w-11/12 mx-auto my-10
         py-7 sm:py-9
         rounded-[30px] bg-[#F8F1E4]">
 
-    {{-- Background --}}
-    <div class="absolute inset-0 -z-10 pointer-events-none">
+            {{-- Background --}}
+            <div class="absolute inset-0 -z-10 pointer-events-none">
 
-        {{-- Desktop Background --}}
-        <img
-            src="{{ asset('img/reviews-bg.png') }}"
-            alt=""
-            class="hidden sm:block w-full h-full object-cover object-center">
+                {{-- Desktop Background --}}
+                <img src="{{ asset('img/reviews-bg.png') }}" alt=""
+                    class="hidden sm:block w-full h-full object-cover object-center">
 
-        {{-- Mobile Background --}}
-        <img
-            src="{{ asset('img/reviews-bg-mobile.png') }}"
-            alt=""
-            class="block sm:hidden w-full h-full object-cover object-center">
+                {{-- Mobile Background --}}
+                <img src="{{ asset('img/reviews-bg-mobile.png') }}" alt=""
+                    class="block sm:hidden w-full h-full object-cover object-center">
 
-    </div>
+            </div>
 
-    <div class="w-full mx-auto px-5 lg:px-8">
+            <div class="w-full mx-auto px-5 lg:px-8">
 
-        {{-- Heading --}}
-        <div class="text-center mb-6">
-            <h2 class="text-xl sm:text-2xl font-black text-[#214633]">
-                رضایت مشتریان ما
-            </h2>
+                {{-- Heading --}}
+                <div class="text-center mb-6">
+                    <h2 class="text-xl sm:text-2xl font-black text-[#214633]">
+                        رضایت مشتریان ما
+                    </h2>
 
-            <p class="mt-1 text-xs sm:text-sm text-[#626B55]">
-                اعتماد شما، بزرگ‌ترین انگیزه ما برای بهتر شدن است.
-            </p>
-        </div>
+                    <p class="mt-1 text-xs sm:text-sm text-[#626B55]">
+                        اعتماد شما، بزرگ‌ترین انگیزه ما برای بهتر شدن است.
+                    </p>
+                </div>
 
-        {{-- Reviews --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {{-- Reviews --}}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-            @foreach([
-                [
-                    'name' => 'مهدی رضایی',
-                    'review' => 'کیفیت محصولات عالی بود و بسته‌بندی خیلی مرتب و تمیز بود.',
-                    'image' => 'user.png'
-                ],
-                [
-                    'name' => 'سارا احمدی',
-                    'review' => 'محصولات بسیار باکیفیت و دقیقاً مطابق با عکس بودن. ممنون از شما.',
-                    'image' => 'user.png'
-                ],
-                [
-                    'name' => 'علی کریمی',
-                    'review' => 'ارسال سریع و پشتیبانی عالی. تجربه خرید خیلی خوبی بود.',
-                    'image' => 'user.png'
-                ]
-            ] as $review)
-
-                <div class="relative bg-[#FFFCF5]/95 rounded-2xl
+                    @foreach ([
+            [
+                'name' => 'مهدی رضایی',
+                'review' => 'کیفیت محصولات عالی بود و بسته‌بندی خیلی مرتب و تمیز بود.',
+                'image' => 'user.png',
+            ],
+            [
+                'name' => 'سارا احمدی',
+                'review' => 'محصولات بسیار باکیفیت و دقیقاً مطابق با عکس بودن. ممنون از شما.',
+                'image' => 'user.png',
+            ],
+            [
+                'name' => 'علی کریمی',
+                'review' => 'ارسال سریع و پشتیبانی عالی. تجربه خرید خیلی خوبی بود.',
+                'image' => 'user.png',
+            ],
+        ] as $review)
+                        <div
+                            class="relative bg-[#FFFCF5]/95 rounded-2xl
                     border border-white/80
                     px-5 py-7 md:px-6 md:py-8
                     min-h-[220px]
@@ -588,89 +644,83 @@
                     shadow-[0_6px_20px_rgba(91,75,48,0.07)]
                     transition-all duration-300">
 
-                    {{-- Customer Image --}}
-                    <img
-                        src="{{ asset('img/'.$review['image']) }}"
-                        alt="{{ $review['name'] }}"
-                        class="w-16 h-16 md:w-20 md:h-20
+                            {{-- Customer Image --}}
+                            <img src="{{ asset('img/' . $review['image']) }}" alt="{{ $review['name'] }}"
+                                class="w-16 h-16 md:w-20 md:h-20
                                rounded-full object-cover
                                border-[3px] border-[#E4E0C5]">
 
-                    {{-- Customer Name --}}
-                    <h3 class="mt-3 text-sm font-bold text-[#244632]">
-                        {{ $review['name'] }}
-                    </h3>
+                            {{-- Customer Name --}}
+                            <h3 class="mt-3 text-sm font-bold text-[#244632]">
+                                {{ $review['name'] }}
+                            </h3>
 
-                    {{-- Review Text --}}
-                    <p class="mt-3 text-xs sm:text-sm
+                            {{-- Review Text --}}
+                            <p
+                                class="mt-3 text-xs sm:text-sm
                               text-[#45483C] leading-7
                               text-center">
-                        {{ $review['review'] }}
-                    </p>
+                                {{ $review['review'] }}
+                            </p>
+
+                        </div>
+                    @endforeach
 
                 </div>
-
-            @endforeach
-
-        </div>
-    </div>
-</section>
-
-
-{{-- NEWSLETTER --}}
-<section class="w-full py-8">
-
-    <div class="w-11/12 mx-auto relative overflow-hidden rounded-[30px] min-h-[190px]">
-
-        {{-- Background Image --}}
-        <div class="absolute inset-0">
-            <img src="{{ asset('img/newsletter.jpg') }}"
-                 alt=""
-                 class="w-full h-full object-cover object-center">
-        </div>
-
-        {{-- Content --}}
-        <div class="relative z-10 grid md:grid-cols-3 items-center gap-5 p-7 md:p-10 md:pr-34 min-h-[190px]">
-
-          
-
-            <div class="text-center md:text-right md:col-span-2">
-
-                <h3 class="text-xl font-black mb-3 text-[#123F30]">
-                    با ما بمانید
-                </h3>
-
-                <p class="text-sm leading-7 text-[#574D3F] mb-5">
-                    برای دریافت جدیدترین محصولات و پیشنهادهای ویژه
-                    در خبرنامه عضو شوید.
-                </p>
-
-                <form action="#" method="POST"
-                      class="flex flex-col sm:flex-row items-center gap-3">
-
-                    @csrf
-
-                    <input type="text"
-                           name="email"
-                           placeholder="شماره موبایل یا ایمیل خود را وارد کنید"
-                           class="w-full flex-1 bg-white/90 rounded-full px-5 py-3 text-sm outline-none border border-[#E5D8C5] focus:border-[#14563C]">
-
-                    <button type="submit"
-                            class="w-full sm:w-auto bg-[#07563D] hover:bg-[#0B3F2F] text-white px-7 py-3 rounded-full text-sm transition whitespace-nowrap">
-                        عضویت در خبرنامه
-                    </button>
-
-                </form>
-                  <div class="hidden md:block"></div>
-
             </div>
+        </section>
 
-        </div>
-    </div>
-</section>
 
-{{-- ABOUT BANNER --}}
-{{-- <section id="about" class="pb-8 sm:pb-10">
+        {{-- NEWSLETTER --}}
+        <section class="w-full py-8">
+
+            <div class="w-11/12 mx-auto relative overflow-hidden rounded-[30px] min-h-[190px]">
+
+                {{-- Background Image --}}
+                <div class="absolute inset-0">
+                    <img src="{{ asset('img/newsletter.jpg') }}" alt=""
+                        class="w-full h-full object-cover object-center">
+                </div>
+
+                {{-- Content --}}
+                <div class="relative z-10 grid md:grid-cols-3 items-center gap-5 p-7 md:p-10 md:pr-34 min-h-[190px]">
+
+
+
+                    <div class="text-center md:text-right md:col-span-2">
+
+                        <h3 class="text-xl font-black mb-3 text-[#123F30]">
+                            با ما بمانید
+                        </h3>
+
+                        <p class="text-sm leading-7 text-[#574D3F] mb-5">
+                            برای دریافت جدیدترین محصولات و پیشنهادهای ویژه
+                            در خبرنامه عضو شوید.
+                        </p>
+
+                        <form action="#" method="POST" class="flex flex-col sm:flex-row items-center gap-3">
+
+                            @csrf
+
+                            <input type="text" name="email" placeholder="شماره موبایل یا ایمیل خود را وارد کنید"
+                                class="w-full flex-1 bg-white/90 rounded-full px-5 py-3 text-sm outline-none border border-[#E5D8C5] focus:border-[#14563C]">
+
+                            <button type="submit"
+                                class="w-full sm:w-auto bg-[#07563D] hover:bg-[#0B3F2F] text-white px-7 py-3 rounded-full text-sm transition whitespace-nowrap">
+                                عضویت در خبرنامه
+                            </button>
+
+                        </form>
+                        <div class="hidden md:block"></div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        {{-- ABOUT BANNER --}}
+        {{-- <section id="about" class="pb-8 sm:pb-10">
 
     <div class="relative mx-auto min-h-[150px] sm:min-h-[165px] w-[92%] max-w-[1440px] overflow-hidden rounded-2xl bg-[#F3EEE4]">
 
@@ -712,19 +762,25 @@
     </div>
 </section> --}}
 
-</main>
-<script>
-    let setOrderMessage = document.getElementById('setOrderMessage')
-    if(!setOrderMessage.classList.contains('invisible')){
-        setTimeout(()=>{
-            setOrderMessage.classList.add('invisible', 'opacity-0')
-        }, 3000)
-    }
-    let passwordUpdate = document.getElementById('passwordUpdate')
-    if(!passwordUpdate.classList.contains('invisible')){
-        setTimeout(()=>{
-            passwordUpdate.classList.add('invisible', 'opacity-0')
-        }, 3000)
-    }
-</script>
+    </main>
+    <script>
+        const setOrderMessage = document.getElementById('setOrderMessage')
+
+        if (setOrderMessage && !setOrderMessage.classList.contains('invisible')) {
+            setTimeout(() => {
+                setOrderMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
+            }, 3000)
+        }
+        const passwordUpdate = document.getElementById('passwordUpdate')
+
+        if (passwordUpdate && !passwordUpdate.classList.contains('invisible')) {
+            setTimeout(() => {
+                passwordUpdate.classList.add(
+                    'invisible',
+                    'opacity-0',
+                    '-translate-y-4'
+                )
+            }, 3000)
+        }
+    </script>
 @endsection

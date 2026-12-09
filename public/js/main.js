@@ -1,5 +1,3 @@
-//! new codes
-//! home page
 
 ////////
 let servis_pup_up_hover = document.querySelectorAll('.servis_pup_up_hover')
@@ -128,25 +126,24 @@ modals.forEach(modal => {
     }, 3000)
 })
 
+// let headerMenu = document.getElementById('headerMenu')
+// let topBanner = document.getElementById('topBanner')
+// let main = document.getElementById('main')
+// let header = document.querySelector('header')
+// let mt = 'lg:mt-[' + topBanner.clientHeight + 'px]'
+// headerMenu.classList.add(mt)
+// let margintop = parseInt(headerMenu.clientHeight)+40
+// main.classList.add('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
 
-let headerMenu = document.getElementById('headerMenu')
-let topBanner = document.getElementById('topBanner')
-let main = document.getElementById('main')
-let header = document.querySelector('header')
-let mt = 'lg:mt-[' + topBanner.clientHeight + 'px]'
-headerMenu.classList.add(mt)
-let margintop = parseInt(headerMenu.clientHeight)+40
-main.classList.add('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
-
-window.addEventListener('scroll', () => {
-    headerMenu = document.getElementById('headerMenu')
-    if (window.scrollY > 80) {  
-        headerMenu.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)'
-        main.classList.remove('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
-        headerMenu.classList.remove(mt)
-    } else {
-        main.classList.add('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
-        header.style.boxShadow = 'none'
-        headerMenu.classList.add(mt)
-    }
-})
+// window.addEventListener('scroll', () => {
+//     headerMenu = document.getElementById('headerMenu')
+//     if (window.scrollY > 80) {  
+//         headerMenu.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)'
+//         main.classList.remove('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
+//         headerMenu.classList.remove(mt)
+//     } else {
+//         main.classList.add('lg:mt-[' + (parseInt(header.clientHeight)+80) + 'px]', 'mt-[' + margintop + 'px]')
+//         header.style.boxShadow = 'none'
+//         headerMenu.classList.add(mt)
+//     }
+// })

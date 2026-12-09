@@ -4,6 +4,7 @@ use App\Http\Controllers\CartsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DiscuntCodeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\AdminMiddleware;
@@ -15,12 +16,15 @@ use App\Http\Controllers\PackController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\RolePermisionController;
+use App\Http\Controllers\RoleController;
+
 
 use App\Models\User;
 use App\Models\role_user;
 use App\Models\carts;
 use App\Models\orders;
-
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
@@ -32,7 +36,20 @@ Route::get('/setPassword/{user}', [UserController::class, 'setPassword'])->name(
 Route::post('/savePassword/{user}', [UserController::class, 'savePassword'])->name('savePassword');
 
 Route::get('/checkout', [CartsController::class, 'checkout'])->name('checkout');
-
+Route::group([
+    'prefix'=>'discuntCode',
+    'as'=>'discuntCode.',
+    'controller'=>DiscuntCodeController::class,
+    'middleware'=>[AuthMiddleware::class],
+],function(){
+    Route::get('/create','create')->name('create');
+    Route::post('/store','store')->name('store');
+    Route::get('/list','list')->name('list');
+    Route::get('/edit/{discuntCode}','edit')->name('edit');
+    Route::post('/update/{discuntCode}','update')->name('update');
+    Route::get('/delete/{discuntCode}','delete')->name('delete');
+    Route::post('/checkCode','checkCode')->name('checkCode')->withoutMiddleware([AuthMiddleware::class]);
+});
 Route::group([
     'prefix' => 'users',
     'controller' => UserController::class,
@@ -64,22 +81,21 @@ Route::group([
     'prefix' => 'category',
     'controller' => CategoryController::class,
     'as' => 'category.',
-    'middleware' => AdminMiddleware::class
 ], function () {
-    Route::get('/create', 'create')->name('create');
-    Route::post('/store', 'store')->name('store');
-    Route::get('/admin/list', 'adminIndex')->name('adminIndex');
-    Route::post('/admin/show', 'adminShow')->name('adminShow');
-    Route::post('/edit', 'edit')->name('edit');
-    Route::post('/update', 'update')->name('update');
-    Route::get('/delete/{id}', 'delete')->name('delete');
+    Route::get('/create', 'create')->name('create')->middleware(AdminMiddleware::class);
+    Route::post('/store', 'store')->name('store')->middleware(AdminMiddleware::class);
+    Route::get('/admin/list', 'adminIndex')->name('adminIndex')->middleware(AdminMiddleware::class);
+    Route::post('/admin/show', 'adminShow')->name('adminShow')->middleware(AdminMiddleware::class);
+    Route::post('/edit', 'edit')->name('edit')->middleware(AdminMiddleware::class);
+    Route::post('/update', 'update')->name('update')->middleware(AdminMiddleware::class);
+    Route::get('/delete/{id}', 'delete')->name('delete')->middleware(AdminMiddleware::class);
     Route::get('/list', 'index')->withoutMiddleware(AdminMiddleware::class)->name('index');
     Route::get('/relatedProducts/{category}', 'relatedProducts')->withoutMiddleware(AdminMiddleware::class)->missing(function () {
         return to_route('missing');
 
     })->name('relatedProducts');
     Route::get('/show' , 'show')->name('show');
-
+    Route::delete('/bulk-delete', 'bulkDelete')->name('bulkDelete');
 
     // Route::get('/show/{category}', 'show')->withoutMiddleware(AdminMiddleware::class)->missing(function () {
     //     return to_route('missing');
@@ -112,7 +128,7 @@ Route::group([
     // Route::get('/admin/show/{product}', 'adminShow')->missing(function () {
     //     return to_route('missing');
     // })->name('adminShow');
-    // Route::post('/admin/deleteAll', 'deleteAll')->name('deleteAll');
+    Route::post('/admin/deleteAll', 'deleteAll')->name('deleteAll');
 });
 
 Route::group([

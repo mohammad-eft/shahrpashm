@@ -8,13 +8,18 @@ use App\Models\carts;
 use App\Models\category;
 use App\Models\orders;
 use App\Models\product;
-use App\Models\role_user;
+use App\Models\ProductFeatureValue;
 use App\Models\User;
+use App\Models\role_user;
 use App\Models\order_status;
 use Hekmatinasser\Verta\Verta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Log;
 
 class OrdersController extends Controller
@@ -22,130 +27,607 @@ class OrdersController extends Controller
     public function create()
     {
         $setting = homeSetting::document();
-        return view('user.order.create', ['setting' => $setting]);
+
+        return view('user.order.create', [
+            'setting' => $setting,
+        ]);
     }
+
+    /**
+     * تبدیل محصولات ارسالی checkout به آرایه
+     */
+    private function decodeCheckoutItems($items, string $field): array
+    {
+        if (is_string($items)) {
+            $items = json_decode($items, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw ValidationException::withMessages([
+                    $field => 'اطلاعات اقلام سفارش معتبر نیست.',
+                ]);
+            }
+        }
+
+        if ($items === null || $items === '') {
+            return [];
+        }
+
+        if (!is_array($items)) {
+            throw ValidationException::withMessages([
+                $field => 'ساختار اقلام سفارش معتبر نیست.',
+            ]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * ساخت snapshot مسیر ویژگی‌ها از leaf تا ریشه
+     */
+    private function buildFeatureSnapshot(ProductFeatureValue $value): array
+    {
+        $snapshot = [];
+        $current = $value;
+        $visited = [];
+
+        while ($current && !in_array((int) $current->id, $visited, true)) {
+            $visited[] = (int) $current->id;
+
+            $feature = $current->feature;
+
+            if (!$feature) {
+                break;
+            }
+
+            array_unshift($snapshot, [
+                'feature_id' => (int) $feature->id,
+                'feature_name' => (string) $feature->name,
+                'value_id' => (int) $current->id,
+                'value_name' => (string) $current->name,
+            ]);
+
+            $current = $feature->parentValue;
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * دریافت قیمت نهایی محصول از دیتابیس
+     */
+    private function resolveOrderUnitPrice(
+        product $product,
+        ?ProductFeatureValue $featureValue
+    ): int {
+
+        if ($featureValue) {
+            if ($featureValue->special_price !== null) {
+                return (int) $featureValue->special_price;
+            }
+
+            if ($featureValue->original_price !== null) {
+                return (int) $featureValue->original_price;
+            }
+        }
+
+        if (
+            $product->secondary_price !== null &&
+            (int) $product->secondary_price > 0
+        ) {
+            return (int) $product->secondary_price;
+        }
+
+        return (int) ($product->primary_price ?? 0);
+    }
+
+    /**
+     * دریافت قیمت اصلی محصول
+     */
+    private function resolveOriginalUnitPrice(
+        product $product,
+        ?ProductFeatureValue $featureValue,
+        int $finalUnitPrice
+    ): int {
+
+        if ($featureValue) {
+            $originalPrice = (int) (
+                $featureValue->original_price ?? $finalUnitPrice
+            );
+        } else {
+            $originalPrice = (int) (
+                $product->primary_price ?? $finalUnitPrice
+            );
+        }
+
+        return max($originalPrice, $finalUnitPrice);
+    }
+
+    /**
+     * تبدیل مبلغ ارسالی از فرم (ممکن است ارقام فارسی و جداکننده هزارگان داشته باشد) به عدد صحیح
+     */
+    private function normalizeMoney($value): int
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+
+        $value = strtr((string) $value, [
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '٫' => '.',
+        ]);
+
+        $value = preg_replace('/[^\d.]/', '', $value);
+
+        return $value === '' ? 0 : (int) round((float) $value);
+    }
+
+    /**
+     * ثبت سفارش
+     */
     public function store(Request $request)
     {
-        $receipt = $request->file('receipt')->getClientOriginalName();
-        $path = $request->file('receipt')->storeAs('receipts', $receipt, 'public');
+        $request->validate([
+            'name' => ['required', 'string', 'max:191'],
+            'family' => ['required', 'string', 'max:191'],
+            'phoneNumber' => ['required', 'string', 'max:30'],
+            'cityId' => ['required', 'integer', 'exists:province_cities,id'],
+            'address' => ['required', 'string', 'max:2000'],
+            'postalCode' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:191'],
+            'nationalCode' => ['nullable', 'string', 'max:20'],
+            'password' => ['nullable', 'string', 'min:6'],
+            'receipt' => ['required', 'image', 'max:5120'],
+            'products' => ['nullable'],
+            'packs' => ['nullable'],
+            'description' => ['nullable', 'string'],
+            'descriptoin' => ['nullable', 'string'],
+            'totalPrice' => ['nullable'],
+            'discuntCode' => ['nullable', 'integer'],
+        ], [
+            'name.required' => 'وارد کردن نام ضروری است.',
+            'family.required' => 'وارد کردن نام خانوادگی ضروری است.',
+            'phoneNumber.required' => 'وارد کردن شماره تلفن ضروری است.',
+            'cityId.required' => 'انتخاب شهر ضروری است.',
+            'address.required' => 'وارد کردن آدرس ضروری است.',
+            'receipt.required' => 'بارگذاری رسید پرداخت ضروری است.',
+            'receipt.image' => 'فایل رسید باید تصویر باشد.',
+            'receipt.max' => 'حجم تصویر رسید نباید بیشتر از ۵ مگابایت باشد.',
+        ]);
+
+        $products = $this->decodeCheckoutItems(
+            $request->input('products'),
+            'products'
+        );
+
+        $packs = $this->decodeCheckoutItems(
+            $request->input('packs'),
+            'packs'
+        );
+
+        if (empty($products) && empty($packs)) {
+            throw ValidationException::withMessages([
+                'products' => 'سبد خرید خالی است. لطفاً ابتدا محصولی به سبد خرید اضافه کنید.',
+            ]);
+        }
+
+        // نرمال‌سازی محصولات
+        $products = array_values(array_map(function ($item) {
+            if (!is_array($item)) {
+                return [];
+            }
+
+            return [
+                'product_id' => (int) ($item['product_id'] ?? $item['id'] ?? 0),
+                'feature_value_id' => !empty($item['feature_value_id'])
+                    ? (int) $item['feature_value_id']
+                    : null,
+                'quantity' => (int) ($item['quantity'] ?? 0),
+            ];
+        }, $products));
+
+        // نرمال‌سازی پکیج‌ها
+        $packs = array_values(array_map(function ($item) {
+            if (!is_array($item)) {
+                return [];
+            }
+
+            return [
+                'pack_id' => (int) ($item['pack_id'] ?? $item['id'] ?? 0),
+                'quantity' => (int) ($item['quantity'] ?? 0),
+            ];
+        }, $packs));
+
+        foreach ($products as $item) {
+            if ($item['product_id'] < 1 || $item['quantity'] < 1) {
+                throw ValidationException::withMessages([
+                    'products' => 'شناسه یا تعداد یکی از محصولات سبد خرید معتبر نیست.',
+                ]);
+            }
+        }
+
+        foreach ($packs as $item) {
+            if ($item['pack_id'] < 1 || $item['quantity'] < 1) {
+                throw ValidationException::withMessages([
+                    'packs' => 'شناسه یا تعداد یکی از پکیج‌های سبد خرید معتبر نیست.',
+                ]);
+            }
+        }
+
+        // ذخیره تصویر رسید
+        $receipt = $request->file('receipt');
+
+        $receiptName = now()->format('YmdHis')
+            . '_' . Str::uuid()
+            . '.' . $receipt->getClientOriginalExtension();
+
+        $receiptPath = $receipt->storeAs(
+            'receipts',
+            $receiptName,
+            'public'
+        );
+
+        if (!$receiptPath) {
+            return back()->withInput()->withErrors([
+                'receipt' => 'ذخیره فایل رسید انجام نشد. لطفاً دوباره تلاش کنید.',
+            ]);
+        }
+
         $name = $request->input('name');
         $family = $request->input('family');
-        $cityId = $request->input('cityId');
+        $cityId = (int) $request->input('cityId');
         $addressText = $request->input('address');
         $postalCode = $request->input('postalCode');
         $phoneNumber = $request->input('phoneNumber');
         $email = $request->input('email');
         $nationalCode = $request->input('nationalCode');
-        $descriptoin = $request->input('descriptoin');
-        $pass = $request->input('password', null);
-        $password = $pass ? Hash::make($pass) : null;
-        $products = json_decode($request->products);
-        $packs = json_decode($request->packs);
 
-        if ($password) {
-            User::upsert([
-                'name' => $name,
-                'family' => $family,
-                'phoneNumber' => $phoneNumber,
-                'email' => $email,
-                'nationalCode' => $nationalCode,
-                'password' => $password,
-            ], ['phoneNumber'], ['name', 'family', 'email', 'nationalCode', 'password']);
-        } else {
-            User::upsert([
-                'name' => $name,
-                'family' => $family,
-                'phoneNumber' => $phoneNumber,
-                'email' => $email,
-                'nationalCode' => $nationalCode,
-            ], ['phoneNumber'], ['name', 'family', 'email', 'nationalCode']);
-        }
-        $user = User::where('phoneNumber', $phoneNumber)->first();
-        role_user::create(['role_id' => 2, 'user_id' => $user->id]);
+        $discuntCode_id = $request->filled('discuntCode')
+            ? (int) $request->input('discuntCode')
+            : null;
+        $totalPrice = $this->normalizeMoney($request->input('totalPrice'));
 
-        $address = address::firstOrCreate([
-            'user_id' => $user->id,
-            'address' => $addressText,
-            'city_id' => $cityId,
-            'postalCode' => $postalCode
-        ]);
+        $description = $request->input(
+            'description',
+            $request->input('descriptoin')
+        );
 
-        $dateTime = explode(' ', verta());
-        $date = implode('/', explode('-', $dateTime[0]));
-        $currentTime = explode(':', $dateTime[1]);
-        unset($currentTime[count($currentTime) - 1]);
-        $time = implode(':', $currentTime);
+        $password = $request->filled('password')
+            ? Hash::make($request->input('password'))
+            : null;
 
-        $order = orders::create([
-            'user_id' => $user->id,
-            'description' => $descriptoin,
-            'receipt' => $path,
-            'onlinePayment' => 0,
-            'address_id' => $address->id,
-            'order_status_id' => 1,
-            'date' => $date,
-            'time' => $time,
-        ]);
+        try {
+            DB::transaction(function () use (
+                $name,
+                $family,
+                $cityId,
+                $addressText,
+                $postalCode,
+                $phoneNumber,
+                $email,
+                $nationalCode,
+                $description,
+                $password,
+                $discuntCode_id,
+                $totalPrice,
+                $receiptPath,
+                $products,
+                $packs
+            ) {
 
-        $order_code = '100' . $order->id;
-        orders::where('id', $order->id)->update(['order_code' => $order_code]);
+                // ثبت یا بروزرسانی کاربر
+                $userData = [
+                    'name' => $name,
+                    'family' => $family,
+                    'phoneNumber' => $phoneNumber,
+                    'email' => $email,
+                    'nationalCode' => $nationalCode,
+                ];
 
-        $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Accept: application/json',
-            'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-            'Content-Type: application/json'
-        ]);
-        $payload = [
-            'code' => 'y07pqlYB1J',
-            'attributes' => [
-                'order_code' => $order_code,
-            ],
-            'recipient' => $request->phoneNumber,
-            'line_number' => '50002178584000',
-            'number_format' => 'english'
-        ];
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-        $response = curl_exec($ch);
-        curl_close($ch);
+                if ($password !== null) {
+                    $userData['password'] = $password;
+                }
 
-        if ($products) {
-            foreach ($products as $product) {
-                carts::create([
-                    'product_id' => $product->id,
+                User::upsert(
+                    [$userData],
+                    ['phoneNumber'],
+                    $password !== null
+                        ? [
+                            'name',
+                            'family',
+                            'email',
+                            'nationalCode',
+                            'password'
+                        ]
+                        : [
+                            'name',
+                            'family',
+                            'email',
+                            'nationalCode'
+                        ]
+                );
+
+                $user = User::where('phoneNumber', $phoneNumber)
+                    ->firstOrFail();
+
+                $userRoleIds = $user->roles
+                    ->pluck('id')
+                    ->map(fn($id) => (int) $id)
+                    ->all();
+
+                if (
+                    !in_array(1, $userRoleIds, true) &&
+                    !in_array(2, $userRoleIds, true)
+                ) {
+                    role_user::firstOrCreate([
+                        'role_id' => 2,
+                        'user_id' => $user->id,
+                    ]);
+                }
+
+                // ثبت آدرس
+                $address = address::firstOrCreate([
                     'user_id' => $user->id,
-                    'order_id' => $order->id,
-                    'quantity' => $product->quantity
+                    'address' => $addressText,
+                    'city_id' => $cityId,
+                    'postalCode' => $postalCode,
                 ]);
-                $finalQuantity = $product->count-$product->quantity;
-                product::where('id', $product->id)->update(['count'=>$finalQuantity]);
-            }
-        }
-        if ($packs) {
-            foreach ($packs as $pack) {
-                carts::create([
-                    'pack_id' => $pack->id,
+
+                // تاریخ و ساعت
+                $dateTime = explode(' ', (string) verta());
+
+                $date = isset($dateTime[0])
+                    ? implode('/', explode('-', $dateTime[0]))
+                    : now()->format('Y/m/d');
+
+                $time = isset($dateTime[1])
+                    ? implode(':', array_slice(explode(':', $dateTime[1]), 0, 2))
+                    : now()->format('H:i');
+
+                // ایجاد سفارش
+                // dd( $totalPrice);
+                Log::info($totalPrice);
+                $order = orders::create([
                     'user_id' => $user->id,
-                    'order_id' => $order->id,
-                    'quantity' => $pack->quantity
+                    'description' => $description,
+                    'receipt' => $receiptPath,
+                    'onlinePayment' => 0,
+                    'address_id' => $address->id,
+                    'order_status_id' => 1,
+                    'discuntCode_id' => $discuntCode_id ?? null,
+                    'cost' => $totalPrice,
+                    'date' => $date,
+                    'time' => $time,
                 ]);
-            }
+
+                $order->update([
+                    'order_code' => '100' . $order->id,
+                ]);
+
+                /*
+                 * ثبت محصولات
+                 */
+                foreach ($products as $item) {
+
+                    $dbProduct = product::query()
+                        ->lockForUpdate()
+                        ->find($item['product_id']);
+
+                    if (!$dbProduct) {
+                        throw ValidationException::withMessages([
+                            'products' => 'یکی از محصولات سبد خرید دیگر وجود ندارد.',
+                        ]);
+                    }
+
+                    $hasVariableFeatures = DB::table('product_features')
+                        ->where('product_id', $dbProduct->id)
+                        ->whereNull('parent_value_id')
+                        ->exists();
+
+                    $featureValue = null;
+                    $featureValueId = $item['feature_value_id'];
+
+                    if ($hasVariableFeatures && !$featureValueId) {
+                        throw ValidationException::withMessages([
+                            'products' => "برای محصول «{$dbProduct->title}» باید یک ترکیب نهایی انتخاب شود.",
+                        ]);
+                    }
+
+                    if (!$hasVariableFeatures && $featureValueId) {
+                        throw ValidationException::withMessages([
+                            'products' => "محصول «{$dbProduct->title}» ساده است و ترکیب ویژگی ندارد.",
+                        ]);
+                    }
+
+                    if ($featureValueId) {
+
+                        $featureValue = ProductFeatureValue::query()
+                            ->with(['feature.parentValue.feature'])
+                            ->lockForUpdate()
+                            ->find($featureValueId);
+
+                        if (
+                            !$featureValue ||
+                            !$featureValue->feature ||
+                            (int) $featureValue->feature->product_id !== (int) $dbProduct->id
+                        ) {
+                            throw ValidationException::withMessages([
+                                'products' => "ترکیب انتخاب‌شده برای محصول «{$dbProduct->title}» معتبر نیست.",
+                            ]);
+                        }
+
+                        // بررسی نهایی بودن مقدار ویژگی
+                        $hasChildren = DB::table('product_features')
+                            ->where('parent_value_id', $featureValue->id)
+                            ->exists();
+
+                        if ($hasChildren) {
+                            throw ValidationException::withMessages([
+                                'products' => "برای محصول «{$dbProduct->title}» باید آخرین زیرمقدار ویژگی انتخاب شود.",
+                            ]);
+                        }
+
+                        // بررسی موجودی ویژگی
+                        $availableCount = (int) $featureValue->count;
+
+                        if ($item['quantity'] > $availableCount) {
+                            throw ValidationException::withMessages([
+                                'products' => "موجودی ترکیب «{$featureValue->name}» برای محصول «{$dbProduct->title}» کافی نیست.",
+                            ]);
+                        }
+
+                        $featureValue->decrement(
+                            'count',
+                            $item['quantity']
+                        );
+
+                    } else {
+
+                        // بررسی موجودی محصول ساده
+                        $availableCount = (int) ($dbProduct->count ?? 0);
+
+                        if ($item['quantity'] > $availableCount) {
+                            throw ValidationException::withMessages([
+                                'products' => "موجودی محصول «{$dbProduct->title}» کافی نیست.",
+                            ]);
+                        }
+
+                        $dbProduct->decrement(
+                            'count',
+                            $item['quantity']
+                        );
+                    }
+
+                    // قیمت نهایی محصول
+                    $unitPrice = $this->resolveOrderUnitPrice(
+                        $dbProduct,
+                        $featureValue
+                    );
+
+                    // قیمت اصلی محصول
+                    $originalUnitPrice = $this->resolveOriginalUnitPrice(
+                        $dbProduct,
+                        $featureValue,
+                        $unitPrice
+                    );
+
+                    // ذخیره مشخصات ویژگی‌ها
+                    $snapshotOptions = $featureValue
+                        ? $this->buildFeatureSnapshot($featureValue)
+                        : null;
+
+                    // ذخیره محصول در سفارش
+                    carts::create([
+                        'product_id' => $dbProduct->id,
+                        'feature_value_id' => $featureValue?->id,
+                        'user_id' => $user->id,
+                        'order_id' => $order->id,
+                        'quantity' => $item['quantity'],
+
+                        'snapshot_title' => $dbProduct->title,
+                        'snapshot_options' => $snapshotOptions,
+                        'snapshot_sku' => null,
+
+                        // قیمت‌های ذخیره‌شده در لحظه سفارش
+                        'original_unit_price' => $originalUnitPrice,
+                        'final_unit_price' => $unitPrice,
+
+                        // فیلدهای قبلی
+                        'unit_price' => $unitPrice,
+                        'line_total' => $unitPrice * $item['quantity'],
+                    ]);
+                }
+
+                /*
+                 * ثبت پکیج‌ها
+                 */
+                foreach ($packs as $item) {
+
+                    $pack = \App\Models\pack::query()
+                        ->lockForUpdate()
+                        ->find($item['pack_id']);
+
+                    if (!$pack) {
+                        throw ValidationException::withMessages([
+                            'packs' => 'یکی از پکیج‌های سبد خرید دیگر وجود ندارد.',
+                        ]);
+                    }
+
+                    // قیمت اصلی پکیج
+                    $originalUnitPrice = (int) (
+                        $pack->primary_price ?? 0
+                    );
+
+                    // قیمت نهایی پکیج
+                    $unitPrice = (
+                        $pack->secondary_price !== null &&
+                        (int) $pack->secondary_price > 0
+                    )
+                        ? (int) $pack->secondary_price
+                        : $originalUnitPrice;
+
+                    $originalUnitPrice = max(
+                        $originalUnitPrice,
+                        $unitPrice
+                    );
+
+                    carts::create([
+                        'pack_id' => $pack->id,
+                        'user_id' => $user->id,
+                        'order_id' => $order->id,
+                        'quantity' => $item['quantity'],
+
+                        'snapshot_title' => $pack->title
+                            ?? $pack->name
+                            ?? 'پکیج',
+
+                        // قیمت‌های ذخیره‌شده در لحظه سفارش
+                        'original_unit_price' => $originalUnitPrice,
+                        'final_unit_price' => $unitPrice,
+
+                        // فیلدهای قبلی
+                        'unit_price' => $unitPrice,
+                        'line_total' => $unitPrice * $item['quantity'],
+                    ]);
+                }
+            });
+
+        } catch (\Throwable $exception) {
+
+            // در صورت خطا، تصویر رسید حذف شود
+            Storage::disk('public')->delete($receiptPath);
+
+            throw $exception;
         }
 
-        // return to_route('checkout')->with('clearStorage', true);
-        return redirect()->route('checkout')->with('clearStorage', true);
+        return redirect('/')
+            ->with('clearStorage', true)
+            ->with('message', 'سفارش شما با موفقیت ثبت شد.');
     }
+
+    /**
+     * لیست سفارش‌ها در پنل مدیریت
+     */
     public function index()
     {
-        $orders = orders::orderBy('date', 'desc')->orderBy('time', 'desc')->get();
-        $categories = category::with('products')->has('products')->get();
+        $orders = orders::orderBy('date', 'desc')
+            ->orderBy('time', 'desc')
+            ->get();
+
+        $categories = category::with('products')
+            ->has('products')
+            ->get();
+
         $products = product::where('show_in_home', 1)->get();
 
         foreach ($products as $product) {
+
             if ($product->media->isNotEmpty()) {
+
                 foreach ($product->media as $media) {
+
                     if ($media['is_main']) {
                         $product['mainImg'] = $media['media_path'];
                         break;
@@ -153,40 +635,44 @@ class OrdersController extends Controller
                         $product['mainImg'] = 'default.jpg';
                     }
                 }
+
             } else {
                 $product['mainImg'] = 'default.jpg';
             }
         }
-        $setting = homeSetting::document();
-        foreach ($orders as $order) {
-            $total = 0;
-            foreach ($order->carts as $cart) {
-                if ($cart->product) {
-                    $price = $cart->product->secondary_price
-                        ? $cart->product->secondary_price
-                        : $cart->product->primary_price;
 
-                    $total += $price * $cart->quantity;  // ضرب در تعداد
-                }
-            }
-            $order->totalPrice = $total;
-        }
+        $setting = homeSetting::document();
+
         return view('admin.order.index', [
             'categories' => $categories,
             'products' => $products,
             'orders' => $orders,
-            'setting' => $setting
+            'setting' => $setting,
         ]);
     }
+
+    /**
+     * سفارش‌های کاربر
+     */
     public function userOrders()
     {
-        $orders = Auth::user()->orders()->orderBy('date', 'desc')->orderBy('time', 'desc')->get();
-        $categories = category::with('products')->has('products')->get();
+        $orders = Auth::user()->orders()
+            ->orderBy('date', 'desc')
+            ->orderBy('time', 'desc')
+            ->get();
+
+        $categories = category::with('products')
+            ->has('products')
+            ->get();
+
         $products = product::where('show_in_home', 1)->get();
 
         foreach ($products as $product) {
+
             if ($product->media->isNotEmpty()) {
+
                 foreach ($product->media as $media) {
+
                     if ($media['is_main']) {
                         $product['mainImg'] = $media['media_path'];
                         break;
@@ -194,46 +680,32 @@ class OrdersController extends Controller
                         $product['mainImg'] = 'default.jpg';
                     }
                 }
+
             } else {
                 $product['mainImg'] = 'default.jpg';
             }
         }
+
         $setting = homeSetting::document();
-        foreach($orders as $order){
-            $total = 0;
-            foreach($order->carts as $cart){
-                if($cart->product){
-                    if($cart->product->secondary_price){
-                        $total += $cart->product->secondary_price;
-                    } else {
-                        $total += $cart->product->primary_price;
-                    }
-                }
-            }
-            $order->totalPrice = $total;
-        }
+
         return view('admin.order.userOrders', [
             'categories' => $categories,
             'products' => $products,
             'orders' => $orders,
-            'setting' => $setting
+            'setting' => $setting,
         ]);
     }
-    public function showItems(orders $order)
-    {
-        $order->load(['carts' => function ($query) {
-            $query->with(['product' => function ($q) {
-                $q->with(['media' => function ($qr) {
-                    $qr->where('is_main', 1)->get();
-                }]);
-            }]);
-            $query->with('pack');
-        }]);
-        $order->state;
-        return response()->json($order);
-    }
 
-    public function showItemsInvoice(orders $order)
+    /**
+     * دریافت جزئیات سفارش و محاسبه مبالغ فاکتور
+     *
+     * orderTotal:
+     * مجموع قیمت اصلی محصولات و پکیج‌ها قبل از تخفیف
+     *
+     * totalDiscount:
+     * مجموع قیمت نهایی محصولات و پکیج‌ها بعد از تخفیف
+     */
+    public function showItems(orders $order)
     {
         $order->load([
             'user',
@@ -243,7 +715,7 @@ class OrdersController extends Controller
                 $query->with([
                     'product',
                     'pack',
-//                    'featureValue.feature.parentValue.feature',
+                    'featureValue.feature.parentValue.feature',
                 ]);
             },
         ]);
@@ -256,7 +728,7 @@ class OrdersController extends Controller
             $quantity = (int) ($cart->quantity ?? 0);
 
             // قیمت نهایی ثبت‌شده هنگام سفارش
-            $finalUnitPrice = (int) $cart->product->secondary_price ? $cart->product->secondary_price : $cart->product->primary_price;
+            $finalUnitPrice = (int) ($cart->unit_price ?? 0);
 
             $finalTotal = (int) (
                 $cart->line_total ?? ($finalUnitPrice * $quantity)
@@ -265,16 +737,15 @@ class OrdersController extends Controller
             // قیمت اصلی محصول
             $originalUnitPrice = $finalUnitPrice;
 
-//            if ($cart->featureValue) {
-//
-//                $originalUnitPrice = (int) (
-//                    $cart->featureValue->original_price
-//                    ?? $cart->featureValue->special_price
-//                    ?? $finalUnitPrice
-//                );
-//
-//            } else
-                if ($cart->product) {
+            if ($cart->featureValue) {
+
+                $originalUnitPrice = (int) (
+                    $cart->featureValue->original_price
+                    ?? $cart->featureValue->special_price
+                    ?? $finalUnitPrice
+                );
+
+            } elseif ($cart->product) {
 
                 $originalUnitPrice = (int) (
                     $cart->product->primary_price
@@ -295,8 +766,6 @@ class OrdersController extends Controller
                 $finalUnitPrice
             );
 
-//            $cart->product->secondary_price ? $productsFinalTotal += ($cart->product->secondary_price * $cart->quantity) : $productsFinalTotal += ($cart->product->primary_price * $cart->quantity);
-            
             $orderTotal += $originalUnitPrice * $quantity;
             $productsFinalTotal += $finalTotal;
         }
@@ -310,232 +779,58 @@ class OrdersController extends Controller
         // هزینه ارسال فقط از فیلد cost سفارش خوانده می‌شود
         $shippingCost = (int) ($order->cost ?? 0);
 
-
-
         $order->setAttribute('orderTotal', $orderTotal);
         $order->setAttribute('totalDiscount', $totalDiscount);
         $order->setAttribute('productsFinalTotal', $productsFinalTotal);
         $order->setAttribute('shippingCost', $shippingCost);
 
-
-
         return response()->json($order);
     }
+
+    /**
+     * خالی کردن سبد خرید کاربر
+     */
     public function cancelAll(User $user)
     {
-        carts::where('user_id', $user->id)->whereNull('order_id')->delete();
+        carts::where('user_id', $user->id)
+            ->whereNull('order_id')
+            ->delete();
+
         return response()->json('ok');
     }
-    
-// public function acceptOrder(Request $request)
-// {
-//     $order = orders::with(['state', 'carts.product'])->find($request->order_id);
-//     $order_code = '100' . $request->order_id;
 
-//     if ($request->status == 1) {
-//         $order->order_status_id = 2;
-//          $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-//         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-//         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-//         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-//             'Accept: application/json',
-//             'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-//             'Content-Type: application/json'
-//         ]);
-//         $payload = [
-//             'code' => 'kQLgTwMCCg',
-//             'attributes' => [
-//                 'order_code' => $order_code,
-//             ],
-//             'recipient' => $request->phoneNumber,
-//             'line_number' => '50002178584000',
-//             'number_format' => 'english'
-//         ];
-//         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-//         $response = curl_exec($ch);
-//     }
-//     if ($request->status == 2) {
-//         $order->order_status_id = 3;
-//         $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-//         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-//         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-//         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-//             'Accept: application/json',
-//             'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-//             'Content-Type: application/json'
-//         ]);
-//         $payload = [
-//             'code' => '6vLpqeJOLV',
-//             'attributes' => [
-//                 'order_code' => $order_code,
-//             ],
-//             'recipient' => $request->phoneNumber,
-//             'line_number' => '50002178584000',
-//             'number_format' => 'english'
-//         ];
-//         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-//         $response = curl_exec($ch);
-//     }
-//     if ($request->status == 3) {
-//         $order->order_status_id = 4;  
-//     }
-//     if ($request->status == 4) {
-//         $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-//         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-//         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-//         curl_setopt($ch, CURLOPT_HTTPHEADER, [
-//             'Accept: application/json',
-//             'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-//             'Content-Type: application/json'
-//         ]);
-//         $payload = [
-//             'code' => 'w7QcIFg9pC',
-//             'attributes' => [
-//                 'order_code' => $order_code,
-//             ],
-//             'recipient' => $request->phoneNumber,
-//             'line_number' => '50002178584000',
-//             'number_format' => 'english'
-//         ];
-//         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-//         $response = curl_exec($ch);
-//     }
-
-//     $order->save();
-    
-//     $phoneNumber = $order->phone;
-//     $order_code = $order->id;
-
-
-//     $order->load('state');
-//     return response()->json(['order'=>$order, 'phoneNumber'=>$phoneNumber]);
-
-// }
-
-
+    /**
+     * تغییر وضعیت سفارش
+     */
     public function acceptOrder(Request $request)
     {
-        $order = orders::with(['state', 'carts.product'])->find($request->order_id);
-        $order_code = '100' . $request->order_id;
-        
-        if ($request->status == 1) {
+        $request->validate([
+            'order_id' => ['required', 'integer'],
+            'status' => ['required', 'integer'],
+        ]);
+
+        $order = orders::with([
+            'state',
+            'carts.product',
+            'carts.featureValue',
+        ])->findOrFail($request->order_id);
+
+        if ((int) $request->status === 1) {
             $order->order_status_id = 2;
         }
-        if ($request->status == 2) {
+
+        if ((int) $request->status === 2) {
             $order->order_status_id = 3;
         }
-        if ($request->status == 3) {
+
+        if ((int) $request->status === 3) {
             $order->order_status_id = 4;
         }
-        if ($request->status == 1) {
-            $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Accept: application/json',
-                'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-                'Content-Type: application/json'
-            ]);
-            $payload = [
-                'code' => 'kQLgTwMCCg',
-                'attributes' => [
-                    'order_code' => $order_code,
-                ],
-                'recipient' => $request->phoneNumber,
-                'line_number' => '50002178584000',
-                'number_format' => 'english'
-            ];
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-            $response = curl_exec($ch);
-            curl_close($ch);
-        }
 
-        if ($request->status == 2) {
-            $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Accept: application/json',
-                'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-                'Content-Type: application/json'
-            ]);
-            $payload = [
-                'code' => '6VLpqeJOLV',
-                'attributes' => [
-                    'order_code' => $order_code,
-                ],
-                'recipient' => $request->phoneNumber,
-                'line_number' => '50002178584000',
-                'number_format' => 'english'
-            ];
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-            $response = curl_exec($ch);
-            curl_close($ch);
-        }
-        if ($request->status == 3) {
-            $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Accept: application/json',
-                'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-                'Content-Type: application/json'
-            ]);
-            $payload = [
-                'code' => 'w7QcIFg9pC',
-                'attributes' => [
-                    'order_code' => $order_code,
-                ],
-                'recipient' => $request->phoneNumber,
-                'line_number' => '50002178584000',
-                'number_format' => 'english'
-            ];
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-            $response = curl_exec($ch);
-            curl_close($ch);
-        }
         $order->save();
-
-        $order_code = $order->id;
-
-      
 
         $order->load('state');
 
-        return response()->json(['order' => $order, 'phoneNumber' => $request->phoneNumber]);
+        return response()->json($order);
     }
-
-
-
-    // public function acceptOrder(Request $request)
-    // {
-    //     $order = orders::with(['state', 'carts.product'])->find($request->order_id);
-
-    //     // if (!$order) {
-    //     //     return response()->json(['error' => 'سفارش یافت نشد'], 404);
-    //     // }
-
-    //     // return response()->json($order);
-
-    //     if ($request->status == 1) {
-    //         $order->order_status_id = 2;
-    //     }
-    //     if ($request->status == 2) {
-    //         $order->order_status_id = 3;
-    //     }
-    //     if ($request->status == 3) {
-    //         $order->order_status_id = 4;
-    //     }
-
-    //     $order->save();
-
-    //     // Log::info($order);
-
-    //     $order->load('state');
-
-
-    //     // return response()->json([$order, $request->all()]);
-    //     return response()->json($order);
-    // }
-
 }
