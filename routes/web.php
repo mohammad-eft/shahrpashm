@@ -26,6 +26,12 @@ use App\Models\role_user;
 use App\Models\carts;
 use App\Models\orders;
 
+Route::get('/test', function(){
+    Schema::table('product_feature_values', function (Blueprint $table) {
+        $table->boolean('is_default')->default(false)->after('count');
+    });
+});
+
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
 Route::get('/login', [UserController::class, 'login'])->name('login');
@@ -158,7 +164,7 @@ Route::group([
     'as'=>'search.'
 ], function(){
     // Route::post('/', 'search')->name('search');
-    Route::post('/', 'page')->name('page');
+    Route::get('/', 'page')->name('page');
 });
 
 Route::group([

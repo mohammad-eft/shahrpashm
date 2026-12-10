@@ -98,8 +98,8 @@
 
                 <!-- Header actions: existing search, account and cart functionality retained -->
                 <div id="herobutton" class="flex shrink-0 items-center gap-3 md:gap-5 {{ Route::is('home') ? 'text-gray-600 md:text-white' : 'text-black' }}">
-                    <form action="{{ route('search.page') }}" method="POST" class="hidden h-10 w-40 items-center cursor-pointer rounded-full border border-[#E6E7DF] bg-white/70 px-3 transition-all duration-300 focus-within:border-[#1E3F34] focus-within:bg-white focus-within:shadow-sm xl:w-56 md:flex">
-                        @csrf
+                    <form action="{{ route('search.page') }}" method="GET" class="hidden h-10 w-40 items-center cursor-pointer rounded-full border border-[#E6E7DF] bg-white/70 px-3 transition-all duration-300 focus-within:border-[#1E3F34] focus-within:bg-white focus-within:shadow-sm xl:w-56 md:flex">
+                       
                         <input type="text" name="title" class="w-full min-w-0 bg-transparent text-xs text-[#263C32] outline-none placeholder:text-[#92988F]" placeholder="دنبال چی می‌گردی؟">
                         <button type="submit" class="flex size-7 shrink-0 items-center justify-center rounded-full text-[#1E3F34] transition hover:bg-[#E9EEE9]" aria-label="جستجو">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-4 fill-current"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/></svg>
