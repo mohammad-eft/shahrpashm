@@ -1,7 +1,7 @@
 @extends('app.document')
 
 @section('title')
-    طبابوک | {{ $product->title }}
+    شهرپشم | {{ $product->title }}
 @endsection
 
 @section('content')
@@ -11,7 +11,7 @@
         <nav class="flex flex-row items-center text-xs lg:text-base">
             <div>
                 <a href="{{ route('home') }}" class="leading-[2.17]">
-                    <span class="border-b border-[#beb1d6] lg:border-none text-(--pastel-purple)">فروشگاه پهباد</span>
+                    <span class="border-b border-[#beb1d6] lg:border-none text-(--pastel-purple)">شهرپشم</span>
                     <span class="mx-3 text-(--primary-text-color)">/</span>
                 </a>
             </div>
@@ -123,8 +123,9 @@
                             <ul class="w-full flex flex-row items-center lg:grid lg:grid-cols-3 gap-1 overflow-x-auto"
                                 style="scrollbar-width:none;">
                                 @foreach ($product->attributes as $attr)
-                                    @if ($product->attributes[0] !== $attr)
-                                        <li class="w-fit lg:w-full bg-(--cream-color) p-2 rounded-md h-full">
+                                    {{-- @if ($product->attributes[0] !== $attr) --}}
+                                    {{-- @if ($product->attributes[0] !== $attr) --}}
+                                        <li class="w-24 lg:w-full bg-(--cream-color) p-2 rounded-md h-full">
                                             <div class="flex flex-row items-center">
                                                 <p class="text-sm text-[var(--primary-text-color-secondary)]">
                                                     {{ $attr['key'] }}
@@ -135,11 +136,15 @@
                                                         d="M52.7 267.3c-6.2-6.2-6.2-16.4 0-22.6l160-160c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6L86.6 256 235.3 404.7c6.2 6.2 16.4 0 22.6 0s6.2-16.4 0-22.6l-160-160z" />
                                                 </svg>
                                             </div>
-                                            <p class="text-sm text-(--primary-text-color) font-bold">
-                                                {{ $attr['value'] }}
-                                            </p>
+                                            @if($attr['key'] !== 'رنگ')
+                                                <p class="text-sm text-(--primary-text-color) font-bold">
+                                                    {{ $attr['value'] }}
+                                                </p>
+                                            @else 
+                                                <div class="size-6 rounded-full bg-[{{ $attr['value'] }}] shadow-sm"></div>
+                                            @endif
                                         </li>
-                                    @endif
+                                    {{-- @endif --}}
                                 @endforeach
                             </ul>
                         </div>
@@ -160,7 +165,7 @@
                         </div>
                     @endif
 
-                    @if ($product->summary)
+                    {{-- @if ($product->summary)
                         <div class="my-3 hidden lg:flex flex-row gap-2">
                             <span
                                 class="size-[18px] shrink-0 flex justify-center items-center bg-(--pastel-purple) rounded-full">
@@ -174,7 +179,7 @@
                                 {{ $product->summary }}
                             </p>
                         </div>
-                    @endif
+                    @endif --}}
                 </div>
                 <!-- /product info -->
 
@@ -186,7 +191,7 @@
 
                             <div class="flex flex-row items-start gap-4 py-4 border-b border-(--border-color)">
                                 <div class="size-6 rounded-full bg-g mt-[5px]"></div>
-                                <h3 class="leading-[2.15] mb-1">فروشگاه پهباد</h3>
+                                <h3 class="leading-[2.15] mb-1">شهرپشم</h3>
                             </div>
 
                             <div class="py-4 products" data-product-id="{{ $product->id }}">
@@ -244,16 +249,22 @@
                 <h3 class="text-lg font-bold leading-[180%] mb-4">جدول مشخصات</h3>
 
                 @foreach ($product->attributes as $attribute)
-                    @if ($attribute['key'] !== 'رنگ')
-                        <div class="flex flex-row border-b border-(--border-color)">
-                            <div class="w-1/4 p-1 text-[10px] bg-[var(--color-secondary-bg)] leading-[180%]">
+                    {{-- @if ($attribute['key'] !== 'رنگ') --}}
+                        <div class="flex flex-row border-b border-gray-200">
+                            <div class="w-1/4 p-1 text-[10px] bg-(--cream-color) leading-[180%] py-1.5">
                                 {{ $attribute['key'] }}
                             </div>
-                            <div class="w-3/4 p-1 text-[10px] leading-[180%]">
-                                {{ $attribute['value'] }}
+                            <div class="w-3/4 pr-3 py-1.5">
+                                @if ($attribute['key'] !== 'رنگ')
+                                    <div class="w-full p-1 text-[10px] leading-[180%]">
+                                        {{ $attribute['value'] }}
+                                    </div>
+                                @else
+                                    <div class="size-6 rounded-full bg-[{{ $attribute['value'] }}] shadow-sm"></div>
+                                @endif
                             </div>
                         </div>
-                    @endif
+                    {{-- @endif --}}
                 @endforeach
             </div>
         </section>
@@ -272,7 +283,7 @@
             </div>
 
             <div class="py-3">
-                {!! $product->description !!}
+                {!! $product->summary !!}
             </div>
         </section>
     @endif
@@ -288,12 +299,11 @@
                     </span>
                 </div>
             </div>
-
+            <div class="py-3">
+                {!! $product->description !!}
+            </div>
             <div class="2xl:w-9/12 w-full mt-4">
-                <div class="py-3">
-                    <h2 class="font-bold leading-[2.17]">مشخصات</h2>
-                    <div class="w-[70px] h-0.5 bg-g mt-2"></div>
-                </div>
+               
 
                 <div class="mt-4 pt-4 flex flex-row items-start" id="attrDesktop">
                     <div class="w-1/4">
@@ -302,18 +312,21 @@
 
                     <div class="w-3/4">
                         @foreach ($product->attributes as $attribute)
-                            @if ($attribute['key'] !== 'رنگ')
+                            {{-- @if ($attribute['key'] !== 'رنگ') --}}
                                 <div class="flex flex-row items-start">
                                     <div class="w-1/4 text-[#beb1d6] text-sm py-3 leading-[2.17]">
                                         {{ $attribute['key'] }}
                                     </div>
-
+                                    @if ($attribute['key'] !== 'رنگ')
                                     <div
                                         class="w-3/4 text-sm py-3 leading-[2.17] {{ $loop->last ? '' : 'border-bborder-gray-800' }}">
                                         {{ $attribute['value'] }}
                                     </div>
+                                    @else
+                                        <div class="size-8 rounded-full bg-[{{ $attribute['value'] }}] shadow-sm"></div>
+                                    @endif
                                 </div>
-                            @endif
+                            {{-- @endif --}}
                         @endforeach
                     </div>
                 </div>

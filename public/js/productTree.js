@@ -1575,3 +1575,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     renderTree();
 });
+
+function showMessage(text) {
+    document.getElementById('message').classList.remove('invisible', 'opacity-0')
+    document.getElementById('message').innerText = text
+    setTimeout(() => {
+        document.getElementById('message').classList.add('invisible', 'opacity-0')
+    }, 3000);
+}
