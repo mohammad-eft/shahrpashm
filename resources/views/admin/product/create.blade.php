@@ -1070,10 +1070,16 @@
                                 ویژگی‌هایی مانند رنگ، سایز، جنس یا سایر مشخصات را تعریف کنید.
                             </p>
                         </div>
-                        <div id="product-attributes-list" class="space-y-3"></div>
+                        {{-- <div id="product-attributes-list" class="space-y-3"></div>
                         <button type="button" onclick="addAttribute(this, 'create')" id="add-product-attribute" class="pf-btn pf-btn-soft mt-4"
                             style="background-color: #f8f9fb;">＋ افزودن
-                            ویژگی</button>
+                            ویژگی</button> --}}
+                             <div id="attrs-wrapper" dir="rtl"></div>
+
+                            <button type="button" id="add-attr" style="background-color: #f8f9fb;"
+                                class="pf-btn pf-btn-soft mt-4">
+                                ＋ افزودن ویژگی
+                            </button>
                     </section>
 
                     <section class="pf-card">
