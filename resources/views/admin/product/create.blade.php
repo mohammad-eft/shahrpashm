@@ -1071,7 +1071,7 @@
                             </p>
                         </div>
                         <div id="product-attributes-list" class="space-y-3"></div>
-                        <button type="button" id="add-product-attribute" class="pf-btn pf-btn-soft mt-4"
+                        <button type="button" onclick="addAttribute(this, 'create')" id="add-product-attribute" class="pf-btn pf-btn-soft mt-4"
                             style="background-color: #f8f9fb;">＋ افزودن
                             ویژگی</button>
                     </section>
