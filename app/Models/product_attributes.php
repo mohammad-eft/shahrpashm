@@ -10,7 +10,7 @@ class product_attributes extends Model
         'product_id',
         // 'attribute_key',
         // 'attribute_value',
-        'attribute_id',
+        'attribute_name',
         'input_type',
         'value',
     ];
