@@ -90,8 +90,6 @@
                         </span>
                         <span class="text-sm font-bold text-(--primary-text-color)">افزودن ویژگی</span>
                     </button>
-
-                    <!-- تمپلیت ردیف ویژگی (مخفی): کلید + نوع مقدار -->
                     <template id="attribute-row-template">
                         <div class="attribute-row flex items-center justify-center gap-3 animate-[fadeIn_0.2s_ease-out]">
                             <input type="hidden" data-field="id">
@@ -100,12 +98,6 @@
                        text-sm text-gray-800 placeholder:text-gray-400
                        focus:outline-none focus:ring-2 focus:ring-(--primary-text-color) focus:border-(--primary-text-color)
                        transition-shadow duration-150" />
-                            {{-- <select data-field="type"
-                                class="w-3/12 px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-800
-                       focus:outline-none focus:ring-2 focus:ring-(--primary-text-color)">
-                                <option value="text">متن</option>
-                                <option value="color">رنگ</option>
-                            </select> --}}
                             <button type="button"
                                 class="remove-attribute-btn flex items-center gap-1.5 px-3 py-2 rounded-lg
                        text-sm font-medium text-red-600 bg-red-50
