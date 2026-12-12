@@ -222,20 +222,20 @@
                         <span class="text-sm font-medium text-gray-700">سود شما از این خرید</span>
 
                         <div class="flex items-center gap-2">
-                            <span class="text-sm font-extrabold text-green-600" id="totalDiscountCheckout">0</span>
-                            <span class="text-xs text-gray-500">تومان</span>
+                            <span class="text-sm font-bold text-green-600" id="totalDiscountCheckout">0</span>
+                            <!--<span class="text-xs text-gray-500">تومان</span>-->
                         </div>
                     </div>
 
                     <!-- هزینه ارسال -->
-                    <div class="flex justify-between items-center px-4 py-4">
-                        <span class="text-sm font-medium text-gray-700">هزینه ارسال</span>
+                    <!--<div class="flex justify-between items-center px-4 py-4">-->
+                    <!--    <span class="text-sm font-medium text-gray-700">هزینه ارسال</span>-->
 
-                        <div class="flex items-center gap-2">
-                            <span id='shipping' class="text-sm font-bold text-gray-800 in-fa">0</span>
-                            <span class="text-xs text-gray-500">تومان</span>
-                        </div>
-                    </div>
+                    <!--    <div class="flex items-center gap-2">-->
+                    <!--        <span id='shipping' class="text-sm font-bold text-gray-800 in-fa">0</span>-->
+                    <!--        <span class="text-xs text-gray-500">تومان</span>-->
+                    <!--    </div>-->
+                    <!--</div>-->
 
                 </div>
 {{-- 
@@ -264,7 +264,7 @@
                                                 <img src="{{ asset('img/bank.png') }}" class="size-10 rounded-full" alt="">
                                             </span>
                                         </div>
-                                        <span class="text-sm font-semibold tracking-wide text-white/90">
+                                        <span class="text-sm font-bold tracking-wide text-white/90">
                                             بانک ملی
                                         </span>
                                     </div>
