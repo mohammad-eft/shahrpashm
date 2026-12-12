@@ -23,6 +23,7 @@
                 </div>
              
                 <!-- servis -->
+                @if(isset($setting['footerServices']) && $setting['footerServices'] && count($setting['footerServices']) > 0)
                 <div class="sm:w-1/2 w-full h-full flex flex-col gap-3 justify-start items-start">
                     <div class="flex w-full h-full">
                         <div class="w-1/2 h-full flex flex-col gap-3 justify-start items-start">
@@ -48,6 +49,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
                 <!-- servis -->
             </div>
             <!-- news -->
