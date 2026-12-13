@@ -8,6 +8,7 @@ use App\Http\Controllers\CartsController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PackController;
+use App\Http\Controllers\ShippingRatesController;
 
 
 Route::get('/user', function (Request $request) {

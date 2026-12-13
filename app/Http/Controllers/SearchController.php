@@ -20,43 +20,39 @@ class SearchController extends Controller
         $hasDescount = $filters['hasDescount'] ?? 0;
         $fromPrice = $filters['fromPrice'] ?? 0;
         $toPrice = $filters['toPrice'] ?? null;
-        $sortType = $filters['sortType'] ?? 'desc';
+        $sortType = ($filters['sortType'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $sortBy = $filters['sortBy'] ?? 'created_at';
         $keyword = $filters['keyword'] ?? null;
-        $products = Product::where(function ($query) use ($writer, $exists, $hasDescount, $fromPrice, $toPrice) {
-            if ($writer) {
-                $query->where('products.writer', 'like', '%' . $writer . '%');
-            }
-            if ($fromPrice && !$toPrice) {
-                $query->where('products.primary_price', '>=', $fromPrice);
-            }
-            if ($toPrice && !$fromPrice) {
-                $query->where('products.primary_price', '<=', $toPrice);
-            }
-            if ($fromPrice && $toPrice) {
-                $query->whereBetween('products.primary_price', [$fromPrice, $toPrice]);
-            }
-            if ($exists == 1) {
-                $query->where('products.count', '!=', 0);
-            }
-            if ($hasDescount == 1) {
-                $query->whereNotNull('products.secondary_price');
-            }
-        });
+
+        if (!in_array($sortBy, ['created_at', 'updated_at', 'primary_price', 'title'], true)) {
+            $sortBy = 'created_at';
+        }
+
+        // فقط فیلترهایی که به قیمت و موجودی وابسته نیستند در SQL اعمال می‌شوند؛
+        // قیمت، موجودی و تخفیف محصول متغیر از ویژگی پیش‌فرض می‌آید و بعد از محاسبه، روی کالکشن فیلتر می‌شود.
+        $query = Product::with('media');
+
+        if ($writer) {
+            $query->where('products.writer', 'like', '%' . $writer . '%');
+        }
+
         if ($category && is_array($category) && count($category) > 0) {
-            $products = $products->whereHas('categories', function ($q) use ($category) {
+            $query->whereHas('categories', function ($q) use ($category) {
                 $q->whereIn('categories.id', $category);
             });
         }
+
         if ($keyword) {
-            $products = $products->where(function ($q) use ($keyword) {
+            $query->where(function ($q) use ($keyword) {
                 $q
                     ->where('products.title', 'like', '%' . $keyword . '%')
                     ->orWhere('products.summary', 'like', '%' . $keyword . '%')
                     ->orWhere('products.description', 'like', '%' . $keyword . '%');
             });
         }
-        $products = $products->orderBy($sortBy, $sortType)->get();
+
+        $products = $query->get();
+
         foreach ($products as $product) {
             if ($product->media->isNotEmpty()) {
                 foreach ($product->media as $media) {
@@ -71,12 +67,42 @@ class SearchController extends Controller
                 $product->image = 'default.jpg';
             }
 
-            if ($product->secondary_price) {
+            $this->applyDefaultFeature($product);
+
+            if ($product->secondary_price && $product->primary_price > 0) {
                 $campare = $product->primary_price - $product->secondary_price;
                 $x = $campare / $product->primary_price;
                 $product->percent = intval($x * 100);
             }
         }
+
+        // فیلتر قیمت، موجودی و تخفیف روی مقادیر نهایی (برای محصول متغیر: ویژگی پیش‌فرض)
+        $products = $products->filter(function ($product) use ($exists, $hasDescount, $fromPrice, $toPrice) {
+            $price = (float) ($product->primary_price ?? 0);
+
+            if ($fromPrice && $price < (float) $fromPrice) {
+                return false;
+            }
+
+            if ($toPrice && $price > (float) $toPrice) {
+                return false;
+            }
+
+            if ($exists == 1 && !$product->has_stock) {
+                return false;
+            }
+
+            if ($hasDescount == 1 && empty($product->secondary_price)) {
+                return false;
+            }
+
+            return true;
+        });
+
+        $products = $products
+            ->sortBy($sortBy, SORT_REGULAR, $sortType === 'desc')
+            ->values();
+
         return response()->json($products);
     }
 
@@ -93,7 +119,7 @@ class SearchController extends Controller
                 $q->where('categories.id', $categoryId);
             });
             $cat = category::find($categoryId);
-            $title = $cat->titel;
+            $title = $cat?->title ?? $title;
         }
 
         if (!empty($title)) {
@@ -111,25 +137,6 @@ class SearchController extends Controller
         $products = $query->orderBy('created_at', 'desc')->get();
 
         $categories = category::whereNot('title', 'بدون دسته بندی')->get();
-        $findDefaultFeature = function ($features) use (&$findDefaultFeature) {
-            foreach ($features as $feature) {
-                $feature = (array) $feature;
-
-                $children = $feature['children'] ?? [];
-
-                if (!empty($children)) {
-                    $result = $findDefaultFeature($children);
-
-                    if ($result) {
-                        return $result;
-                    }
-                } elseif (!empty($feature['is_default'])) {
-                    return $feature;
-                }
-            }
-
-            return null;
-        };
         foreach ($products as $product) {
             if ($product->media->isNotEmpty()) {
                 foreach ($product->media as $media) {
@@ -143,19 +150,10 @@ class SearchController extends Controller
             } else {
                 $product->image = 'default.jpg';
             }
-            // بررسی ویژگی‌های متغیر محصول
-            $featureTree = $this->buildProductFeatureTree((int) $product->id);
+            // محصول متغیر: قیمت و موجودی از ویژگی پیش‌فرض
+            $this->applyDefaultFeature($product);
 
-            if (!empty($featureTree)) {
-                $defaultFeature = $findDefaultFeature($featureTree);
-
-                if ($defaultFeature) {
-                    $product->primary_price = $defaultFeature['original_price'];
-                    $product->secondary_price = $defaultFeature['special_price'];
-                    $product->count = $defaultFeature['count'];
-                }
-            }
-            if ($product->secondary_price) {
+            if ($product->secondary_price && $product->primary_price > 0) {
                 $campare = $product->primary_price - $product->secondary_price;
                 $x = $campare / $product->primary_price;
                 $product->percent = intval($x * 100);
@@ -163,6 +161,94 @@ class SearchController extends Controller
         }
         $setting = homeSetting::document();
         return view('search', ['products' => $products, 'categories' => $categories, 'title' => $title, 'setting' => $setting]);
+    }
+
+    /**
+     * اگر محصول ویژگی متغیر دارد، قیمت و موجودی را از ویژگی پیش‌فرض (برگِ مسیر پیش‌فرض) می‌گیرد.
+     * اگر پیش‌فرضی تعریف نشده باشد، ارزان‌ترین گزینه‌ی موجود نمایش داده می‌شود.
+     */
+    private function applyDefaultFeature($product): void
+    {
+        $tree = $this->buildProductFeatureTree((int) $product->id);
+
+        if (empty($tree)) {
+            // محصول ساده
+            $product->has_stock = (int) $product->count > 0;
+            return;
+        }
+
+        // محصول متغیر: اگر حتی یکی از گزینه‌ها موجود باشد، «موجود» حساب می‌شود
+        $product->has_stock = collect($this->collectLeaves($tree))
+            ->contains(fn ($leaf) => ($leaf['count'] ?? 0) > 0);
+
+        $leaf = $this->resolveDefaultLeaf($tree) ?? $this->cheapestAvailableLeaf($tree);
+
+        if (!$leaf) {
+            return;
+        }
+
+        $product->primary_price = $leaf['original_price'];
+        $product->secondary_price = $leaf['special_price'];
+        $product->count = $leaf['count'];
+    }
+
+    /**
+     * ساختار درخت: feature -> values -> (هر value) children -> feature ...
+     * پس مقدار پیش‌فرض باید داخل values هر ویژگی پیدا شود، نه روی خود ویژگی.
+     */
+    private function resolveDefaultLeaf(array $features): ?array
+    {
+        foreach ($features as $feature) {
+            $default = collect($feature['values'] ?? [])
+                ->first(fn ($value) => !empty($value['is_default']));
+
+            if (!$default) {
+                continue;
+            }
+
+            $children = $default['children'] ?? [];
+
+            if (empty($children)) {
+                return $default;
+            }
+
+            $leaf = $this->resolveDefaultLeaf($children);
+
+            if ($leaf) {
+                return $leaf;
+            }
+        }
+
+        return null;
+    }
+
+    private function collectLeaves(array $features): array
+    {
+        $leaves = [];
+
+        foreach ($features as $feature) {
+            foreach (collect($feature['values'] ?? []) as $value) {
+                $children = $value['children'] ?? [];
+
+                if (empty($children)) {
+                    $leaves[] = $value;
+                } else {
+                    $leaves = array_merge($leaves, $this->collectLeaves($children));
+                }
+            }
+        }
+
+        return $leaves;
+    }
+
+    private function cheapestAvailableLeaf(array $features): ?array
+    {
+        $leaves = collect($this->collectLeaves($features))
+            ->filter(fn ($leaf) => ($leaf['count'] ?? 0) > 0);
+
+        return $leaves
+            ->sortBy(fn ($leaf) => $leaf['special_price'] ?: $leaf['original_price'])
+            ->first();
     }
 
     private function buildProductFeatureTree(int $productId): array

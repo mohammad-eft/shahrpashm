@@ -51,25 +51,6 @@ function getProductPrice(product) {
     return special > 0 ? special : primary
 }
 
-// function renderProductQuantityControl(container, product) {
-//     if (!container) return
-//
-//     container.dataset.cartKey = getProductCartKey(product)
-//     container.dataset.count = String(Number(product.count || 0))
-//     container.dataset.featureValueId = product.feature_value_id ? String(product.feature_value_id) : ''
-//
-//     const quantity = Number(product.quantity || 0)
-//     const count = Math.max(0, Number(product.count || 0))
-//     const reachedStock = count < 1 || quantity >= count
-//     container.innerHTML = `
-//         <div class="w-full h-full p-2 transition-all duration-300 hover:brightness-110 group cursor-pointer bg-[#A2DDCE] flex gap-2 justify-center items-center rounded-xl">
-//             <button onclick="event.stopPropagation(); setCount(this)" class="w-1/3 transition-all duration-300 text-black flex justify-center items-center text-lg font-bold ${reachedStock ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}" ${reachedStock ? 'disabled' : ''} data-state="+">+</button>
-//             <input type="number" class="w-1/3 transition-all duration-300 text-black text-sm text-center outline-none in-fa" readonly value="${quantity}">
-//             <button onclick="event.stopPropagation(); setCount(this)" class="w-1/3 transition-all duration-300 text-black flex justify-center items-center text-lg font-bold cursor-pointer" data-state="-">-</button>
-//         </div>
-//     `
-// }
-
 function renderProductQuantityControl(container, product) {
     if (!container) return
 
@@ -127,12 +108,12 @@ function restoreProductAddButton(container) {
 
            <span class="font-bold">افزودن به سبد خرید</span>
 
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
+                                       <!-- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
                                             viewBox="0 0 24 24">
 
                                             <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6" />
 
-                                        </svg>
+                                        </svg> -->
         </button>`
     if (cartKey) container.dataset.cartKey = cartKey
 }
@@ -151,122 +132,10 @@ function syncProductQuantityControls(product) {
     })
 }
 
-// function addToCart(btn) {
-//     const container = btn.closest('.addToCartBtns')
-//     if (!container) return
-
-//     const productId = container.dataset.productId
-//     if (!productId) return
-
-//     const featureValueId = container.dataset.featureValueId || ''
-//     const cartKey = getContainerCartKey(container) || (featureValueId
-//         ? `${productId}:${featureValueId}`
-//         : `product:${productId}`)
-
-//     // وقتی محصول درخت ویژگی دارد، فقط یک ترکیب نهایی قابل افزودن است.
-//     if (container.closest('#productFeatureSelector') || document.getElementById('productFeatureSelector')) {
-//         if (!featureValueId || !container.dataset.count || Number(container.dataset.count) < 1) return
-//     }
-
-//     let selectedFeatures = []
-//     try {
-//         selectedFeatures = JSON.parse(container.dataset.selectedFeatures || '[]')
-//         if (!Array.isArray(selectedFeatures)) selectedFeatures = []
-//     } catch (error) {
-//         selectedFeatures = []
-//     }
-
-//     const selectedStock = container.dataset.count !== undefined && container.dataset.count !== ''
-//         ? Number(container.dataset.count)
-//         : null
-
-//     // موجودی صفر نباید حتی وارد درخواست AJAX شود.
-//     if (selectedStock !== null && selectedStock < 1) {
-//         btn.disabled = true
-//         btn.removeAttribute('onclick')
-//         btn.classList.add('opacity-50', 'cursor-not-allowed')
-//         btn.innerHTML = '<span class="text-xs font-bold">ناموجود</span>'
-//         return
-//     }
-
-//     const originalPrice = container.dataset.originalPrice !== undefined && container.dataset.originalPrice !== ''
-//         ? Number(container.dataset.originalPrice)
-//         : null
-//     const specialPrice = container.dataset.specialPrice !== undefined && container.dataset.specialPrice !== ''
-//         ? Number(container.dataset.specialPrice)
-//         : null
-
-//     if (cartLink) cartLink.classList.remove('hidden')
-//     btn.disabled = true
-//     btn.removeAttribute('onclick')
-//     btn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-(--primary-text-color) rounded-full animate-spin"></div>`
-
-//     $.ajax({
-//         url: api + 'findProduct/' + productId,
-//         type: 'GET',
-//         dataType: 'json',
-//         success: function (response) {
-//             const products = readCartProducts()
-//             const existing = products.find(product => getProductCartKey(product) === cartKey)
-
-//             // قیمت و موجودی ترکیب از داده درختی صفحه سینگل می‌آید، نه از محصول مادر.
-//             if (featureValueId) {
-//                 response.feature_value_id = String(featureValueId)
-//                 response.cart_key = cartKey
-//                 response.selected_features = selectedFeatures
-//                 if (selectedStock !== null) response.count = selectedStock
-//                 if (originalPrice !== null) response.primary_price = originalPrice
-//                 if (specialPrice !== null) response.secondary_price = specialPrice
-//             } else {
-//                 response.cart_key = cartKey
-//             }
-
-//             const stock = Number(response.count || 0)
-//             const currentQuantity = Number(existing?.quantity || 0)
-
-//             if (stock < 1 || currentQuantity >= stock) {
-//                 if (existing) {
-//                     syncProductQuantityControls(existing)
-//                 } else {
-//                     container.dataset.count = String(stock)
-//                     restoreProductAddButton(container)
-//                 }
-//                 return
-//             }
-
-//             if (existing) {
-//                 existing.quantity = currentQuantity + 1
-//                 // داده‌های جاری ترکیب را نگه می‌داریم تا قیمت/موجودی قدیمی نشود.
-//                 Object.assign(existing, {
-//                     count: response.count,
-//                     primary_price: response.primary_price,
-//                     secondary_price: response.secondary_price,
-//                     feature_value_id: response.feature_value_id || null,
-//                     cart_key: cartKey,
-//                     selected_features: response.selected_features || existing.selected_features || []
-//                 })
-//             } else {
-//                 response.quantity = 1
-//                 products.push(response)
-//             }
-
-//             const savedProduct = existing || response
-//             localStorage.setItem('products', JSON.stringify(products))
-//             localProducts = products
-//             updateBasketQuantity(1)
-//             syncProductQuantityControls(savedProduct)
-//         },
-//         error: function () {
-//             btn.disabled = false
-//             btn.setAttribute('onclick', 'addToCart(this)')
-//             btn.innerHTML = `
-//                 <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 group-hover:text-white">افزودن به سبد خرید</span>
-//             `
-//             console.log('failed to load product data')
-//         }
-//     })
-// }
-
+function getCartTotalWeight() {
+    return readCartProducts().reduce((sum, item) =>
+        sum + Number(item.weight || 0) * Number(item.quantity || 0), 0)
+}
 
 function addToCart(btn) {
     const container = btn.closest('.addToCartBtns')
@@ -313,6 +182,9 @@ function addToCart(btn) {
     const specialPrice = container.dataset.specialPrice !== undefined && container.dataset.specialPrice !== ''
         ? Number(container.dataset.specialPrice)
         : null
+    const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''
+        ? Number(container.dataset.weight)
+        : null
 
     if (cartLink) cartLink.classList.remove('hidden')
 
@@ -328,6 +200,7 @@ function addToCart(btn) {
         dataType: 'json',
 
         success: function (response) {
+          
             const products = readCartProducts()
 
             const existing = products.find(product =>
@@ -345,6 +218,10 @@ function addToCart(btn) {
             } else {
                 response.cart_key = cartKey
             }
+
+            // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
+            if (selectedWeight !== null) response.weight = selectedWeight
+            response.weight = Number(response.weight || 0)
 
             const stock = Number(response.count || 0)
             const currentQuantity = Number(existing?.quantity || 0)
@@ -369,7 +246,8 @@ function addToCart(btn) {
                     secondary_price: response.secondary_price,
                     feature_value_id: response.feature_value_id || null,
                     cart_key: cartKey,
-                    selected_features: response.selected_features || existing.selected_features || []
+                    selected_features: response.selected_features || existing.selected_features || [],
+                    weight: response.weight,
                 })
             } else {
                 response.quantity = 1

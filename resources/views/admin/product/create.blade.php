@@ -1166,6 +1166,16 @@
                                 @enderror
                             </div>
                         </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-3.5">
+                            <div class="pf-field sm:col-span-2">
+                                <label for="weight">وزن (کیلوگرم)<span class="text-[#D96F7D]">*</span></label>
+                                <input  type="number" min="0" step="any" min="0" name="weight" class="in-fa" id="weight" placeholder="1 کیلوگرم"
+                                    value="{{ old('weight', 1) }}" required>
+                                @error('weight')
+                                    <span class="pf-error">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
                     </section>
 
                     <section class="pf-card">

@@ -191,6 +191,9 @@ class homeSetting{
         $footerBale = setting::where('meta_key', 'footerBale')->first();
         $footerEitaa = setting::where('meta_key', 'footerEitaa')->first();
 
+        $initialPrice = setting::where('meta_key', 'initialPrice')->first();
+        $pricePerWeight = setting::where('meta_key', 'pricePerWeight')->first();
+
         $setting['logo'] = $logo ? $logo->meta_value : null;
         $setting['topBanner']=$topBanner ? $topBanner->meta_value : null;
         $setting['topBannerLink']=$topBannerLink ? $topBannerLink->meta_value : null;
@@ -214,6 +217,10 @@ class homeSetting{
         $setting['footerRubika'] = $footerRubika ? $footerRubika->meta_value : null;
         $setting['footerBale'] = $footerBale ? $footerBale->meta_value : null;
         $setting['footerEitaa'] = $footerEitaa ? $footerEitaa->meta_value : null;
+
+
+        $setting['initialPrice'] = $initialPrice ? $initialPrice->meta_value : null;
+        $setting['pricePerWeight'] = $pricePerWeight ? $pricePerWeight->meta_value : null;
         return $setting;
     }
 }

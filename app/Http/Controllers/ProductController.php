@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\classes\homeSetting;
-use App\Models\brand;
+// use App\Models\brand;
 use App\Models\category;
 use App\Models\category_product;
 use App\Models\package;
@@ -75,7 +75,7 @@ class ProductController extends Controller
                 : ['prohibited'],
             // اطلاعات عمومی
             'title' => ['required', 'string', 'max:255'],
-            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
+            // 'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
             'publication_id' => ['nullable', 'integer', 'exists:publications,id'],
             'writer' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -137,8 +137,8 @@ class ProductController extends Controller
             'title.required' => 'وارد کردن نام محصول الزامی است.',
             'title.string' => 'نام محصول باید متن باشد.',
             'title.max' => 'نام محصول نباید بیشتر از ۲۵۵ کاراکتر باشد.',
-            'brand_id.integer' => 'شناسه برند باید عدد باشد.',
-            'brand_id.exists' => 'برند انتخاب‌شده معتبر نیست.',
+            // 'brand_id.integer' => 'شناسه برند باید عدد باشد.',
+            // 'brand_id.exists' => 'برند انتخاب‌شده معتبر نیست.',
             //            'publication_id.integer' => 'شناسه انتشارات باید عدد باشد.',
             //            'publication.exists' => 'انتشارات انتخاب‌شده معتبر نیست.',
             'product_id.required' => 'شناسه محصول برای ویرایش ارسال نشده است.',
@@ -631,6 +631,7 @@ class ProductController extends Controller
         array $features,
         ?int $parentValueId = null
     ): void {
+        Log::info($features);
         foreach ($features as $featureIndex => $featureData) {
             $featureId = DB::table('product_features')->insertGetId([
                 'product_id' => $productId,
@@ -646,6 +647,7 @@ class ProductController extends Controller
             foreach ($featureData['values'] ?? [] as $valueIndex => $valueData) {
                 $originalPrice = $valueData['original_price'] ?? null;
                 $specialPrice = $valueData['special_price'] ?? null;
+                $weight = $valueData['weight'] ?? null;
 
                 $valueId = DB::table('product_feature_values')->insertGetId([
                     'product_feature_id' => $featureId,
@@ -657,6 +659,7 @@ class ProductController extends Controller
                         $specialPrice !== '' && $specialPrice !== null
                     ) ? $specialPrice : null,
                     'count' => (int) ($valueData['count'] ?? 0),
+                    'weight' => ($weight !== '' && $weight !== null) ? $weight : null,
                     'is_default' => filter_var(
                         $valueData['is_default'] ?? false,
                         FILTER_VALIDATE_BOOLEAN
@@ -728,6 +731,7 @@ class ProductController extends Controller
                             'original_price' => $value->original_price,
                             'special_price' => $value->special_price,
                             'count' => (int) ($value->count ?? 0),
+                            'weight' => $value->weight,                      // ← اضافه شد
                             'is_default' => (bool) ($value->is_default ?? false),
                             'children' => $this->buildFeatureNodes(
                                 $features,
@@ -813,21 +817,27 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         // return $request->all();
+        // dd($request->all());
+        // return $request->all();
         // $validated = $this->validateProductRequest($request, false);
         // return $validated;
         // dd($validated);
 
         $uploadedFiles = [];
-
+        // $weight = $request->weight ?? null;
+        // if(isset($request->product_features)){
+        //     $weight = null;
+        // }
+        $weight = $request->filled('weight') ? $request->weight : null;
         // ایجاد محصول
         $productId = product::insertGetId([
             'title' => $request->title,
             'description' => $request->description ?? null,
             'summary' => $request->summary ?? null,
             'count' => $request->count ?? 0,
+            'weight' => $weight,
             'primary_price' => $request->primary_price ?? null,
             'secondary_price' => $request->secondary_price ?? null,
-            'writer' => $request->writer ?? null,
             'show_in_home' => $request->boolean('show_in_home'),
             'created_at' => now(),
             'updated_at' => now(),
@@ -1001,6 +1011,13 @@ class ProductController extends Controller
         //        $validated = $this->validateProductRequest($request, true);
 
         $product = product::findOrFail($request->product_id);
+
+        // وزن: برای محصول با ویژگی (قیمت متغیر) وزن روی هر ترکیب است، نه خود محصول
+        // $product->weight = !empty($request->product_features)
+        //     ? null
+        //     : ($request->filled('weight') ? $request->weight : null);
+
+        $product->weight = $request->filled('weight') ? $request->weight : null;
 
         $oldTitle = $product->title;
 
@@ -1303,7 +1320,7 @@ class ProductController extends Controller
 
         $mainImage = $mainMedia
             ? asset('storage/' . $mainMedia->media_path)
-            : asset('storage/images/noImage.png');
+            : asset('storage/default.png');
 
         $galleryMedia = $product->media->where('is_main', false);
 
@@ -1392,8 +1409,7 @@ class ProductController extends Controller
 
     public function index()
     {
-        $categories = category::with('products')
-            ->has('products')
+        $categories = category::whereNot('title', 'بدون دسته بندی')
             ->get();
 
         $products = product::with('media')->get();

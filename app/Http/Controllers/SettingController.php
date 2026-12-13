@@ -567,4 +567,25 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
+
+    public function shippingSetting(){
+        $setting = homeSetting::document();
+        $initialPrice = setting::where('meta_key', 'initialPrice')->first();
+        $pricePerWeight = setting::where('meta_key', 'pricePerWeight')->first();
+        return view('admin.setting.shipping', [
+            'setting'=>$setting, 
+            'initialPrice'=>$initialPrice,
+            'pricePerWeight'=>$pricePerWeight
+        ]);
+    }
+
+    public function storeInitialPrice(Request $request){
+        foreach($request->setting as $key => $value){
+            setting::upsert([
+                'meta_key'=>$key,
+                'meta_value'=>$value
+            ],['meta_key'], ['meta_value']);
+        }
+        return redirect()->back();
+    }
 }

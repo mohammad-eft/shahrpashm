@@ -19,18 +19,8 @@ use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\RolePermisionController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ShippingRatesController;
 
-
-use App\Models\User;
-use App\Models\role_user;
-use App\Models\carts;
-use App\Models\orders;
-
-Route::get('/test', function(){
-    Schema::table('product_feature_values', function (Blueprint $table) {
-        $table->boolean('is_default')->default(false)->after('count');
-    });
-});
 
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
@@ -156,6 +146,8 @@ Route::group([
     Route::post('/footerStore', 'footerStore')->name('footerStore');
     Route::get('/packSetting', 'packSetting')->name('packSetting');
     Route::post('/storePackSetting', 'storePackSetting')->name('storePackSetting');
+    Route::get('/shippingSetting', 'shippingSetting')->name('shippingSetting');
+    Route::post('/storeInitialPrice', 'storeInitialPrice')->name('storeInitialPrice');
 });
 
 Route::group([

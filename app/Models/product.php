@@ -14,10 +14,7 @@ class product extends Model
         'secondary_price',
         'count',
         'show_in_home',
-        'publication',
-        'writer',
-        'user_id',
-        'brand',
+        'weight',
     ];
 
     public function media()
