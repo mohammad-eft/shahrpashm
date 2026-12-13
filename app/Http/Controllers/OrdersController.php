@@ -235,6 +235,7 @@ class OrdersController extends Controller
             ];
         }, $packs));
 
+        // $totalWeight = 0;
         foreach ($products as $item) {
             if ($item['product_id'] < 1 || $item['quantity'] < 1) {
                 throw ValidationException::withMessages([
@@ -404,6 +405,7 @@ class OrdersController extends Controller
                 /*
                  * ثبت محصولات
                  */
+                $totalWeight = 0;
                 foreach ($products as $item) {
 
                     $dbProduct = product::query()
@@ -513,6 +515,11 @@ class OrdersController extends Controller
                         ? $this->buildFeatureSnapshot($featureValue)
                         : null;
 
+                        $unitWeight = $featureValue
+                            ? (float) ($featureValue->weight ?? $dbProduct->weight ?? 0)
+                            : (float) ($dbProduct->weight ?? 0);
+
+                        $totalWeight += $unitWeight * $item['quantity'];
                     // ذخیره محصول در سفارش
                     carts::create([
                         'product_id' => $dbProduct->id,
@@ -587,6 +594,7 @@ class OrdersController extends Controller
                         'line_total' => $unitPrice * $item['quantity'],
                     ]);
                 }
+                $order->update(['total_weight' => $totalWeight]);
             });
 
         } catch (\Throwable $exception) {
@@ -716,99 +724,7 @@ class OrdersController extends Controller
      * totalDiscount:
      * مجموع قیمت نهایی محصولات و پکیج‌ها بعد از تخفیف
      */
-//    public function showItems(orders $order)
-//    {
-//        $order->load([
-//            'user',
-//            'state',
-//            'address.city.province',
-//            'carts' => function ($query) {
-//                $query->with([
-//                    'product.media',
-//                    'pack',
-//                    'featureValue.feature.parentValue.feature',
-//                ]);
-//            },
-//        ]);
-//
-//        $orderTotal = 0;
-//        $productsFinalTotal = 0;
-//
-//        foreach ($order->carts as $cart) {
-//
-//            $quantity = (int) ($cart->quantity ?? 0);
-//
-//            // قیمت نهایی ثبت‌شده هنگام سفارش
-//            $finalUnitPrice = (int) ($cart->unit_price ?? 0);
-//
-//            $finalTotal = (int) (
-//                $cart->line_total ?? ($finalUnitPrice * $quantity)
-//            );
-//
-//            // قیمت اصلی محصول
-//            $originalUnitPrice = $finalUnitPrice;
-//
-//            if ($cart->featureValue) {
-//
-//                $originalUnitPrice = (int) (
-//                    $cart->featureValue->original_price
-//                    ?? $cart->featureValue->special_price
-//                    ?? $finalUnitPrice
-//                );
-//
-//            }
-//            if ($cart->product) {
-//                $originalUnitPrice = $this->resolveOriginalUnitPrice(
-//                    $cart->product,
-//                    $cart->featureValue,
-//                    $finalUnitPrice
-//                );
-//            }
-//            if ($cart->pack) {
-//                $originalUnitPrice = (int) ($cart->pack->primary_price ?? $finalUnitPrice);
-//            }
-////            elseif ($cart->product) {
-////
-////                $originalUnitPrice = (int) (
-////                    $cart->product->primary_price
-////                    ?? $finalUnitPrice
-////                );
-////
-////            }
-////            elseif ($cart->pack) {
-////
-////                $originalUnitPrice = (int) (
-////                    $cart->pack->primary_price
-////                    ?? $finalUnitPrice
-////                );
-////            }
-//
-//            // جلوگیری از منفی شدن تخفیف
-//            $originalUnitPrice = max(
-//                $originalUnitPrice,
-//                $finalUnitPrice
-//            );
-//
-//            $orderTotal += $originalUnitPrice * $quantity;
-//            $productsFinalTotal += $finalTotal;
-//        }
-//
-//        // مبلغ تخفیف واقعی
-//        $totalDiscount = max(
-//            0,
-//            $orderTotal - $productsFinalTotal
-//        );
-//
-//        // هزینه ارسال فقط از فیلد cost سفارش خوانده می‌شود
-//        $shippingCost = (int) ($order->cost ?? 0);
-//
-//        $order->setAttribute('orderTotal', $orderTotal);
-//        $order->setAttribute('totalDiscount', $totalDiscount);
-//        $order->setAttribute('productsFinalTotal', $productsFinalTotal);
-//        $order->setAttribute('shippingCost', $shippingCost);
-//
-//        return response()->json($order);
-//    }
+
 
 
     public function showItems(orders $order)
@@ -905,12 +821,27 @@ class OrdersController extends Controller
         );
 
         // هزینه ارسال
-        $shippingCost = 0;
+        // $shippingCost = 0;
+        // هزینه ارسال: سفارش‌های قدیمی (بدون total_weight) هزینه ارسال نداشتن
+        if ($order->total_weight === null || $order->carts->isEmpty()) {
+            $shippingCost = 0;
+        } else {
+            $setting = homeSetting::document();
+            $base  = (float) ($setting['initialPrice'] ?? 0);
+            $perKg = (float) ($setting['pricePerWeight'] ?? 0);
+
+            $kg = max(1, (int) ceil(round((float) $order->total_weight, 3)));
+
+            $shippingCost = (int) round($base + ($kg - 1) * $perKg);
+        }
 
         $order->setAttribute('orderTotal', $orderTotal);
         $order->setAttribute('totalDiscount', $totalDiscount);
         $order->setAttribute('productsFinalTotal', $productsFinalTotal);
         $order->setAttribute('shippingCost', $shippingCost);
+        // هزینه سفارش (محصولات + ارسال) و مبلغ ثبت‌شده به‌عنوان پرداخت‌شده
+        $order->setAttribute('orderCost', $productsFinalTotal + $shippingCost);
+        $order->setAttribute('paidAmount', (int) $order->cost);
 
         return response()->json($order);
     }

@@ -125,7 +125,7 @@
         </div>
     </div>
 
-    <div class="2xl:container w-full mx-auto flex flex-col gap-3 bg-(#f6f7fc) pb-5">
+    <div class="2xl:container w-full mx-auto flex flex-col gap-3 bg-(#f6f7fc) pb-5 mt-10 lg:mt-0">
         <div class="w-full flex flex-row items-center justify-between">
             <div class="flex flex-col gap-1.5">
                 <h2 class="text-md font-bold text-(--primary-text-color)">لیست سفارشات</h2>
@@ -778,6 +778,8 @@
         element.classList = "text-sm font-bold flex flex-row items-center justify-center py-3 gap-2 lg:gap-3"
         let receiptBlock = document.getElementById('receiptBlock')
 
+        const invoice = document.getElementById('invoice')
+
         function printInvoice() {
 
             const invoice = document.getElementById('invoice');
@@ -840,168 +842,11 @@
             }
         }
 
-        const numberFormat = new Intl.NumberFormat('fa-IR');
-        const money = (value) => `${numberFormat.format(Number(value || 0))} تومان`;
-        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        } [char]));
-
-        const invoice = document.getElementById('invoice')
-
-        function printInvoice() {
-            const invoice = document.querySelector('#invoice');
-            const content = invoice?.querySelector('.invoice-content');
-
-            if (!content) return;
-
-            const iframe = document.createElement('iframe');
-
-            iframe.style.cssText = `
-        position: fixed;
-        width: 0;
-        height: 0;
-        border: 0;
-        left: -9999px;
-        top: 0;
-    `;
-
-            document.body.appendChild(iframe);
-
-            const printDocument = iframe.contentWindow.document;
-
-            // دریافت استایل‌های اصلی پروژه
-            const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')]
-                .map(el => el.outerHTML)
-                .join('\n');
-
-            // فقط محتوای اصلی فاکتور
-            const invoiceContent = content.cloneNode(true);
-
-            invoiceContent.id = 'invoice-print-root';
-
-            // حذف عناصر غیرضروری
-            invoiceContent.querySelectorAll('button, .print\\:hidden').forEach(el => {
-                el.remove();
-            });
-
-            printDocument.open();
-
-            printDocument.write(`
-        <!DOCTYPE html>
-        <html lang="fa" dir="rtl">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <base href="${document.baseURI}">
-
-            ${styles}
-
-            <style>
-                @page {
-                    size: A4;
-                    margin: 12mm;
-                }
-
-                html, body {
-                    width: 100%;
-                    margin: 0 !important;
-                    padding: 0 !important;
-                    background: #fff !important;
-                    direction: rtl;
-                }
-
-                body {
-                    display: block !important;
-                    overflow: visible !important;
-                }
-
-                #invoice-print-root {
-                    display: block !important;
-                    position: static !important;
-                    width: 100% !important;
-                    height: auto !important;
-                    max-height: none !important;
-                    min-height: 0 !important;
-                    margin: 0 auto !important;
-                    padding: 0 !important;
-                    overflow: visible !important;
-                    opacity: 1 !important;
-                    visibility: visible !important;
-                    background: #fff !important;
-                    border-radius: 0 !important;
-                    box-shadow: none !important;
-                }
-
-                #invoice-print-root * {
-                    max-height: none !important;
-                    overflow: visible !important;
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-
-                #invoice-print-root header {
-                    page-break-inside: avoid;
-                }
-
-                #invoice-print-root table {
-                    width: 100% !important;
-                    border-collapse: collapse;
-                    page-break-inside: auto;
-                }
-
-                #invoice-print-root tr {
-                    page-break-inside: avoid;
-                }
-
-                #invoice-print-root button {
-                    display: none !important;
-                }
-
-                img {
-                    max-width: 100%;
-                }
-            </style>
-        </head>
-
-        <body>
-            ${invoiceContent.outerHTML}
-        </body>
-        </html>
-    `);
-
-            printDocument.close();
-
-            iframe.onload = async function () {
-                const images = [...printDocument.images];
-
-                await Promise.all(images.map(img => {
-                    if (img.complete) return Promise.resolve();
-
-                    return new Promise(resolve => {
-                        img.onload = resolve;
-                        img.onerror = resolve;
-                    });
-                }));
-
-                setTimeout(() => {
-                    iframe.contentWindow.focus();
-                    iframe.contentWindow.print();
-                }, 700);
-            };
-
-            iframe.contentWindow.addEventListener('afterprint', () => {
-                iframe.remove();
-            });
-        }
 
         // تبدیل اعداد انگلیسی به فارسی
         function toFaNum(num) {
             if (num === null || num === undefined) return '-'
-            const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']
+            const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
             return String(num).replace(/\d/g, d => fa[d])
         }
 
@@ -1045,13 +890,11 @@
             };
 
             $.ajax({
-                url: api + 'order/showItems/invoice/' + orderId,
+                url: api + 'order/showItems/' + orderId,
                 type: 'GET',
                 dataType: 'json',
 
-                success: function(data) {
-
-                    console.log(data)
+                success: function (data) {
 
                     console.log('اطلاعات فاکتور:', data);
 
@@ -1097,8 +940,69 @@
 
                     if (carts.length) {
 
+                        // carts.forEach((item, i) => {
+                        //
+                        //     let type = 'محصول';
+                        //
+                        //     if (item.pack) {
+                        //
+                        //         type = item.pack.title
+                        //             ?? item.pack.name
+                        //             ?? 'پکیج';
+                        //
+                        //     } else if (
+                        //         Array.isArray(item.snapshot_options) &&
+                        //         item.snapshot_options.length
+                        //     ) {
+                        //
+                        //         type = item.snapshot_options.map(option => {
+                        //             return `${option.feature_name}: ${option.value_name}`;
+                        //         }).join('، ');
+                        //
+                        //     } else if (item.featureValue) {
+                        //
+                        //         type = item.featureValue.name ?? 'محصول';
+                        //     }
+                        //
+                        //     const quantity = normalizePrice(item.quantity);
+                        //
+                        //     const unitPrice = normalizePrice(item.unit_price);
+                        //
+                        //     const lineTotal = normalizePrice(
+                        //         item.line_total ?? (unitPrice * quantity)
+                        //     );
+                        //
+                        //     const tr = document.createElement('tr');
+                        //
+                        //     tr.className = 'border-b border-gray-100';
+                        //
+                        //     const values = [
+                        //         [toFaNum(i + 1), 'p-3 text-center'],
+                        //         [
+                        //             item.snapshot_title ?? item.product?.title ?? '-',
+                        //             'p-3'
+                        //         ],
+                        //         [type, 'p-3'],
+                        //         [toFaNum(quantity), 'p-3 text-center'],
+                        //         [formatPrice(unitPrice), 'p-3 text-left'],
+                        //         [formatPrice(lineTotal), 'p-3 text-left']
+                        //     ];
+                        //
+                        //     values.forEach(([value, className]) => {
+                        //
+                        //         const td = document.createElement('td');
+                        //
+                        //         td.className = className;
+                        //         td.textContent = value;
+                        //
+                        //         tr.appendChild(td);
+                        //     });
+                        //
+                        //     tbody.appendChild(tr);
+                        // });
+
                         carts.forEach((item, i) => {
-                            console.log(item)
+
                             let type = 'محصول';
 
                             if (item.pack) {
@@ -1116,20 +1020,45 @@
                                     return `${option.feature_name}: ${option.value_name}`;
                                 }).join('، ');
 
+                            } else if (item.feature_value) {
+
+                                type = item.feature_value.name ?? 'محصول';
                             }
-                            // else if (item.featureValue) {
-                            //
-                            //     type = item.featureValue.name ?? 'محصول';
-                            // }
 
                             const quantity = normalizePrice(item.quantity);
 
-                            // const unitPrice = normalizePrice(item.unit_price);
-                            const unitPrice = item.product.secondary_price ? normalizePrice(item.product.secondary_price) : normalizePrice(item.product.primary_price)
+                            // تشخیص قیمت واحد
+                            let unitPrice = 0;
 
-                            const lineTotal = normalizePrice(
-                                item.line_total ?? (unitPrice * quantity)
-                            );
+                            if (item.unit_price !== null && item.unit_price !== undefined) {
+
+                                unitPrice = normalizePrice(item.unit_price);
+
+                            } else if (item.pack) {
+
+                                unitPrice = normalizePrice(item.pack.primary_price);
+
+                            } else if (item.feature_value) {
+
+                                unitPrice = normalizePrice(
+                                    item.feature_value.special_price ??
+                                    item.feature_value.price ??
+                                    item.feature_value.original_price ??
+                                    item.product?.primary_price
+                                );
+
+                            } else {
+
+                                unitPrice = normalizePrice(item.product?.primary_price);
+                            }
+
+                            // محاسبه مبلغ کل
+                            const lineTotal = (
+                                item.line_total !== null &&
+                                item.line_total !== undefined
+                            )
+                                ? normalizePrice(item.line_total)
+                                : unitPrice * quantity;
 
                             const tr = document.createElement('tr');
 
@@ -1160,19 +1089,20 @@
                             tbody.appendChild(tr);
                         });
 
+
                     } else {
 
                         tbody.innerHTML = `
-                            <tr>
-                                <td colspan="6" class="p-3 text-center text-gray-400">
-                                    محصولی یافت نشد
-                                </td>
-                            </tr>
-                        `;
+                    <tr>
+                        <td colspan="6" class="p-3 text-center text-gray-400">
+                            محصولی یافت نشد
+                        </td>
+                    </tr>
+                `;
                     }
 
                     // محاسبات مالی
-                    const orderTotal = normalizePrice(data.orderTotal);
+                    const orderTotal = normalizePrice(data.paidAmount);
 
                     const productDiscount = normalizePrice(data.totalDiscount);
 
@@ -1216,7 +1146,7 @@
                     }
                 },
 
-                error: function(xhr) {
+                error: function (xhr) {
 
                     console.log('خطای دریافت فاکتور:', xhr);
 

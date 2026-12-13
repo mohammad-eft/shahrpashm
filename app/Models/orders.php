@@ -14,6 +14,7 @@ class orders extends Model
         'description',
         'receipt',
         'onlinePayment',
+        'total_weight',
         'cost',
         'discuntCode_id',
         'date',

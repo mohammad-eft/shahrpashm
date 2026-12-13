@@ -1378,6 +1378,14 @@
                                 @enderror
                             </div>
                         </div>
+                       <div id="fixed-product-weight-field" class="pf-field !mt-3.5">
+                            <label for="weight">وزن (کیلوگرم)</label>
+                            <input type="number" name="weight" id="weight" min="0" step="0.001" value=""
+                                placeholder="مثلاً ۱.۵" dir="ltr">
+                            @error('weight')
+                                <span class="pf-error">{{ $message }}</span>
+                            @enderror
+                        </div>
                     </section>
 
                     <section class="pf-card">
@@ -1921,6 +1929,8 @@
 
                             count: value.count ?? 0,
 
+                            weight: value.weight ?? '',
+
                             open: value.open !== false,
 
                             children: normalizeFeatures(value.children ?? [])
@@ -2309,6 +2319,8 @@
                 const originalValue = escapeHTML(value.originalPrice);
                 const specialValue = escapeHTML(value.specialPrice);
                 const countValue = escapeHTML(value.count ?? 0);
+                const weightName = `${valuePath}[weight]`;
+                const weightValue = escapeHTML(value.weight ?? '');
 
                 if (value.children.length) {
                     return `
@@ -2329,6 +2341,7 @@
                     name="${countName}"
                     value="${countValue}"
                 >
+                <input type="hidden" name="${weightName}" value="${weightValue}">
             `;
                 }
 
@@ -2377,6 +2390,20 @@
                         placeholder="تعداد "
                     >
                 </div>
+                <div>
+    <label>وزن (کیلوگرم)</label>
+
+    <input
+        type="number"
+        min="0"
+        step="0.001"
+        name="${weightName}"
+        value="${weightValue}"
+        data-weight-field
+        data-value-id="${value.id}"
+        placeholder="وزن"
+    >
+</div>
 
             </div>
         `;
@@ -2714,22 +2741,39 @@
 
                 // در ویرایش نیز قیمت ثابت فقط زمانی نمایش داده می‌شود
                 // که هیچ ویژگی اصلی ثبت نشده و فرم افزودن ویژگی اصلی باز نباشد.
-                const fixedPricingCard = document.getElementById('fixed-product-pricing-card');
+                // const fixedPricingCard = document.getElementById('fixed-product-pricing-card');
 
-                if (fixedPricingCard) {
-                    const shouldHideFixedPricing =
-                        productFeatures.length > 0 || activeForm?.type === 'root';
+                // if (fixedPricingCard) {
+                //     const shouldHideFixedPricing =
+                //         productFeatures.length > 0 || activeForm?.type === 'root';
 
-                    // استفاده از display inline برای جلوگیری از تداخل احتمالی کلاس‌های CSS
-                    // و اطمینان از اعمال وضعیت هنگام باز و بسته شدن پاپ‌آپ و بارگذاری AJAX.
-                    if (shouldHideFixedPricing) {
-                        fixedPricingCard.style.setProperty('display', 'none', 'important');
-                    } else {
-                        fixedPricingCard.style.removeProperty('display');
-                    }
+                //     // استفاده از display inline برای جلوگیری از تداخل احتمالی کلاس‌های CSS
+                //     // و اطمینان از اعمال وضعیت هنگام باز و بسته شدن پاپ‌آپ و بارگذاری AJAX.
+                //     if (shouldHideFixedPricing) {
+                //         fixedPricingCard.style.setProperty('display', 'none', 'important');
+                //     } else {
+                //         fixedPricingCard.style.removeProperty('display');
+                //     }
 
-                    fixedPricingCard.classList.toggle('hidden', shouldHideFixedPricing);
-                }
+                //     fixedPricingCard.classList.toggle('hidden', shouldHideFixedPricing);
+                // }
+
+                // const fixedWeightField = document.getElementById('fixed-product-weight-field');
+
+                // if (fixedWeightField) {
+                //     const shouldHideFixedWeight =
+                //         productFeatures.length > 0 || activeForm?.type === 'root';
+
+                //     fixedWeightField.style.setProperty(
+                //         'display',
+                //         shouldHideFixedWeight ? 'none' : 'block',
+                //         shouldHideFixedWeight ? 'important' : ''
+                //     );
+
+                //     // فیلد مخفی ارسال نشه
+                //     const weightInput = document.getElementById('weight');
+                //     if (weightInput) weightInput.disabled = shouldHideFixedWeight;
+                // }
 
                 const counts = countTree(productFeatures);
 
@@ -3046,6 +3090,18 @@
 
                     if (value) {
                         value.count = countInput.value;
+                    }
+
+                    return;
+                }
+
+                const weightInput = target.closest('[data-weight-field]');
+
+                if (weightInput) {
+                    const value = findValue(weightInput.dataset.valueId);
+
+                    if (value) {
+                        value.weight = weightInput.value;
                     }
 
                     return;
@@ -3432,7 +3488,7 @@
                 dataType: 'json',
                 // data: { id: id },
                 success: function(data) {
-
+                    console.log(data.product.product_features[0])
                     console.log('----------------------------------------------------')
                     console.log(data)
                     const product = data.product || {};
@@ -3443,6 +3499,7 @@
                     document.getElementById('count').value = product.count ?? 0;
                     document.getElementById('primary_price').value = product.primary_price ?? '';
                     document.getElementById('secondary_price').value = product.secondary_price ?? '';
+                    document.getElementById('weight').value = product.weight ?? '';
                     document.getElementById('show_in_home').checked = !!Number(product.show_in_home);
                     const editor = document.getElementById('editor');
                     if (window.productEditor && typeof window.productEditor.value !== 'undefined') {

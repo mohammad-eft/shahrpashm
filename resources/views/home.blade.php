@@ -550,12 +550,12 @@
 
                                         <span class="font-bold">افزودن به سبد خرید</span>
 
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
+                                        {{-- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
                                             viewBox="0 0 24 24">
 
                                             <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6" />
 
-                                        </svg>
+                                        </svg> --}}
 
                                     </button>
                                 @else

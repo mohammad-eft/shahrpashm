@@ -128,7 +128,7 @@
         </div>
     </div>
 
-    <div class="2xl:container w-full mx-auto flex flex-col gap-3 bg-(#f6f7fc) pb-5">
+    <div class="2xl:container w-full mx-auto flex flex-col gap-3 bg-(#f6f7fc) pb-5 mt-10 lg:mt-0">
         <div class="w-full flex flex-row items-center justify-between">
             <div class="flex flex-col gap-1.5">
                 <h2 class="text-md font-bold text-(--primary-text-color)">لیست سفارشات</h2>
@@ -746,6 +746,7 @@
                                 </div>
 
                             </div>
+                            
                         </section>
 
                         <!-- DESCRIPTION -->
@@ -1118,7 +1119,7 @@
                     }
 
                     // محاسبات مالی
-                    const orderTotal = normalizePrice(data.orderTotal);
+                    const orderTotal = normalizePrice(data.paidAmount);
 
                     const productDiscount = normalizePrice(data.totalDiscount);
 

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url('css/style.css') }}" type="text/css">
     <link rel="stylesheet" href="{{ url('css/MultiSelect.css') }}" type="text/css">
     <title>@yield('title')</title>
-    <link rel="shortcut icon" href="{{ asset('img/faveicon.png') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('logo/faveicon.png') }}" type="image/x-icon">
     <script src="{{ asset('js/tailwind.js') }}"></script>
     <script src="{{ asset('js/jquery.js') }}"></script>
     <link rel="stylesheet" href="{{ url('css/jodit.css') }}" type="text/css">
@@ -54,13 +54,12 @@
     </div>
     <div class="hidden lg:block lg:w-[265px] bg-[#1E3F34] fixed right-0 top-0 h-dvh px-5">
         <div class="flex justify-center pt-5">
-            <a href="{{ route('home') }}" class="right-0 mr-[15px]">
-                <img class="size-17" src="{{ asset('img/file_00000000491482109389487683a7fbfa.png') }}" alt=""
-                     class="w-full">
+            <a href="{{ route('home') }}" class="right-0 mr-[15px] bg-white rounded-lg p -2">
+                <img class="w-full h-auto" src="{{ asset('storage/'.$setting['logo']) }}" alt="Logo">
             </a>
         </div>
         <hr class="text-[darkslategray] mt-2.5">
-        <div class="py-3">
+        <div class="pt-3">
             <div class="flex items-center gap-3 px-3 py-2 text-white">
                 <a href="{{ route('user.profile') }}"
                    class="flex items-center gap-2.5 w-full py-1
@@ -144,6 +143,11 @@
                                 <a href="{{ route('setting.footerSettings') }}"
                                    class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
                                     فوتر</a>
+                            </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('setting.shippingSetting') }}"
+                                   class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات هزینه ارسال</a>
                             </li>
                         </ul>
                     </div>
@@ -305,42 +309,38 @@
                     </ul>
                 </div>
             </div>
+            @can('access', ['admin'])
+                <div class="pb-3">
+                    <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('user.*') && !Route::is('user.profile')) bg-[#383c4d] @endif">
 
-            <div class="pb-3">
-                <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('user.*') && !Route::is('user.profile')) bg-[#383c4d] @endif">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('user.*') && !Route::is('user.profile')) rotate-180 @endif">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                         class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('user.*') && !Route::is('user.profile')) rotate-180 @endif">
-
-                        <path fill-rule="evenodd"
-                              d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                              clip-rule="evenodd"/>
-                    </svg>
-
-                    <div class="flex flex-row-reverse items-center gap-2 text-white">
-                        <span class="flex justify-end">کاربران</span>
-
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"
-                             class="size-5 fill-white">
-                            <path
-                                    d="M224 48a80 80 0 1 1 0 160 80 80 0 1 1 0-160zm0 208A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 96h91.4c65.7 0 120.1 48.7 129 112H49.3c8.9-63.3 63.3-112 129-112zm0-48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3zm431 208c17 0 30.7-13.8 30.7-30.7C640 392.2 567.8 320 478.7 320H417.3c-4.4 0-8.8 .2-13.2 .5c46.4 38.6 75.9 96.7 75.9 161.8c0 10.8-2.8 20.9-7.6 29.7H609.3zM432 256c61.9 0 112-50.1 112-112s-50.1-112-112-112c-24.8 0-47.7 8.1-66.3 21.7C377.4 75.9 384 101.2 384 128c0 35.6-11.6 68.5-31.3 95.1C373 243.4 401 256 432 256z"/>
+                            <path fill-rule="evenodd"
+                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                clip-rule="evenodd"/>
                         </svg>
+
+                        <div class="flex flex-row-reverse items-center gap-2 text-white">
+                            <span class="flex justify-end">کاربران</span>
+
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"
+                                class="size-5 fill-white">
+                                <path
+                                        d="M224 48a80 80 0 1 1 0 160 80 80 0 1 1 0-160zm0 208A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 96h91.4c65.7 0 120.1 48.7 129 112H49.3c8.9-63.3 63.3-112 129-112zm0-48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3zm431 208c17 0 30.7-13.8 30.7-30.7C640 392.2 567.8 320 478.7 320H417.3c-4.4 0-8.8 .2-13.2 .5c46.4 38.6 75.9 96.7 75.9 161.8c0 10.8-2.8 20.9-7.6 29.7H609.3zM432 256c61.9 0 112-50.1 112-112s-50.1-112-112-112c-24.8 0-47.7 8.1-66.3 21.7C377.4 75.9 384 101.2 384 128c0 35.6-11.6 68.5-31.3 95.1C373 243.4 401 256 432 256z"/>
+                            </svg>
+                        </div>
                     </div>
-                </div>
 
-                <div class="overflow-y-auto transition-all duration-300 @if (Route::is('user.*') && !Route::is('user.profile')) max-h-100 @else max-h-0 @endif"
-                     style="scrollbar-width: none;">
-
-                    <ul class="gap-2.5 pr-3">
-
-                        @can('access', ['admin'])
-
+                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('user.*') && !Route::is('user.profile')) max-h-100 @else max-h-0 @endif"
+                        style="scrollbar-width: none;">
+                        <ul class="gap-2.5 pr-3">
                             <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                 <span class="size-1 bg-white rounded-sm"></span>
 
                                 <a href="{{ route('user.create_user') }}"
-                                   class="py-1 @if (Route::is('user.create_user')) text-[#FF0000] @endif">
+                                class="py-1 @if (Route::is('user.create_user')) text-[#FF0000] @endif">
                                     ایجاد کاربر جدید
                                 </a>
                             </li>
@@ -349,16 +349,14 @@
                                 <span class="size-1 bg-white rounded-sm"></span>
 
                                 <a href="{{ route('user.list') }}"
-                                   class="py-1 @if (Route::is('user.list')) text-[#FF0000] @endif">
+                                class="py-1 @if (Route::is('user.list')) text-[#FF0000] @endif">
                                     لیست کاربران
                                 </a>
                             </li>
-
-                        @endcan
-
-                    </ul>
+                        </ul>
+                    </div>
                 </div>
-            </div>
+            @endcan
             <div class="pb-3">
                 <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('aboutUs.*')) bg-[#383c4d] @endif">
@@ -447,7 +445,7 @@
                 </button>
             </div>
             <div class="flex justify-center">
-                <a href="{{ route('home') }}" class="right-0 mr-[15px]">
+                <a href="{{ route('home') }}" class="right-0 mr-[15px] bg-white rounded-lg p-2">
                     @if (isset($setting['logo']))
                         <img src="{{ asset('storage/' . $setting['logo']) }}" alt="" class="w-40 h-15">
                     @endif
@@ -477,7 +475,7 @@
                     </a>
                 </div>
             </div>
-            <div class="py-5 h-[91%] lg:h-[80%] overflow-y-auto flex flex-col gap-3" style="scrollbar-width: none;">
+            <div class="pb-5 h-[91%] lg:h-[80%] overflow-y-auto flex flex-col gap-3" style="scrollbar-width: none;">
                 @can('access', ['admin'])
 
                     <div class="pb-3">
@@ -537,6 +535,11 @@
                                     <a href="{{ route('setting.footerSettings') }}"
                                        class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
                                         فوتر</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.shippingSetting') }}"
+                                       class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات هزینه ارسال</a>
                                 </li>
                             </ul>
                         </div>

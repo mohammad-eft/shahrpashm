@@ -35,7 +35,6 @@ class CategoryController extends Controller
 
         array_unshift(
             $data['attributes'],
-            ['id' => null, 'key' => 'وزن'],
             ['id' => null, 'key' => 'رنگ']
         );
 

@@ -563,7 +563,6 @@ class CartsController extends Controller
         $setting = homeSetting::document();
         $provinces = province_cities::where('parent', 0)->get();
         $cities = province_cities::where('parent', 1)->get();
-
         return view('user.cart.checkout', [
             'categories' => $categories,
             'setting' => $setting,
