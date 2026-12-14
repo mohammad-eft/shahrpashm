@@ -184,7 +184,7 @@ Route::group([
     'as' => 'aboutUs.',
     'middleware' => [AuthMiddleware::class]
 ], function () {
-    Route::get('/create_edit/{aboutUs?}', 'create_edit')->name('create_edit')->middleware(checkAccess::class . ':aboutUs');
+    Route::get('/create_edit', 'create_edit')->name('create_edit')->middleware(checkAccess::class . ':aboutUs');
     Route::post('/updateOrcreate', 'updateOrcreate')->name('updateOrcreate')->middleware(checkAccess::class . ':aboutUs');
     Route::get('/aboutUs', 'index')->name('list')->middleware(checkAccess::class . ':aboutUs');
     Route::get('/delete/{aboutUs}', 'delete')->name('delete')->middleware(checkAccess::class . ':aboutUs');
