@@ -388,6 +388,7 @@ class SettingController extends Controller
     public function home()
     {
         $setting = homeSetting::all();
+        $staticUsers = homeSetting::staticUsers();
         $categories = category::all();
         $products = product::where('show_in_home', 1)->get();
         $newProducts = product::where('show_in_home', 1)->orderBy('created_at', 'desc')->limit(6)->get();
@@ -539,6 +540,7 @@ class SettingController extends Controller
             'products' => $products,
             'newProducts' => $newProducts,
             'cartProIds' => $cartProIds,
+            'staticUsers' => $staticUsers,
             'packs' => $packs
         ]);
     }

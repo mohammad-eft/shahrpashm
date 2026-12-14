@@ -2,6 +2,7 @@
 
 namespace App\classes;
 use App\Models\setting;
+use App\Models\staticUser;
 use Log;
 
 class homeSetting{
@@ -223,4 +224,7 @@ class homeSetting{
         $setting['pricePerWeight'] = $pricePerWeight ? $pricePerWeight->meta_value : null;
         return $setting;
     }
+    public static function staticUsers(){
+        return staticUser::all();
+    } 
 }

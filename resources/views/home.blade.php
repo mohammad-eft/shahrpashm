@@ -97,12 +97,12 @@
             <!-- Background Image -->
             <div class="absolute inset-0 -z-20">
                 <img src="{{ asset('storage/' . $setting['heroBanner']) }}" alt="محصولات پشمی شهر پشم"
-                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex">
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom ">
             </div>
-            <div class="absolute inset-0 -z-20">
+            <!-- <div class="absolute inset-0 -z-20">
                 <img {{-- src="hero_mobile.png" --}} src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
                     class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden">
-            </div>
+            </div> -->
 
             <!-- Gradient Overlay -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent">
@@ -616,53 +616,15 @@
                 </div>
 
                 {{-- Reviews --}}
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex gap-2 overflow-x-auto w-full [&::-webkit-scrollbar]:w-0">
 
-                    @foreach ([
-            [
-                'name' => 'مهدی رضایی',
-                'review' => 'کیفیت محصولات عالی بود و بسته‌بندی خیلی مرتب و تمیز بود.',
-                'image' => 'user.png',
-            ],
-            [
-                'name' => 'سارا احمدی',
-                'review' => 'محصولات بسیار باکیفیت و دقیقاً مطابق با عکس بودن. ممنون از شما.',
-                'image' => 'user.png',
-            ],
-            [
-                'name' => 'علی کریمی',
-                'review' => 'ارسال سریع و پشتیبانی عالی. تجربه خرید خیلی خوبی بود.',
-                'image' => 'user.png',
-            ],
-        ] as $review)
-                        <div
-                            class="relative bg-[#FFFCF5]/95 rounded-2xl
-                    border border-white/80
-                    px-5 py-7 md:px-6 md:py-8
-                    min-h-[220px]
-                    flex flex-col items-center justify-center
-                    shadow-[0_6px_20px_rgba(91,75,48,0.07)]
-                    transition-all duration-300">
-
-                            {{-- Customer Image --}}
-                            <img src="{{ asset('img/' . $review['image']) }}" alt="{{ $review['name'] }}"
-                                class="w-16 h-16 md:w-20 md:h-20
-                               rounded-full object-cover
-                               border-[3px] border-[#E4E0C5]">
-
-                            {{-- Customer Name --}}
-                            <h3 class="mt-3 text-sm font-bold text-[#244632]">
-                                {{ $review['name'] }}
-                            </h3>
-
-                            {{-- Review Text --}}
-                            <p
-                                class="mt-3 text-xs sm:text-sm
-                              text-[#45483C] leading-7
-                              text-center">
-                                {{ $review['review'] }}
+                    @foreach ($staticUsers as $staticUser)
+                        <div class="relative bg-[#FFFCF5]/95 rounded-2xl border border-white/80 px-4 py-2 w-full max-w-[240px] min-w-[240px] md:max-w-[280px] md:min-w-[280px] lg:max-w-[300px] lg:min-w-[300px] h-[260px] md:h-[230px] lg:h-[250px] flex flex-col items-center justify-center shadow-[0_6px_20px_rgba(91,75,48,0.07)] transition-all duration-300">
+                            <img src="{{ asset('img/user.png') }}" alt="{{ $staticUser->name }}" class="w-14 h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-full object-cover border-[3px] border-[#E4E0C5] shrink-0">
+                            <h3 class="mt-2 md:mt-2 lg:mt-3 text-xs md:text-sm font-bold text-[#244632] shrink-0"> {{ $staticUser->name }} </h3>
+                            <p class="mt-2 md:mt-2 lg:mt-3 text-[11px] md:text-xs lg:text-sm text-[#45483C] leading-6 md:leading-6 lg:leading-7 text-center line-clamp-3 overflow-hidden">
+                                {{ $staticUser->message }}
                             </p>
-
                         </div>
                     @endforeach
 
