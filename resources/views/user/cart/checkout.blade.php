@@ -125,14 +125,14 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">کد پستی (اختیاری)</label>
-                    <input type="text" name="postalCode" id="postalCode"
+                    <label class="block text-sm font-medium mb-2">کد پستی <span class="text-red-500">*</span></label>
+                    <input type="text" name="postalCode" id="postalCode" required
                         value="{{ Auth::check() ? (count(Auth::user()->addresses) ? Auth::user()->addresses[0]->postalCode : '') : '' }}"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                         dir="ltr">
                     @error('postalCode')
-                            <p class="text-xs text-red-500">{{ $message }}</p>
-                        @enderror
+                        <p class="text-xs text-red-500">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
@@ -166,7 +166,7 @@
                     @enderror
                 </div>
 
-                <div>
+                <!-- <div>
                     <label class="block text-sm font-medium mb-2">کد ملی (اختیاری)</label>
                     <input type="text" name="nationalCode" value="{{ Auth::check() ? Auth::user()->nationalCode : '' }}"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
@@ -174,10 +174,10 @@
                         @error('nationalCode')
                             <p class="text-xs text-red-500">{{ $message }}</p>
                         @enderror
-                </div>
+                </div> -->
 
                 <div>
-                    <label class="block text-sm font-medium mb-2">توضیحات تکمیلی</label>
+                    <label class="block text-sm font-medium mb-2">توضیحات تکمیلی (اختیاری)</label>
                     <textarea rows="4" name="description"
                         placeholder="یادداشت‌ها درباره سفارش شما، برای مثال نکات مهم درباره نحوه تحویل سفارش."
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none resize-none"></textarea>
