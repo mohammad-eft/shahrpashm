@@ -140,7 +140,7 @@ Route::group([
 Route::group([
     'prefix'=>'setting',
     'controller'=>SettingController::class,
-    'middleware'=>[AdminMiddleware::class],
+    // 'middleware'=>[AdminMiddleware::class],
     'as'=>'setting.'
 
 ], function(){
