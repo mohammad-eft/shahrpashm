@@ -10,15 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class AboutUsController extends Controller
 {
-    public function create_edit(aboutUs $aboutUs = null)
+    public function create_edit()
     {
         $setting = homeSetting::document();
+        $aboutUs = aboutUs::first();
         return view('admin.aboutUs.create', ['aboutUs' => $aboutUs, 'setting'=>$setting]);
     }
 
     public function updateOrcreate(Request $request)
     {
-        // dd($request->all());
         $id = $request->id ?? 1;
         $aboutUs = aboutUs::find($id);
         $data = [
@@ -38,7 +38,7 @@ class AboutUsController extends Controller
             $data
         );
 
-        return to_route('aboutUs.list');
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ذخیره شدند');
     }
 
     public function index()
