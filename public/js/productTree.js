@@ -994,7 +994,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if ((type === 'root' || type === 'feature') && !hasAvailableAttributes(type === 'feature' ? targetId : null)) {
-            showMessage('تمام ویژگی‌های قابل استفاده در این مسیر اضافه شده‌اند.');
+            showMessage('ویژگی جدیدی برای افزودن وجود ندارد.');
             return;
         }
 
