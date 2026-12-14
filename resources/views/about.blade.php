@@ -22,10 +22,10 @@
         }
     </script>
     <style>
-        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
-        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
-        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Regular.ttf") format("truetype"); font-weight: bold; font-display: swap; }
+        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Medium.ttf") format("truetype"); font-weight: bold; font-display: swap; }
+        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight: bold; font-display: swap; }
+        @font-face { font-family: Ketabyar; src: url("assets/fonts/NotoKufiArabic-ExtraBold.ttf") format("truetype"); font-weight: bold; font-display: swap; }
     </style>
     <style>
         html { scroll-behavior: smooth; }
@@ -63,7 +63,7 @@
 
                 
 
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.7] text-slate-900">
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.7] text-slate-900">
                     درباره ما
                 </h1>
 
@@ -105,7 +105,7 @@
                             <div class="absolute bottom-0 right-0 left-0 p-6 sm:p-8 text-white">
 
                                 
-                                <h3 class="text-xl sm:text-2xl font-extrabold leading-relaxed">
+                                <h3 class="text-xl sm:text-2xl font-bold leading-relaxed">
                                     {{ $aboutUs?->image_title ?? 'عنوان تصویر ' }}
                                 </h3>
                                 
@@ -143,7 +143,7 @@
     {{-- <section class="py-16 sm:py-20">
         <div class="container-x">
             <div class="text-center mb-10">
-                <h2 class="line-title text-2xl sm:text-3xl font-extrabold text-brand">چرا کتاب‌یار؟</h2>
+                <h2 class="line-title text-2xl sm:text-3xl font-bold text-brand">چرا کتاب‌یار؟</h2>
                 <p class="mt-5 text-sm sm:text-base text-slate-500">ما فقط کتاب نمی‌فروشیم؛ یک تجربه بهتر برای انتخاب و خرید می‌سازیم.</p>
             </div>
 
@@ -178,13 +178,13 @@
             <div class="rounded-[28px] overflow-hidden bg-softGreen grid lg:grid-cols-2 shadow-soft">
                 <div class="p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
                     <span class="text-brand font-bold">داستان ما</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">از یک علاقه کوچک تا یک دنیای بزرگ</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-3">از یک علاقه کوچک تا یک دنیای بزرگ</h2>
                     <p class="mt-5 leading-8 text-sm sm:text-base text-slate-600">
                         کتاب‌یار با یک هدف ساده شروع شد؛ اینکه پیدا کردن کتاب مورد علاقه،
                         به اندازه خواندن آن لذت‌بخش باشد. امروز با همین نگاه، سعی می‌کنیم
                         انتخاب‌های متنوع، اطلاعات کاربردی و خریدی آسان را کنار هم قرار دهیم.
                     </p>
-                    <a href="#contact" class="mt-7 self-start rounded-xl bg-brand text-white px-6 py-3 font-semibold hover:bg-brandDark transition">
+                    <a href="#contact" class="mt-7 self-start rounded-xl bg-brand text-white px-6 py-3 font-bold hover:bg-brandDark transition">
                         با ما آشنا شوید ←
                     </a>
                 </div>
@@ -203,7 +203,7 @@
     {{-- <section id="values" class="py-16 sm:py-20 bg-white">
         <div class="container-x">
             <div class="text-center mb-12">
-                <h2 class="line-title text-2xl sm:text-3xl font-extrabold text-brand">ارزش‌های ما</h2>
+                <h2 class="line-title text-2xl sm:text-3xl font-bold text-brand">ارزش‌های ما</h2>
                 <p class="mt-5 text-slate-500">چیزهایی که در مسیرمان به آن‌ها پایبندیم.</p>
             </div>
 
@@ -249,11 +249,11 @@
         <div class="container-x">
             <div class="rounded-[28px] bg-gradient-to-l from-[#eaf5e9] to-[#f8f2e7] p-8 sm:p-12 text-center">
                 <div class="text-4xl">📖</div>
-                <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold">کتاب بعدی‌تان را پیدا کنید</h2>
+                <h2 class="mt-4 text-2xl sm:text-3xl font-bold">کتاب بعدی‌تان را پیدا کنید</h2>
                 <p class="mt-3 text-sm sm:text-base text-slate-600">یک کتاب خوب شاید شروع یک مسیر تازه باشد.</p>
                 <div class="mt-7 flex flex-wrap justify-center gap-3">
-                    <a href="#" class="px-7 py-3 rounded-xl bg-brand text-white font-semibold hover:bg-brandDark transition">مشاهده کتاب‌ها</a>
-                    <a href="mailto:info@ketabyar.ir" class="px-7 py-3 rounded-xl bg-white border border-slate-200 font-semibold hover:border-brand transition">ارتباط با ما</a>
+                    <a href="#" class="px-7 py-3 rounded-xl bg-brand text-white font-bold hover:bg-brandDark transition">مشاهده کتاب‌ها</a>
+                    <a href="mailto:info@ketabyar.ir" class="px-7 py-3 rounded-xl bg-white border border-slate-200 font-bold hover:border-brand transition">ارتباط با ما</a>
                 </div>
             </div>
         </div>
