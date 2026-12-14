@@ -376,14 +376,59 @@ class SettingController extends Controller
         ]);
     }
 
+    // public function footerStore(Request $request)
+    // {
+    //     return $request->all();
+    //     dd($request->all());
+    //     $settings = $request->all();
+    //     foreach ($settings as $key => $value) {
+    //         $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
+    //     }
+    //     return redirect()->back();
+    // }
+
+
     public function footerStore(Request $request)
     {
-        $settings = $request->all();
+        $settings = $request->except('_token', '_method');
+
+        // پیشوند شبکه‌های اجتماعی
+        $socialPrefixes = [
+            'footerInstagram' => 'https://instagram.com/',
+            'footerTelegram'  => 'https://t.me/',
+            'footerRubika'    => 'https://rubika.ir/',
+            'footerBale'      => 'https://ble.ir/',
+            'footerEitaa'     => 'https://eitaa.com/',
+        ];
+
         foreach ($settings as $key => $value) {
-            $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
+
+            // تبدیل مقادیر به رشته
+            $value = is_string($value) ? trim($value) : $value;
+
+            // ساخت لینک شبکه اجتماعی
+            if (isset($socialPrefixes[$key]) && !empty($value)) {
+
+                // اگر لینک کامل بود، تغییرش نده
+                if (!preg_match('/^https?:\/\//i', $value)) {
+
+                    // حذف @ از ابتدای آیدی
+                    $username = ltrim($value, '@');
+
+                    // ساخت لینک نهایی
+                    $value = $socialPrefixes[$key] . $username;
+                }
+            }
+
+            setting::updateOrCreate(
+                ['meta_key' => $key],
+                ['meta_value' => $value]
+            );
         }
+
         return redirect()->back();
     }
+
 
     public function home()
     {
