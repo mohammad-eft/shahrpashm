@@ -43,7 +43,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium mb-2">نام <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" value="{{ Auth::check() ? Auth::user()->name : '' }}"
+                        <input type="text" name="name" id="name" value="{{ Auth::check() ? Auth::user()->name : '' }}"
                             class="w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                             required>
                         @error('name')
@@ -53,7 +53,7 @@
                     <div>
                         <label class="block text-sm font-medium mb-2">نام خانوادگی <span
                                 class="text-red-500">*</span></label>
-                        <input type="text" name="family" value="{{ Auth::check() ? Auth::user()->family : '' }}"
+                        <input type="text" name="family" id="family" value="{{ Auth::check() ? Auth::user()->family : '' }}"
                             class="w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                             required>
                         @error('family')
@@ -114,7 +114,7 @@
 
                 <div>
                     <label class="block text-sm font-medium mb-2">جزئیات آدرس <span class="text-red-500">*</span></label>
-                    <input type="text" name="address"
+                    <input type="text" name="address" id="address"
                         value="{{ Auth::check() ? (count(Auth::user()->addresses) ? Auth::user()->addresses[0]->address : '') : '' }}"
                         placeholder="نام خیابان و پلاک خانه"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
@@ -126,7 +126,7 @@
 
                 <div>
                     <label class="block text-sm font-medium mb-2">کد پستی (اختیاری)</label>
-                    <input type="text" name="postalCode"
+                    <input type="text" name="postalCode" id="postalCode"
                         value="{{ Auth::check() ? (count(Auth::user()->addresses) ? Auth::user()->addresses[0]->postalCode : '') : '' }}"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                         dir="ltr">
@@ -137,7 +137,7 @@
 
                 <div>
                     <label class="block text-sm font-medium mb-2">تلفن <span class="text-red-500">*</span></label>
-                    <input type="tel" name="phoneNumber" value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}"
+                    <input type="tel" name="phoneNumber" id="phoneNumber" value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                         required>
                     @error('phoneNumber')
@@ -227,18 +227,6 @@
                         </div>
                     </div>
 
-
-
-                    <!-- هزینه ارسال -->
-                    {{-- <div class="flex justify-between items-center px-4 py-4">
-                        <span class="text-sm font-medium text-gray-700">هزینه ارسال</span>
-
-                        <div class="flex items-center gap-2">
-                            <span id='shipping' class="text-sm font-bold text-gray-800 in-fa">0</span>
-                            <span class="text-xs text-gray-500">تومان</span>
-                        </div>
-                    </div> --}}
-
                     <!-- هزینه ارسال -->
                     <div class="flex justify-between items-center px-4 py-4">
                         <div class="flex flex-col gap-1">
@@ -263,17 +251,7 @@
                     </div>
 
                 </div>
-{{-- 
-                <div class='flex gap-1 text-center items-center mt-2'>
-                    <input type="checkbox" id="addDiscuntCode" value=''  onclick='showDiscuntCodeForm(this)'>
-                    <label class='xl:text-xs text-[9px]' for="addDiscuntCode"> کد تخفیف دارید؟ <span class='text-green-600'> برای نوشتن کد اینجا کلیک کنید </span> </label>
-                </div>
-                <div class="w-full h-0 transition-all duration-500 overflow-hidden" id='discuntCodeForm'>
-                    <div class="w-full h-full bg-zin-100 rounded-full  border border-zinc-300 flex justify-between items-center">
-                        <input type="text" id="codeInput" maxlength="5" class="outline-none w-full px-4 py-2">
-                        <div id='checkCodeButton' class="xl:text-sm text-xs text-nowrap xl:px-3 px-2 h-full flex justify-center items-center bg-green-500 rounded-full text-white font-bold cursor-pointer" onclick="checkCode(this)">اعمال کد تخفیف</div>
-                    </div>
-                </div> --}}
+
                 <div class="mt-5 mb-3">
                     <div class="w-full max-w-[340px] sm:max-w-[380px] md:max-w-[420px] transition-all duration-300 mb-5">
                         <div
@@ -371,25 +349,132 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium mb-2">رسید پرداخت <span
-                                class="text-red-500">*</span></label>
-                        <input type="file" dir="ltr" name="receipt" accept="image/*"
-                            class="w-full bg-gray-100 cursor-pointer border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
-                            required>
+                        <label class="block text-sm font-medium mb-2">
+                            رسید پرداخت <span class="text-red-500">*</span>
+                        </label>
+
+                        <label for="receipt"
+                            class="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50 hover:bg-gray-100 hover:border-(--bg-dark-green) transition-all cursor-pointer">
+
+                            <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-3">
+                                <svg class="w-6 h-6 text-(--bg-dark-green)" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0-12L8 8m4-4l4 4" />
+                                </svg>
+                            </div>
+
+                            <span class="text-sm font-semibold text-gray-700">
+                                انتخاب تصویر رسید پرداخت
+                            </span>
+
+                            <span class="text-xs text-gray-400 mt-2">
+                                فرمت‌های مجاز JPG، PNG و WEBP
+                            </span>
+
+                            <input type="file" dir="ltr" name="receipt" id="receipt"
+                                accept="image/jpeg,image/png,image/webp"
+                                class="hidden" required>
+                        </label>
+
+                        <div id="receiptPreview" class="hidden mt-3 p-3 rounded-xl border border-gray-200 bg-white">
+                            <div class="flex items-center gap-3">
+
+                                <div class="w-11 h-11 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                                    <img id="receiptImage" src="" class="w-full h-full object-cover">
+                                </div>
+                                <input type="hidden" name="receiptToken" id="receiptToken">
+                                <button type="button" id="removeReceipt"
+                                    class="text-red-500 hover:bg-red-50 rounded-lg p-2 transition-all">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                            d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+
+                            </div>
+
+                            <div id="receiptStatus" class="text-xs mt-3 text-gray-500"></div>
+                        </div>
+
                         @error('receipt')
-                            <p class="text-xs text-red-500">{{ $message }}</p>
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
 
-                <button onclick="loader('open')"
-                    class="w-full bg-(--purple-btn) text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-pointer">
+                <button onclick="submitForm(event)" disabled id="submitBtn"
+                    class="w-full bg-(--purple-btn) text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                     ثبت
                 </button>
             </div>
         </div>
 
     </form>
+
+    <script>
+        let receipt = document.getElementById('receipt')
+        let receiptPreview = document.getElementById('receiptPreview')
+        let receiptImage = document.getElementById('receiptImage')
+        let removeReceipt = document.getElementById('removeReceipt')
+        let receiptStatus = document.getElementById('receiptStatus')
+        let receiptToken = document.getElementById('receiptToken')
+        let submitBtn = document.getElementById('submitBtn')
+
+
+        receipt.addEventListener('change', ()=>{
+            let file = receipt.files[0]
+            console.log(file)
+            if(!file) return
+            let formData = new FormData();
+            formData.append('receipt', file)
+            receiptStatus.innerText = 'درحال آپلود تصویر'
+            $.ajax({
+                url: api+'uploadReceiptImage',
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function(response){
+                    console.log(response)
+                    receiptStatus.innerText = 'رسید با موفقیت آپلود شد'
+                    receiptToken.value = response
+                    receiptPreview.classList.remove('hidden')
+                    receiptImage.src = imgPath + response
+                    submitBtn.disabled = false
+                },
+                error: function(){
+                    receiptToken.value = ''
+                    receiptStatus.innerText = 'خطا در آپلود رسید'
+                    receipt.value = ''
+                }
+            })
+        })
+
+        removeReceipt.addEventListener('click', ()=>{
+            $.ajax({
+                url: api+"removeReceiptImage",
+                type: "POST",
+                dataType: "json",
+                data: {
+                    receipt: receiptToken.value
+                },
+                success: function(response){
+                    console.log(response)
+                    receiptStatus.innerText = 'رسید با موفقیت حذف شد'
+                    receiptToken.value = ''
+                    receiptPreview.classList.add('hidden')
+                    receiptImage.src = ''
+                    receipt.value = ''
+                    submitBtn.disabled = true
+                },
+                error: function(){
+                    receiptStatus.innerText = 'خطا در حذف رسید'
+                }
+            })
+        })
+    </script>
+
 <div class="fixed w-full h-dvh top-0 right-0 z-9999999 bg-black/50 transition-all duration-300 flex justify-center items-center invisible opacity-0" id="loader">
     <div class="w-11/12 lg:w-1/3 p-5 rounded-xl bg-white flex flex-col items-center justify-center gap-4 lg:gap-8">
         <div class="size-16 rounded-full border-4 border-(--primary-text-color) border-t-4 border-t-white animate-spin"></div>
@@ -404,6 +489,44 @@
         } if(status === 'close'){
             document.getElementById('loader').classList.remove('invisible', 'opacity-0')
         }
+    }
+
+
+
+    // function submitForm(e){
+    //     document.querySelector('#checkoutForm').preventDefault()
+    //     if(document.getElementById('name').value !== '' && document.getElementById('family').value !== '' && document.getElementById('address').value !== '' && document.getElementById('receipt').value !== ''){
+    //         loader('open')
+    //         document.querySelector('#checkoutForm').submit()
+    //     }
+    // }
+    function submitForm(e) {
+
+        e.preventDefault();
+
+        if (document.getElementById('name').value.trim() === '') {
+            alert('لطفاً نام خود را وارد کنید');
+            return;
+        }
+
+        if (document.getElementById('family').value.trim() === '') {
+            alert('لطفاً نام خانوادگی خود را وارد کنید');
+            return;
+        }
+
+        if (document.getElementById('address').value.trim() === '') {
+            alert('لطفاً آدرس خود را وارد کنید');
+            return;
+        }
+
+        if (document.getElementById('receipt').value === '') {
+            alert('لطفاً تصویر رسید پرداخت را انتخاب کنید');
+            return;
+        }
+
+        loader('open');
+
+        document.querySelector('#checkoutForm').submit();
     }
 (() => {
     'use strict';
@@ -786,39 +909,33 @@
     // دریافت شهرهای استان
     // ==========================================
 
-    // if (
-    //     province &&
-    //     city &&
-    //     typeof window.$ !== 'undefined' &&
-    //     typeof window.api !== 'undefined'
-    // ) {
-        province.addEventListener('change', () => {
-            window.$.ajax({
-                url: api + 'cities',
-                type: 'POST',
-                dataType: 'json',
+    province.addEventListener('change', () => {
+        window.$.ajax({
+            url: api + 'cities',
+            type: 'POST',
+            dataType: 'json',
 
-                data: {
-                    provinceId: province.value
-                },
+            data: {
+                provinceId: province.value
+            },
 
-                success(response) {
-                    city.innerHTML = '<option value="">یک شهر انتخاب کنید</option>';
+            success(response) {
+                city.innerHTML = '<option value="">یک شهر انتخاب کنید</option>';
 
-                    (Array.isArray(response) ? response : []).forEach((cityModel) => {
-                        const option = document.createElement('option');
-                        option.value = cityModel.id;
-                        option.textContent = cityModel.title;
-                        city.append(option);
-                    });
-                },
+                (Array.isArray(response) ? response : []).forEach((cityModel) => {
+                    const option = document.createElement('option');
+                    option.value = cityModel.id;
+                    option.textContent = cityModel.title;
+                    city.append(option);
+                });
+            },
 
-                error() {
-                    console.error('دریافت فهرست شهرها انجام نشد.');
-                }
-            });
+            error() {
+                console.error('دریافت فهرست شهرها انجام نشد.');
+            }
         });
-    // }
+    });
+
 
     // ==========================================
     // کپی شماره کارت و شبا

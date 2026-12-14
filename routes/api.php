@@ -37,6 +37,8 @@ Route::get('/order/cancelAll/{user}', [OrdersController::class, 'cancelAll']);
 Route::get('/order/showItems/{order}', [OrdersController::class, 'showItems']);
 Route::get('/order/showItems/invoice/{order}', [OrdersController::class, 'showItemsInvoice']);
 Route::post('/order/acceptOrder', [OrdersController::class, 'acceptOrder']);
+Route::post('/uploadReceiptImage', [OrdersController::class, 'uploadReceiptImage']);
+Route::post('/removeReceiptImage', [OrdersController::class, 'removeReceiptImage']);
 
 Route::post('/uploadImage', [ProductController::class, 'uploadImage']);
 Route::get('/product/edit/{product}', [ProductController::class, 'edit']);

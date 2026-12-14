@@ -259,17 +259,19 @@ class OrdersController extends Controller
             . '_' . Str::uuid()
             . '.' . $receipt->getClientOriginalExtension();
 
-        $receiptPath = $receipt->storeAs(
-            'receipts',
-            $receiptName,
-            'public'
-        );
+        // $receiptPath = $receipt->storeAs(
+        //     'receipts',
+        //     $receiptName,
+        //     'public'
+        // );
 
-        if (!$receiptPath) {
-            return back()->withInput()->withErrors([
-                'receipt' => 'ذخیره فایل رسید انجام نشد. لطفاً دوباره تلاش کنید.',
-            ]);
-        }
+        $receiptPath = $request->receiptToken;
+
+        // if (!$receiptPath) {
+        //     return back()->withInput()->withErrors([
+        //         'receipt' => 'ذخیره فایل رسید انجام نشد. لطفاً دوباره تلاش کنید.',
+        //     ]);
+        // }
 
         $name = $request->input('name');
         $family = $request->input('family');
@@ -891,5 +893,16 @@ class OrdersController extends Controller
         $order->load('state');
 
         return response()->json($order);
+    }
+
+    public function uploadReceiptImage(Request $request){
+        $name = time()."_".$request->receipt->getClientOriginalName();
+        $path = $request->receipt->storeAs('receipt', $name, 'public');
+        return response()->json($path);
+    }
+    public function removeReceiptImage(Request $request){
+        $name = $request->receipt;
+        Storage::disk('public')->delete($name);
+        return response()->json('ok');
     }
 }
