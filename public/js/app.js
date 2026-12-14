@@ -1,5 +1,10 @@
 // ! toggle menu in dashboard with mr.olyafam
+let menu = document.getElementById('menu');
 let arrowDowns = document.querySelectorAll(".arrow-down");
+let desktopLogoBox = document.getElementById('desktopLogoBox')
+let mobileLogoBox = document.getElementById('mobileLogoBox')
+let desktopMenu = document.getElementById('desktopMenu')
+let mobileMenuList = document.getElementById('mobileMenuList')
 arrowDowns.forEach((arrowDown) => {
    arrowDown.addEventListener('click', () => {
       if (arrowDown.nextElementSibling.classList.contains('max-h-0')) {
@@ -20,7 +25,6 @@ arrowDowns.forEach((arrowDown) => {
    })
 })
 
-let menu = document.getElementById('menu');
 function responsive_menu(state) {
    if (state == 'open') {
       menu.classList.remove('opacity-0');
@@ -40,3 +44,6 @@ modals.forEach(modal => {
       modal.classList.add('opacity-0', 'invisible')
    }, 3000)
 })
+
+desktopMenu.classList.add(`max-h-[calc(100vh-${desktopLogoBox.clientHeight +'px'})]`)
+mobileMenuList.classList.add(`max-h-[calc(100vh-${mobileLogoBox.clientHeight +'px'})]`)
