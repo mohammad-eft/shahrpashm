@@ -209,7 +209,7 @@
                 </div>
 
                 {{-- Working Hours --}}
-                <div class="bg-white rounded-3xl border border-[#E4EDE7] shadow-sm p-6 lg:p-7">
+                <!-- <div class="bg-white rounded-3xl border border-[#E4EDE7] shadow-sm p-6 lg:p-7">
 
                     <div class="flex items-center gap-3 mb-5">
                         <div class="w-11 h-11 rounded-xl bg-[#FFF3DE] flex items-center justify-center">
@@ -250,10 +250,10 @@
                         خارج از ساعات کاری هم می‌تونی تیکت ثبت کنی؛ در اولین فرصت بررسی می‌شه.
                     </div>
 
-                </div>
+                </div> -->
 
                 {{-- Bottom Note --}}
-                <div class="rounded-2xl bg-[#1E3F34] p-5 flex items-center gap-3">
+                <!-- <div class="rounded-2xl bg-[#1E3F34] p-5 flex items-center gap-3">
                     <div class="w-10 h-10 shrink-0 rounded-xl bg-white/10 flex items-center justify-center">
                         <svg class="w-5 h-5 text-[#C5E5A8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -265,7 +265,7 @@
                         <p class="text-sm font-bold text-white">نیاز به راهنمایی داری؟</p>
                         <p class="text-xs text-[#C8DCCF] mt-1">ما برای پاسخ‌گویی به سوالاتت کنار تو هستیم.</p>
                     </div>
-                </div>
+                </div> -->
 
             </div>
 

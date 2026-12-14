@@ -21,8 +21,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('access' , function(User $user , $role){
-            return $user->hasRoles([$role]);
+        // Gate::define('access' , function(User $user , $role){
+        //     return $user->hasRoles([$role]);
+        // });
+        Gate::define('access',function(User $user ,$permision){
+            return $user->hasAccess([$permision]);
         });
     }
 }
