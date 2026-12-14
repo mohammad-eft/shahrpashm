@@ -47,7 +47,7 @@
         <div id="headerMenu" class="w-full bg-transparent transition-all duration-300">
             <section class="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 lg:px-12">
                 <!-- Mobile menu trigger -->
-                <button type="button" id="openHamburgerMenu" onclick="hamburger_menu('open')" aria-label="باز کردن منو" class="flex h-7 w-7 flex-col items-start justify-between lg:hidden">
+                <button type="button" id="openHamburgerMenu" onclick="hamburger_menu('open')" aria-label="باز کردن منو" class="flex h-5 sm:h-7 w-5 sm:w-7 flex-col items-start justify-between lg:hidden">
                     <span class="h-0.5 w-full rounded-full bg-[#1b4035]"></span>
                     <span class="h-0.5 w-full rounded-full bg-[#1b4035]"></span>
                     <span class="h-0.5 w-full rounded-full bg-[#1b4035]"></span>
@@ -55,7 +55,7 @@
 
                 <!-- Logo -->
                 <a href="{{ route('home') }}"
-                   class="flex h-22 w-42 shrink-0 items-center justify-center">
+                   class="flex h-18 md:h-22 w-32 md:w-42 shrink-0 items-center justify-center">
                 
                     <img
                         src="{{ asset('storage/' . $setting['logo']) }}"
@@ -106,11 +106,11 @@
                         </button>
                     </form>
                     <button type="button" class="flex size-9 items-center justify-center rounded-full transition hover:bg-white/50 md:hidden" onclick="search_pupup('open')" aria-label="جستجو">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-current"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="md:size-5 size-4 fill-current"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/></svg>
                     </button>
 
                     <div class="group relative block cursor-pointer" onclick="account_pupup('open')">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="size-6 fill-current"><path d="M304 128a80 80 0 1 0 -160 0 80 80 0 0 0 160 0zM96 128a128 128 0 1 1 256 0A128 128 0 0 1 96 128zM49.3 464H398.7c-8.9-63.3-63.3-112-129-112H178.3c-65.7 0-120.1 48.7-129 112zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="md:size-6 size-4 fill-current"><path d="M304 128a80 80 0 1 0 -160 0 80 80 0 0 0 160 0zM96 128a128 128 0 1 1 256 0A128 128 0 0 1 96 128zM49.3 464H398.7c-8.9-63.3-63.3-112-129-112H178.3c-65.7 0-120.1 48.7-129 112zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3z"/></svg>
                         <div id="account_pupup_item" class="invisible absolute left-0 top-8 z-[60] w-52 rounded-xl bg-white p-3 opacity-0 shadow-lg transition-all duration-300 group-hover:visible group-hover:opacity-100">
                             <a @if (!Auth::check()) href="{{ route('login') }}" @else href="{{ route('user.profile') }}" @endif class="flex w-full items-center gap-4 rounded-lg px-4 py-2 text-sm text-[#5b5c75] hover:bg-[#F9FAFC]">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-5 fill-current"><path d="M304 128a80 80 0 1 0 -160 0 80 80 0 1 0 160 0zM96 128a128 128 0 1 1 256 0A128 128 0 0 1 96 128zM49.3 464H398.7c-8.9-63.3-63.3-112-129-112H178.3c-65.7 0-120.1 48.7-129 112zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3z"/></svg>

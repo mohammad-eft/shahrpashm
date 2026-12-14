@@ -97,12 +97,12 @@
             <!-- Background Image -->
             <div class="absolute inset-0 -z-20">
                 <img src="{{ asset('storage/' . $setting['heroBanner']) }}" alt="محصولات پشمی شهر پشم"
-                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex">
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom ">
             </div>
-            <div class="absolute inset-0 -z-20">
+            <!-- <div class="absolute inset-0 -z-20">
                 <img {{-- src="hero_mobile.png" --}} src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
                     class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden">
-            </div>
+            </div> -->
 
             <!-- Gradient Overlay -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent">
