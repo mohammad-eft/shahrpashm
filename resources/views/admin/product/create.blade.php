@@ -1647,6 +1647,15 @@
                 document.getElementById('message').classList.add('invisible', 'opacity-0')
             }, 3000);
         }
+
+
+        function calculate(state) {
+            const count = document.getElementById('count');
+            if (!count) return;
+
+            if (state === '+') count.value = Number(count.value || 0) + 1;
+            if (state === '-' && Number(count.value) > 0) count.value = Number(count.value) - 1;
+        }
     </script>
 
     <script src="{{ url('js/attribute.js') }}"></script>
