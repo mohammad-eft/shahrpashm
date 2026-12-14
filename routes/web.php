@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DiscuntCodeController;
+use App\Http\Controllers\StaticUserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\AdminMiddleware;
@@ -268,4 +269,16 @@ Route::group([
     Route::get('/getRole/{role}','getRole')->name('getRole')->withoutMiddleware([AuthMiddleware::class]);
     Route::get('/get/role/users/{role}','getUsers')->name('getUsers')->withoutMiddleware([AuthMiddleware::class]);
     Route::get('/get/role/permisions/{role}','getpermisions')->name('getpermisions')->withoutMiddleware([AuthMiddleware::class]);
+});
+route::group([
+    'prefix'=>'staticUser',
+    'as'=>'staticUser.',
+    'controller'=>StaticUserController::class,
+],function(){
+    Route::get('/create','create')->name('create');
+    Route::post('/store','store')->name('store');
+    Route::get('/list','list')->name('list');
+    Route::get('/edit/{staticUser}','edit')->name('edit');
+    Route::post('/update/{staticUser}','update')->name('update');
+    Route::get('/delete/{staticUser}','delete')->name('delete');
 });

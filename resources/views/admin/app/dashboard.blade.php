@@ -163,6 +163,16 @@ text-[#FF0000]
                                     هزینه
                                     ارسال</a>
                             </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('staticUser.create') }}"
+                                    class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
+                            </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('staticUser.list') }}"
+                                    class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
