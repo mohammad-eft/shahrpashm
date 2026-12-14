@@ -51,7 +51,14 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(role::class, 'role_users');
     }
-
+    public function hasAccess($permission){
+        foreach ($this->roles as $role) {
+            if ($role->permisions()->whereIn('en_title', (array) $permission)->exists()) {
+                return true;
+            }
+        }
+        return false;
+    }
     public function hasRoles($role)
     {
         return $this->roles()->whereIn('en_title', $role)->exists();

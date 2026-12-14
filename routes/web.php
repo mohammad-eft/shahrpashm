@@ -20,8 +20,17 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\RolePermisionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ShippingRatesController;
-
-
+use App\Models\permision;
+use App\Models\role_permision;
+Route::get('/permisions',function(){
+    $permisions=permision::all();
+    foreach ($permisions as $permision) {
+        role_permision::create([
+            'role_id'=>1,
+            'permision_id'=>$permision->id,
+        ]);
+    }
+});
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
 Route::get('/login', [UserController::class, 'login'])->name('login');
