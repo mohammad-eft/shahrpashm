@@ -1573,6 +1573,20 @@
                                             name="show_in_home" value="1"
                                             id="show_in_home"><span></span><span></span></label>
                                 </div>
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                                    <span class="text-sm font-semibold text-[#465F56]">فعال بودن محصول</span>
+                                    <label for="is_active" class="pf-switch mb-0">
+                                        <input type="checkbox" name="is_active" value="1" id="is_active" @checked(old('is_active'))>
+                                        <span></span><span></span>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                                    <span class="text-sm font-semibold text-[#465F56]">محصول ویژه</span>
+                                    <label for="featured" class="pf-switch mb-0">
+                                        <input type="checkbox" name="featured" value="1" id="featured" @checked(old('featured'))>
+                                        <span></span><span></span>
+                                    </label>
+                                </div>
                                 <div class="mt-4"><label for="count">تعداد موجودی</label>
                                     <div class="flex items-center gap-2"><button type="button"
                                             class="flex size-10 flex-none items-center justify-center rounded-xl bg-[#4C6B62] text-lg text-white hover:bg-[#3B554D]"
@@ -3501,6 +3515,8 @@
                     document.getElementById('secondary_price').value = product.secondary_price ?? '';
                     document.getElementById('weight').value = product.weight ?? '';
                     document.getElementById('show_in_home').checked = !!Number(product.show_in_home);
+                    document.getElementById('featured').checked = !!Number(product.featured);
+                    document.getElementById('is_active').checked = !!Number(product.is_active);
                     const editor = document.getElementById('editor');
                     if (window.productEditor && typeof window.productEditor.value !== 'undefined') {
                         window.productEditor.value = product.description || '';

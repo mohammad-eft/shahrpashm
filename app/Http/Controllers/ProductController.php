@@ -816,7 +816,7 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        // return $request->all();
+        //  dd($request->all());
         // dd($request->all());
         // return $request->all();
         // $validated = $this->validateProductRequest($request, false);
@@ -839,6 +839,8 @@ class ProductController extends Controller
             'primary_price' => $request->primary_price ?? null,
             'secondary_price' => $request->secondary_price ?? null,
             'show_in_home' => $request->boolean('show_in_home'),
+            'is_active' => $request->is_active ?? 0,
+            'featured' => $request->featured ?? 0,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -1043,7 +1045,8 @@ class ProductController extends Controller
 
         // اگر count ارسال نشده باشد، مقدار قبلی حفظ می‌شود.
         $product->show_in_home = $request->boolean('show_in_home');
-
+            $product['is_active'] = $request->is_active ?? 0;
+            $product['featured'] = $request->featured ?? 0;
         $product->save();
 
         // جایگزینی دسته‌بندی‌ها
