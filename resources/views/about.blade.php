@@ -68,11 +68,11 @@
                 </h1>
 
                 <h2 class="mt-4 text-xl sm:text-2xl font-bold text-brand leading-relaxed">
-                    {{ $aboutUs->title }}
+                    {{ $aboutUs?->title ?? 'عنوان درباره ما' }}
                 </h2>
 
                 <p class="mt-6 text-sm sm:text-base leading-9 text-slate-600 text-justify whitespace-pre-line">
-                    {{ $aboutUs->description }}
+                    {{ $aboutUs?->description ?? 'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.' }}
                 </p>
 
                 <div class="mt-8 flex items-center gap-3">
@@ -89,12 +89,12 @@
 
                 <div class="relative rounded-[30px] overflow-hidden bg-softGreen p-3 sm:p-4 shadow-soft">
 
-                    @if($aboutUs->image)
+                    @if($aboutUs?->image)
 
                         <div class="relative overflow-hidden rounded-[22px] h-[300px] sm:h-[400px] lg:h-[460px]">
 
                             <img
-                                src="{{ asset('storage/' . $aboutUs->image) }}"
+                                src="{{ $aboutUs->image ? asset('storage/' . $aboutUs->image) : asset('storage/default.png')}}"
                                 alt="{{ $aboutUs->image_title }}"
                                 class="w-full h-full object-cover"
                             >
@@ -104,17 +104,15 @@
                             <!-- Image Text -->
                             <div class="absolute bottom-0 right-0 left-0 p-6 sm:p-8 text-white">
 
-                                @if($aboutUs->image_title)
-                                    <h3 class="text-xl sm:text-2xl font-extrabold leading-relaxed">
-                                        {{ $aboutUs->image_title }}
-                                    </h3>
-                                @endif
+                                
+                                <h3 class="text-xl sm:text-2xl font-extrabold leading-relaxed">
+                                    {{ $aboutUs?->image_title ?? 'عنوان تصویر ' }}
+                                </h3>
+                                
 
-                                @if($aboutUs->image_subtitle)
-                                    <p class="mt-2 text-sm sm:text-base text-white/90 leading-7">
-                                        {{ $aboutUs->image_subtitle }}
-                                    </p>
-                                @endif
+                                <p class="mt-2 text-sm sm:text-base text-white/90 leading-7">
+                                    {{ $aboutUs?->image_subtitle ?? 'زیرعنوان تصویر' }}
+                                </p>
 
                             </div>
 
