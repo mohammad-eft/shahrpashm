@@ -244,3 +244,18 @@ route::group([
     Route::post('/update/{brand}','update')->name('update');
     Route::get('/delete/{brand}','delete')->name('delete');
 });
+Route::group([
+    'prefix'=>'role',
+    'as'=>'role.',
+    'controller'=>RoleController::class,
+    'middleware'=>[AuthMiddleware::class],
+],function(){
+    Route::get('/create','create')->name('create');
+    Route::post('/store','store')->name('store');
+    Route::get('/list','list')->name('list');
+    Route::post('/update','update')->name('update');
+    Route::get('/delete/{role}','delete')->name('delete');
+    Route::get('/getRole/{role}','getRole')->name('getRole')->withoutMiddleware([AuthMiddleware::class]);
+    Route::get('/get/role/users/{role}','getUsers')->name('getUsers')->withoutMiddleware([AuthMiddleware::class]);
+    Route::get('/get/role/permisions/{role}','getpermisions')->name('getpermisions')->withoutMiddleware([AuthMiddleware::class]);
+});
