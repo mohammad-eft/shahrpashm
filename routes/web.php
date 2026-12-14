@@ -227,3 +227,20 @@ Route::group([
     Route::get('/list', 'list')->name('list')->withoutMiddleware([AuthMiddleware::class]);
     Route::get('/single/{pack}', 'single')->name('single')->withoutMiddleware([AuthMiddleware::class]);
 });
+
+
+
+route::group([
+    'prefix'=>'brand',
+    'as'=>'brand.',
+    'controller'=>BrandController::class,
+    'middleware'=>[AuthMiddleware::class],
+],function(){
+    Route::get('/create','create')->name('create');
+    Route::post('/store','store')->name('store');
+    Route::get('/list','list')->name('list');
+    Route::get('/single/{brand}','single')->name('single');
+    Route::get('/edit/{brand}','edit')->name('edit');
+    Route::post('/update/{brand}','update')->name('update');
+    Route::get('/delete/{brand}','delete')->name('delete');
+});
