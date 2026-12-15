@@ -7,6 +7,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CartsController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\PackController;
 use App\Http\Controllers\ShippingRatesController;
 
@@ -45,3 +46,6 @@ Route::get('/product/edit/{product}', [ProductController::class, 'edit']);
 Route::get('/findProduct/{product}', [ProductController::class, 'findProduct']);
 Route::get('/findPack/{pack}', [PackController::class, 'findPack']);
 Route::post('/cities', [CartsController::class, 'showCities']);
+
+Route::post('/contact/sendCode', [ContactUsController::class, 'sendCode']);
+Route::post('/contact/checkCode', [ContactUsController::class, 'checkCode']);
