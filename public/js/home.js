@@ -3,7 +3,10 @@ localProducts = JSON.parse(localStorage.getItem('products'))
 localPacks = JSON.parse(localStorage.getItem('packs'))
 orderBasket = document.getElementById('orderBasket')
 let totalCartQuantity = 0
+// در صفحه سبد، ردیف‌ها را cartPage.js خودش می‌سازد؛ این بخش فقط برای صفحات دیگر است
+const isCartPage = window.currentPage === 'cart'
 addToCartBtns.forEach(product => {
+    if (isCartPage) return
     if (localProducts) {
         localProducts.find(cartPro => {
             if (cartPro.id == (product.closest('.products') && product.closest('.products').dataset.productId)) {

@@ -200,7 +200,7 @@ function addToCart(btn) {
         dataType: 'json',
 
         success: function (response) {
-          
+
             const products = readCartProducts()
 
             const existing = products.find(product =>
@@ -294,7 +294,9 @@ function setCount(btn) {
     if (!container) return
     const parentItem = btn.closest('.parentItem')
     const productId = container.dataset.productId
-    const cartKey = getContainerCartKey(container)
+    // در صفحه سبد، کلید از خود ردیف خوانده می‌شود تا با کلید کنترل‌ها اشتباه نشود
+    const row = btn.closest('.cartPages')
+    const cartKey = (row && row.dataset.cartKey) || getContainerCartKey(container)
     if (!productId || !cartKey) return
 
     localProducts = readCartProducts()
@@ -336,11 +338,13 @@ function setCount(btn) {
     if (nextQuantity === 0) {
         localProducts = localProducts.filter(item => getProductCartKey(item) !== cartKey)
 
-        document.querySelectorAll('.addToCartBtns').forEach(button => {
-            if (getContainerCartKey(button) === cartKey) {
-                restoreProductAddButton(button)
-            }
-        })
+        if (window.currentPage !== 'cart') {
+            document.querySelectorAll('.addToCartBtns').forEach(button => {
+                if (getContainerCartKey(button) === cartKey) {
+                    restoreProductAddButton(button)
+                }
+            })
+        }
 
         if (window.currentPage === 'cart') {
             document.querySelectorAll('.cartPages').forEach(item => {
@@ -364,7 +368,18 @@ function setCount(btn) {
             parentItem.remove()
         }
     } else {
-        syncProductQuantityControls(product)
+        if (window.currentPage === 'cart') {
+            // در صفحه سبد فقط همین ردیف به‌روز می‌شود
+            const plus = btn.parentElement.querySelector('button[data-state="+"]')
+            if (plus) {
+                const reached = nextQuantity >= stock
+                plus.disabled = reached
+                plus.classList.toggle('cursor-no-drop', reached)
+                plus.classList.toggle('cursor-pointer', !reached)
+            }
+        } else {
+            syncProductQuantityControls(product)
+        }
     }
 
     localStorage.setItem('products', JSON.stringify(localProducts))

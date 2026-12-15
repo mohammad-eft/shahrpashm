@@ -109,7 +109,7 @@
             </div>
         </main>
         <script>
-            window.currentPage = 'cart'
+                window.currentPage = 'cart'
         </script>
 <script src="{{ asset('js/cartPage.js') }}"></script>
 @endsection

@@ -115,7 +115,7 @@
                     <h3 class="font-bold text-gray-800 text-sm sm:text-base">${escapeHtml(product.title || 'محصول')}</h3>
                     ${description ? `<p class="text-xs text-gray-500 mt-0.5 mb-2">${escapeHtml(description)}</p>` : ''}
                     ${featureHtml ? `<div class="flex flex-wrap items-center gap-2 text-xs text-indigo-700 mb-3">${featureHtml}</div>` : ''}
-                    <div class="w-full lg:w-1/4 p-2 flex gap-2 justify-center items-center rounded-xl addToCartBtns"
+                    <div class="w-full lg:w-1/4 p-2 flex gap-2 justify-center items-center rounded-xl bg-[#07563D] hover:bg-[#0B3F2F] transition-all duration-300 addToCartBtns"
                         data-product-id="${escapeHtml(product.id)}"
                         data-cart-key="${escapeHtml(key)}"
                         data-feature-value-id="${escapeHtml(product.feature_value_id || '')}"
@@ -188,7 +188,7 @@
         const discountEl = totalBlock.querySelector('#discountEl');
         const discountBlock = totalBlock.querySelector('.discountBlock');
 
-        if (totalPriceEl){
+        if (totalPriceEl) {
             totalPriceEl.innerText = formatPrice(totalPrice)
             totalPriceEl.dataset.price = totalPrice
         }
