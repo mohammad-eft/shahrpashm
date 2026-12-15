@@ -1870,5 +1870,76 @@
     {{-- <script src="{{ url('js/packageForm.js') }}"></script> --}}
     <script src="{{ url('js/productTree.js') }}"></script>
 
+    {{-- محدودیت قیمت‌ها به حداکثر BIGINT در MySQL؛ محصول ساده و تمام تنوع‌ها --}}
+    <script>
+        (function () {
+            const MAX_BIGINT = '9223372036854775807';
+            const MAX_BIGINT_NUMBER = Number(MAX_BIGINT);
+
+            const isPriceInput = input => input &&
+                input.tagName === 'INPUT' &&
+                input.type === 'number' &&
+                (
+                    input.name === 'primary_price' ||
+                    input.name === 'secondary_price' ||
+                    /\[original_price\]$/.test(input.name) ||
+                    /\[special_price\]$/.test(input.name)
+                );
+
+            function exceedsBigInt(value) {
+                if (!value) return false;
+
+                const number = Number(value);
+                if (!Number.isFinite(number)) return true;
+                if (number > MAX_BIGINT_NUMBER) return true;
+
+                // مقایسه دقیق برای اعداد صحیح، بدون خطای دقت Number
+                if (/^\d+$/.test(value)) {
+                    const normalized = value.replace(/^0+(?=\d)/, '');
+                    return normalized.length > MAX_BIGINT.length ||
+                        (normalized.length === MAX_BIGINT.length && normalized > MAX_BIGINT);
+                }
+
+                return false;
+            }
+
+            function limitPrice(input) {
+                if (!isPriceInput(input)) return;
+
+                input.max = MAX_BIGINT;
+
+                if (exceedsBigInt(input.value)) {
+                    input.value = MAX_BIGINT;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+
+            document.addEventListener('input', event => {
+                limitPrice(event.target);
+            });
+
+            document.addEventListener('change', event => {
+                limitPrice(event.target);
+            });
+
+            document.addEventListener('submit', event => {
+                const form = event.target;
+                if (!form || !form.querySelectorAll) return;
+
+                const priceInputs = [...form.querySelectorAll('input')].filter(isPriceInput);
+                priceInputs.forEach(input => {
+                    if (exceedsBigInt(input.value)) {
+                        input.value = MAX_BIGINT;
+                    }
+                });
+            }, true);
+
+            document.querySelectorAll('input').forEach(input => {
+                if (isPriceInput(input)) input.max = MAX_BIGINT;
+            });
+        })();
+    </script>
+
+
 
 @endsection

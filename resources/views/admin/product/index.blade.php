@@ -3927,6 +3927,83 @@
             }
         </script>
 
+    {{-- محدودیت حداکثر مقدار BIGINT فقط برای قیمت و تخفیف در فرم ویرایش --}}
+    <script>
+        (function () {
+            const MAX_BIGINT = '9223372036854775807';
+            const form = document.getElementById('editForm');
+            if (!form) return;
+
+            function isPriceInput(input) {
+                if (!input || input.tagName !== 'INPUT' || input.type !== 'number') return false;
+
+                return input.name === 'primary_price' ||
+                    input.name === 'secondary_price' ||
+                    /\[(original_price|special_price)\]$/.test(input.name) ||
+                    input.classList.contains('package-primary-price') ||
+                    input.classList.contains('package-secondary-price');
+            }
+
+            function exceedsBigInt(value) {
+                const normalized = String(value).trim();
+                if (!normalized) return false;
+
+                // مقایسه دقیق رشته‌ای برای اعداد صحیح، بدون خطای دقت Number
+                if (/^\d+$/.test(normalized)) {
+                    const digits = normalized.replace(/^0+(?=\d)/, '');
+                    return digits.length > MAX_BIGINT.length ||
+                        (digits.length === MAX_BIGINT.length && digits > MAX_BIGINT);
+                }
+
+                // پشتیبانی از ورودی‌هایی که به شکل علمی وارد شده‌اند
+                const numericValue = Number(normalized);
+                return Number.isFinite(numericValue) && numericValue > Number(MAX_BIGINT);
+            }
+
+            function applyLimit(input) {
+                if (!isPriceInput(input)) return;
+                input.setAttribute('max', MAX_BIGINT);
+
+                if (exceedsBigInt(input.value)) {
+                    input.value = MAX_BIGINT;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+
+            form.querySelectorAll('input[type="number"]').forEach(applyLimit);
+
+            form.addEventListener('input', function (event) {
+                applyLimit(event.target);
+            });
+
+            form.addEventListener('change', function (event) {
+                applyLimit(event.target);
+            });
+
+            form.addEventListener('submit', function (event) {
+                const priceInputs = [...form.querySelectorAll('input[type="number"]')].filter(isPriceInput);
+                priceInputs.forEach(applyLimit);
+
+                if (priceInputs.some(input => exceedsBigInt(input.value))) {
+                    event.preventDefault();
+                }
+            });
+
+            // فیلدهای قیمت محصول متغیر به‌صورت پویا ساخته می‌شوند.
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    mutation.addedNodes.forEach(function (node) {
+                        if (node.nodeType !== 1) return;
+                        if (node.matches?.('input[type="number"]')) applyLimit(node);
+                        node.querySelectorAll?.('input[type="number"]').forEach(applyLimit);
+                    });
+                });
+            });
+
+            observer.observe(form, { childList: true, subtree: true });
+        })();
+    </script>
+
     <script src="{{ asset('js/checkAll.js') }}"></script>
 
 @endsection

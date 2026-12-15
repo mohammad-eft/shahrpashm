@@ -55,7 +55,7 @@
                 </div>
             </div>
         </div>
-
+{{--
         <!-- ==================== بنر دوم (Second Ads) ==================== -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
@@ -251,7 +251,7 @@
                 </div>
             </div>
         </div>
-
+--}}
         <!-- ==================== دکمه‌های عملیات ==================== -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 bg-white rounded-xl shadow-sm border border-gray-200 p-4 sticky bottom-4">
             <button type="reset"

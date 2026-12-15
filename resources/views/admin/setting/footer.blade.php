@@ -113,7 +113,7 @@
                     </div>
                 </div>
 
-                @php
+                <!-- @php
                 $servicesItems = json_decode($footerServices->meta_value ?? '[]', true) ?: [
                 ['title' => 'فوتوکپی و پرینت', 'url' => '#'],
                 ['title' => 'اجاره بیلبورد', 'url' => '#'],
@@ -122,12 +122,12 @@
                 ['title' => 'سفارش تابلو خطاطی', 'url' => '#'],
                 ['title' => 'چاپ طرح روی ماگ', 'url' => '#'],
                 ];
-                @endphp
+                @endphp -->
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">آیتم‌های لیست</label>
                     <div id="services-items" class="space-y-2">
-                        @foreach ($servicesItems as $index => $item)
+                        <!-- @foreach ($servicesItems as $index => $item)
                         <div class="flex gap-2 items-center item-row">
                             <span class="w-6 h-6 rounded-md bg-gray-100 text-gray-500 text-xs flex items-center justify-center shrink-0 drag-handle cursor-grab">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -147,7 +147,7 @@
                                 </svg>
                             </button>
                         </div>
-                        @endforeach
+                        @endforeach -->
                     </div>
                     <input type="hidden" name="footerServices" id="footerServicesInput">
                 </div>
@@ -185,7 +185,7 @@
                     </div>
                 </div>
 
-                @php
+                <!-- @php
                 $categoriesItems = json_decode($footerCategories->meta_value ?? '[]', true) ?: [
                 ['title' => 'چاپ روی پارچه', 'url' => '#'],
                 ['title' => 'تابلو', 'url' => '#'],
@@ -196,12 +196,12 @@
                 ['title' => 'چاپ', 'url' => '#'],
                 ['title' => 'تجهیزات تبلیغاتی', 'url' => '#'],
                 ];
-                @endphp
+                @endphp -->
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">آیتم‌های لیست</label>
                     <div id="categories-items" class="space-y-2">
-                        @foreach ($categoriesItems as $index => $item)
+                        <!-- @foreach ($categoriesItems as $index => $item)
                         <div class="flex gap-2 items-center item-row">
                             <span class="w-6 h-6 rounded-md bg-gray-100 text-gray-500 text-xs flex items-center justify-center shrink-0 drag-handle cursor-grab">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -221,7 +221,7 @@
                                 </svg>
                             </button>
                         </div>
-                        @endforeach
+                        @endforeach -->
                     </div>
                     <input type="hidden" name="footerCategories" id="footerCategoriesInput">
                 </div>
@@ -443,7 +443,7 @@
 
 
         <!-- ==================== پایین فوتر ==================== -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="border-b border-gray-100 bg-gradient-to-l from-gray-50 to-transparent px-6 py-4">
                 <h2 class="text-base md:text-lg font-semibold text-gray-800 flex items-center gap-2">
                     <span class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
@@ -497,7 +497,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- ==================== دکمه‌های عملیات ==================== -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sticky bottom-4 z-20 backdrop-blur">
@@ -519,32 +519,103 @@
 
 <script>
     /* ---------- افزودن آیتم جدید ---------- */
+    // function addItem(type) {
+    //     const container = document.getElementById(type + '-items');
+    //     const color = type === 'services' ? 'emerald' : 'amber';
+
+    //     const row = document.createElement('div');
+    //     row.className = 'flex gap-2 items-center item-row';
+    //     row.innerHTML = `
+    //         <span class="w-6 h-6 rounded-md bg-gray-100 text-gray-500 text-xs flex items-center justify-center shrink-0 drag-handle cursor-grab">
+    //             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    //                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"/>
+    //             </svg>
+    //         </span>
+    //         <input type="text" placeholder="عنوان" data-field="title"
+    //             class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+    //         <input type="text" placeholder="لینک" value="#" dir="ltr" data-field="url"
+    //             class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+    //         <button type="button" onclick="removeItem(this)"
+    //             class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition flex items-center justify-center shrink-0">
+    //             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    //                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+    //             </svg>
+    //         </button>
+    //     `;
+    //     container.appendChild(row);
+    // }
     function addItem(type) {
         const container = document.getElementById(type + '-items');
         const color = type === 'services' ? 'emerald' : 'amber';
 
         const row = document.createElement('div');
         row.className = 'flex gap-2 items-center item-row';
+
         row.innerHTML = `
             <span class="w-6 h-6 rounded-md bg-gray-100 text-gray-500 text-xs flex items-center justify-center shrink-0 drag-handle cursor-grab">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"/>
                 </svg>
             </span>
-            <input type="text" placeholder="عنوان" data-field="title"
-                class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
-            <input type="text" placeholder="لینک" value="#" dir="ltr" data-field="url"
-                class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+
+            ${
+                type === 'categories'
+                    ? `
+                        <select data-field="title"
+                            class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+                            @foreach ($categories as $category)
+                                @if($category->id != 1)
+                                    <option value="{{ $category->title }}"
+                                        data-id="{{ $category->id }}">
+                                        {{ $category->title }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </select>
+
+                        <input type="text"
+                            placeholder="لینک"
+                            dir="ltr"
+                            data-field="url"
+                            class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+                    `
+                    : `
+                        <input type="text" placeholder="عنوان" data-field="title"
+                            class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+
+                        <input type="text" placeholder="لینک" value="#" dir="ltr" data-field="url"
+                            class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-gray-50/50 focus:bg-white focus:border-${color}-500 focus:ring-2 focus:ring-${color}-100 outline-none transition text-sm">
+                    `
+            }
+
             <button type="button" onclick="removeItem(this)"
                 class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 01-1 1v3M4 7h16"/>
                 </svg>
             </button>
         `;
+
+        if (type === 'categories') {
+            const select = row.querySelector('select');
+            const urlInput = row.querySelector('[data-field="url"]');
+
+            function updateCategoryUrl() {
+                const categoryId = select.options[select.selectedIndex].dataset.id;
+
+                urlInput.value = categoryId
+                    ? `/category/relatedProducts/${categoryId}`
+                    : '#';
+            }
+
+            select.addEventListener('change', updateCategoryUrl);
+
+            // تنظیم خودکار لینک دسته‌بندی اولیه
+            updateCategoryUrl();
+        }
+
         container.appendChild(row);
     }
-
     /* ---------- حذف آیتم ---------- */
     function removeItem(btn) {
         btn.closest('.item-row').remove();
