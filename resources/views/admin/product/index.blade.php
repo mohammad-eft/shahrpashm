@@ -11,6 +11,78 @@
         }
     </style>
 
+    <div id="deleteAllMessage"
+    class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+        w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+        flex items-center gap-3 px-4 py-3
+        rounded-2xl bg-white border border-emerald-100
+        shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+        transition-all duration-500
+        @if (!session('deleteAllMessage')) invisible opacity-0 -translate-y-4 @endif">
+
+    <div
+        class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+            flex items-center justify-center text-emerald-600">
+        <!-- <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg> -->
+        !
+    </div>
+
+    <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-gray-800">
+            {{ session('deleteAllMessage') }}
+        </p>
+        
+    </div>
+
+    <button type="button"
+        onclick="this.closest('#deleteAllMessage').classList.add('invisible','opacity-0','-translate-y-4')"
+        class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+            text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+</div>
+<div id="deleteAllSuccess"
+    class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+        w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+        flex items-center gap-3 px-4 py-3
+        rounded-2xl bg-white border border-emerald-100
+        shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+        transition-all duration-500
+        @if (!session('deleteAllSuccess')) invisible opacity-0 -translate-y-4 @endif">
+
+    <div
+        class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+            flex items-center justify-center text-emerald-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+    </div>
+
+    <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-gray-800">
+            {{ session('deleteAllSuccess') }}
+        </p>
+        
+    </div>
+
+    <button type="button"
+        onclick="this.closest('#deleteAllSuccess').classList.add('invisible','opacity-0','-translate-y-4')"
+        class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+            text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+</div>
+
     @if (session('message'))
         <div
             class="modal py-5 px-8 rounded-lg shadow-lg bg-slate-100 fixed top-10 right-10 z-5 flex justify-center items-center transition-all duration-300">
@@ -48,14 +120,14 @@
                 </label>
 
                 {{-- حذف گروهی در نسخه فعلی فرم و مسیر فعال ندارد؛ دکمه عمداً غیرفعال است. --}}
-                <button type="submit" disabled
-                    class="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-slate-200 px-3 py-2 text-xs font-medium text-slate-400"
+                <button type="submit"
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-red-200 px-3 py-2 text-xs font-medium text-red-400"
                     id="deleteAllBtn">
                     <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 448 512" aria-hidden="true">
                         <path fill="currentColor"
                             d="M170.5 51.6L151.5 80h145l-19-28.4c-1.5-2.2-4-3.6-6.7-3.6H177.1c-2.7 0-5.2 1.3-6.7 3.6zm147-26.6L354.2 80H368h48 8c13.3 0 24 10.7 24 24s-10.7 24-24 24h-8V432c0 44.2-35.8 80-80 80H112c-44.2 0-80-35.8-80-80V128H24c-13.3 0-24-10.7-24-24S10.7 80 24 80h8H80 93.8l36.7-55.1C140.9 9.4 158.4 0 177.1 0h93.7c18.7 0 36.2 9.4 46.6 24.9zM80 128V432c0 17.7 14.3 32 32 32H336c17.7 0 32-14.3 32-32V128H80z" />
                     </svg>
-                    حذف انتخاب‌شده‌ها
+                   
                 </button>
             </div>
 
@@ -3632,6 +3704,23 @@
     {{-- ============================================== --}}
     {{-- قالب ویژگی --}}
     {{-- ============================================== --}}
+    <script>
+            const deleteAllMessage = document.getElementById('deleteAllMessage')
+
+            if (deleteAllMessage && !deleteAllMessage.classList.contains('invisible')) {
+                setTimeout(() => {
+                    deleteAllMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
+                }, 3000)
+            }
+        
+            const deleteAllSuccess = document.getElementById('deleteAllSuccess')
+
+            if (deleteAllSuccess && !deleteAllSuccess.classList.contains('invisible')) {
+                setTimeout(() => {
+                    deleteAllSuccess.classList.add('invisible', 'opacity-0', '-translate-y-4')
+                }, 3000)
+            }
+        </script>
 
     <script src="{{ asset('js/checkAll.js') }}"></script>
 

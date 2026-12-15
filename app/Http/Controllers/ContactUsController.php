@@ -78,11 +78,14 @@ class ContactUsController extends Controller
     }
     public function deleteAll(Request $request)
     {
+        if(!isset($request->allContactUs)){
+            return redirect()->back()->with('message', 'هیچ موردی برای حذف وجود ندارد');
+        }
         foreach($request->allContactUs as $contactUs){
             $contactUs = contactUs::find($contactUs);
         }
         $contactUs->delete();
-        return redirect()->back();
+        return redirect()->back()->with('success', 'همه موارد انتخاب شده حذف شدند');
     }
     public function sendCode(Request $request){
         $phoneNumber = $request->input('phoneNumber');

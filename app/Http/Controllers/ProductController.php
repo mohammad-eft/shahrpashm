@@ -1260,6 +1260,8 @@ class ProductController extends Controller
 
     public function deleteAll(Request $request)
     {
+        if(!isset($request->products))
+            return redirect()->back()->with('deleteAllMessage', 'هیچ آیتمی برای حذف وجود ندارد');
         $validated = $request->validate([
             'products' => ['required', 'array', 'min:1'],
             'products.*' => [
@@ -1295,7 +1297,7 @@ class ProductController extends Controller
 
         return redirect()
             ->back()
-            ->with('message', 'محصولات انتخاب‌شده با موفقیت حذف شدند.');
+            ->with('deleteAllSuccess', 'محصولات انتخاب‌شده با موفقیت حذف شدند.');
     }
 
     /*

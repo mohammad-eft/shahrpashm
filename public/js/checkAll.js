@@ -1,34 +1,28 @@
-function checkAll(){
-    let rows = document.querySelectorAll('.check')
-    let all = document.getElementById('all')
-    if (all.checked) {
-        rows.forEach((row)=>{
-            row.checked = true
-        })
-    }
-    if (!all.checked) {
-        rows.forEach((row)=>{
-            row.checked = false
-        })
-    }
+function checkAll() {
+    const rows = document.querySelectorAll('.check');
+    const all = document.getElementById('all');
+
+    if (!all) return;
+
+    rows.forEach(row => {
+        row.checked = all.checked;
+    });
 }
 
-let rows = document.querySelectorAll('.check')
-let all = document.getElementById('all')
-let checkAllFlag = true
-rows.forEach((row)=>{
-    row.addEventListener('click', ()=>{
-        if (!row.checked) {
-            all.checked = false
-            checkAllFlag = false
-        }
-        rows.forEach((item)=>{
-            if (!item.checked) {
-                checkAllFlag = false
-            }
-        })
-        if (checkAllFlag) {
-            all.checked = true
-        }
-    })
-})
+document.addEventListener('DOMContentLoaded', () => {
+    const rows = document.querySelectorAll('.check');
+    const all = document.getElementById('all');
+
+    if (!all) return;
+
+    // رویداد چک‌باکس "همه"
+    all.addEventListener('change', checkAll);
+
+    // رویداد تک‌تک چک‌باکس‌ها
+    rows.forEach(row => {
+        row.addEventListener('change', () => {
+            const allChecked = [...rows].every(item => item.checked);
+            all.checked = allChecked;
+        });
+    });
+});
