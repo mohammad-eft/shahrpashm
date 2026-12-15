@@ -12,6 +12,7 @@ use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\checkAccess;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\AboutUsController;
+use App\Http\Controllers\FavoriteProductController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\PackController;
@@ -281,4 +282,13 @@ route::group([
     Route::get('/edit/{staticUser}','edit')->name('edit');
     Route::post('/update/{staticUser}','update')->name('update');
     Route::get('/delete/{staticUser}','delete')->name('delete');
+});
+route::group([
+    'prefix'=>'favoriteProduct',
+    'as'=>'favoriteProduct.',
+    'controller'=>FavoriteProductController::class,
+],function(){
+    Route::get('/add/{product}','add')->name('add');
+    Route::get('/remove/{product}','remove')->name('remove');
+    Route::get('/list','list')->name('list');
 });

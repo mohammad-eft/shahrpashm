@@ -81,10 +81,40 @@
 
                 <!-- product info -->
                 <div class="w-full lg:w-1/2 xl:w-7/12">
-                    <h1
-                            class="text-base xl:text-3xl text-(--primary-text-color) font-bold mt-3 mb-2 pointer-events-none px-2 lg:px-0">
-                        {{ $product->title }}
-                    </h1>
+                    <div class='flex gap-10 items-center text-center'>
+                        <h1
+                                class="text-base xl:text-3xl text-(--primary-text-color) font-bold mt-3 mb-2 pointer-events-none px-2 lg:px-0">
+                            {{ $product->title }}
+                        </h1>
+
+                        @php
+                            $isFavorite = in_array($product->id, $favoriteProductIds ?? []);
+                        @endphp
+
+                        <button
+                            type="button"
+                            class="lg:hidden favorite-btn inline-flex items-center justify-center mt-2 mx-2 lg:mx-0 p-2 rounded-full border border-[#D5DFE4] bg-white transition hover:bg-[#FBF6EF] disabled:opacity-60"
+                            data-favorited="{{ $isFavorite ? '1' : '0' }}"
+                            data-add-url="{{ route('favoriteProduct.add', $product->id) }}"
+                            data-remove-url="{{ route('favoriteProduct.remove', $product->id) }}"
+                            aria-pressed="{{ $isFavorite ? 'true' : 'false' }}"
+                            aria-label="{{ $isFavorite ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول' }}"
+                            title="{{ $isFavorite ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول' }}"
+                        >
+                            <svg
+                                class="favorite-icon size-5 {{ $isFavorite ? 'text-red-500' : 'text-gray-500' }}"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="{{ $isFavorite ? 'currentColor' : 'none' }}"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                        </button>
+                    </div>
+
 
 
 
@@ -187,7 +217,36 @@
                 <div class="hidden lg:block lg:w-1/2 xl:w-5/12">
                     <div class="sticky top-10">
                         <div class="bg-[#FBF6EF] rounded-2xl p-5 text-(--primary-text-color) border border-[#D5DFE4] shadow-[0_8px_24px_rgba(76,107,98,0.10)]">
-                            <h3 class="pb-2 font-medium">فروشنده</h3>
+                            <div class='w-full flex justify-between text-center items-center'>
+                                <h3 class="pb-2 font-medium">فروشنده</h3>
+                        @php
+                            $isFavorite = in_array($product->id, $favoriteProductIds ?? []);
+                        @endphp
+
+                        <button
+                            type="button"
+                            class="favorite-btn inline-flex items-center justify-center mt-2 mx-2 lg:mx-0 p-2 rounded-full border border-[#D5DFE4] bg-white transition hover:bg-[#FBF6EF] disabled:opacity-60"
+                            data-favorited="{{ $isFavorite ? '1' : '0' }}"
+                            data-add-url="{{ route('favoriteProduct.add', $product->id) }}"
+                            data-remove-url="{{ route('favoriteProduct.remove', $product->id) }}"
+                            aria-pressed="{{ $isFavorite ? 'true' : 'false' }}"
+                            aria-label="{{ $isFavorite ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول' }}"
+                            title="{{ $isFavorite ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول' }}"
+                        >
+                            <svg
+                                class="favorite-icon size-5 {{ $isFavorite ? 'text-red-500' : 'text-gray-500' }}"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="{{ $isFavorite ? 'currentColor' : 'none' }}"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+                        </button>
+
+                            </div>
 
                             <div class="flex flex-row items-start gap-4 py-4 border-b border-(--border-color)">
                                 <div class="size-6 rounded-full bg-g mt-[5px]"></div>
@@ -985,6 +1044,76 @@
             });
         })();
     </script>
+    <script>
+        // ---------- پسندیده‌ها ----------
+        document.addEventListener('click', function (event) {
+            const button = event.target.closest('.favorite-btn');
+
+            if (!button || button.disabled) return;
+
+            const isFavorite = button.dataset.favorited === '1';
+            const url = isFavorite ? button.dataset.removeUrl : button.dataset.addUrl;
+            const icon = button.querySelector('.favorite-icon');
+
+            if (!url || !icon) return;
+
+            const previousIcon = icon.innerHTML;
+            button.disabled = true;
+
+            icon.innerHTML = `
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"></circle>
+                <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+            `;
+            icon.classList.add('animate-spin');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
+
+                success: function (response) {
+                    if (response.success) {
+                        const newState = !isFavorite;
+                        const label = newState ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول';
+
+                        // هر دو دکمه‌ی دسکتاپ و موبایل را هم‌زمان به‌روزرسانی کن
+                        document.querySelectorAll('.favorite-btn').forEach(favoriteButton => {
+                            favoriteButton.dataset.favorited = newState ? '1' : '0';
+                            favoriteButton.setAttribute('aria-pressed', newState ? 'true' : 'false');
+                            favoriteButton.setAttribute('aria-label', label);
+                            favoriteButton.setAttribute('title', label);
+
+                            const favoriteIcon = favoriteButton.querySelector('.favorite-icon');
+                            if (!favoriteIcon) return;
+
+                            favoriteIcon.innerHTML = `
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            `;
+
+                            favoriteIcon.setAttribute('fill', newState ? 'currentColor' : 'none');
+                            favoriteIcon.classList.toggle('text-red-500', newState);
+                            favoriteIcon.classList.toggle('text-gray-500', !newState);
+                        });
+                    } else {
+                        icon.innerHTML = previousIcon;
+                        alert(response.message || 'عملیات انجام نشد.');
+                    }
+                },
+
+                error: function (xhr) {
+                    icon.innerHTML = previousIcon;
+                    alert(xhr.responseJSON?.message || 'خطا در ثبت علاقه‌مندی');
+                },
+
+                complete: function () {
+                    icon.classList.remove('animate-spin');
+                    button.disabled = false;
+                }
+            });
+        });
+    </script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
