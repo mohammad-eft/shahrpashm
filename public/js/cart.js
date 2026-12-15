@@ -1,3 +1,21 @@
+// آیتم‌هایی که قبلاً با قیمت صفر وارد سبد شده‌اند حذف می‌شوند
+;(function purgeZeroPriceItems() {
+    try {
+        const list = JSON.parse(localStorage.getItem('products') || '[]')
+        if (!Array.isArray(list)) return
+
+        const clean = list.filter(item => {
+            const special = Number(item.secondary_price || 0)
+            const price = special > 0 ? special : Number(item.primary_price || 0)
+            return price > 0
+        })
+
+        if (clean.length !== list.length) {
+            localStorage.setItem('products', JSON.stringify(clean))
+        }
+    } catch (error) {}
+})()
+
 let totalPriceEl = document.getElementById('totalPriceEl')
 let discountEl = document.getElementById('discountEl')
 let addPackToCartBtn = document.getElementById('addPackToCartBtn')
@@ -92,21 +110,35 @@ function renderProductQuantityControl(container, product) {
     `
 }
 
+// قیمت صفر (یا ثبت‌نشده) = غیرقابل خرید
+function containerHasNoPrice(container) {
+    if (container.dataset.noPrice === '1') return true
+
+    const original = container.dataset.originalPrice
+    const special = container.dataset.specialPrice
+    const hasPriceData = (original !== undefined && original !== '') || (special !== undefined && special !== '')
+
+    return hasPriceData && !(Number(special || 0) > 0 || Number(original || 0) > 0)
+}
+
 function restoreProductAddButton(container) {
     if (!container) return
 
     const cartKey = container.dataset.cartKey || ''
     const stock = Number(container.dataset.count || 0)
-    const unavailable = stock < 1
+    const outOfStock = stock < 1
+    const noPrice = !outOfStock && containerHasNoPrice(container)
+    const unavailable = outOfStock || noPrice
+    const unavailableText = outOfStock ? 'ناموجود' : 'جهت استعلام قیمت'
 
     container.innerHTML = `
         <button type="button"
             ${unavailable ? 'disabled' : 'onclick="addToCart(this)"'}
-            aria-label="${unavailable ? 'ناموجود' : 'افزودن به سبد خرید'}"
-            title="${unavailable ? 'ناموجود' : 'افزودن به سبد خرید'}"
-            class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
+            aria-label="${unavailable ? unavailableText : 'افزودن به سبد خرید'}"
+            title="${unavailable ? unavailableText : 'افزودن به سبد خرید'}"
+            class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer ${unavailable ? 'opacity-50 !cursor-not-allowed' : ''}">
 
-           <span class="font-bold">افزودن به سبد خرید</span>
+           <span class="font-bold">${unavailable ? unavailableText : 'افزودن به سبد خرید'}</span>
 
                                        <!-- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
                                             viewBox="0 0 24 24">
@@ -185,6 +217,15 @@ function addToCart(btn) {
     const specialPrice = container.dataset.specialPrice !== undefined && container.dataset.specialPrice !== ''
         ? Number(container.dataset.specialPrice)
         : null
+
+    // قیمت صفر: افزودن به سبد ممنوع است
+    if (containerHasNoPrice(container)) {
+        btn.disabled = true
+        btn.removeAttribute('onclick')
+        btn.classList.add('opacity-50', 'cursor-not-allowed')
+        btn.innerHTML = '<span class="text-xs font-bold">جهت استعلام قیمت</span>'
+        return
+    }
     const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''
         ? Number(container.dataset.weight)
         : null
@@ -226,6 +267,13 @@ function addToCart(btn) {
                 // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
                 if (selectedWeight !== null) response.weight = selectedWeight
                 response.weight = Number(response.weight || 0)
+
+                // قیمت نهایی صفر یا نامشخص: به سبد اضافه نشود
+                if (getProductPrice(response) <= 0) {
+                    container.dataset.noPrice = '1'
+                    restoreProductAddButton(container)
+                    return
+                }
 
                 const stock = Number(response.count || 0)
                 const currentQuantity = Number(existing?.quantity || 0)

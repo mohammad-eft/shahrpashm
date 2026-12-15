@@ -579,7 +579,7 @@
                                 data-original-price="{{ $product->primary_price }}"
                                 data-special-price="{{ $product->secondary_price }}">
 
-                                @if ($product->count > 0)
+                                @if ($product->count > 0 && (float) $displayFinalPrice > 0)
                                     <button type="button" onclick="addToCart(this)"
                                         class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
 
@@ -591,6 +591,15 @@
                                             <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6" />
 
                                         </svg> --}}
+
+                                    </button>
+                                @elseif ($product->count > 0)
+                                    {{-- قیمت صفر یا ثبت‌نشده: افزودن به سبد ممنوع --}}
+                                    <button type="button"
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-500 cursor-not-allowed"
+                                        disabled>
+
+                                        جهت استعلام قیمت
 
                                     </button>
                                 @else
