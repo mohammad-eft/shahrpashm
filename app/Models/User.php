@@ -82,4 +82,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(address::class);
     }
+    public function favoriteProducts(){
+        return $this->belongsToMany(product::class,'favorite_products','user_id','product_id');
+    }
 }

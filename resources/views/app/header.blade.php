@@ -124,23 +124,24 @@
                             @endif
                         </div>
                     </div>
-
-                    <div class="relative">
-                        <button type="button" class="relative block cursor-pointer" id="orderBasket" aria-label="سبد خرید">
-                            <svg class="h-6 w-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7H7.312"/>
-                            </svg>
-                            <span class="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-rose-400 text-[9px] text-white"></span>
-                        </button>
-                        <div class="invisible absolute left-0 top-full z-[60] w-80 opacity-0 transition-all duration-300 hover:visible hover:opacity-100">
-                            <div class="translate-y-2.5 rounded-xl border border-gray-200 bg-white pb-1.5 pl-0.5 pr-3 pt-3 shadow-lg">
-                                <div class="parentHeaderCarts flex max-h-[300px] w-full flex-col gap-2 overflow-y-auto pl-3" style="scrollbar-width: thin;"></div>
-                                <div class="mt-1.5 hidden w-full text-end" id="cartLink">
-                                    <a href="{{ route('cart.list') }}" class="pl-2.5 text-sm font-bold text-blue-500">مشاهده سبد خرید</a>
+                    @if(!Route::is('checkout'))
+                        <div class="relative">
+                            <button type="button" class="relative block cursor-pointer" id="orderBasket" aria-label="سبد خرید">
+                                <svg class="h-6 w-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7H7.312"/>
+                                </svg>
+                                <span class="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-rose-400 text-[9px] text-white"></span>
+                            </button>
+                            <div class="invisible absolute left-0 top-full z-[60] w-80 opacity-0 transition-all duration-300 hover:visible hover:opacity-100">
+                                <div class="translate-y-2.5 rounded-xl border border-gray-200 bg-white pb-1.5 pl-0.5 pr-3 pt-3 shadow-lg">
+                                    <div class="parentHeaderCarts flex max-h-[300px] w-full flex-col gap-2 overflow-y-auto pl-3" style="scrollbar-width: thin;"></div>
+                                    <div class="mt-1.5 hidden w-full text-end" id="cartLink">
+                                        <a href="{{ route('cart.list') }}" class="pl-2.5 text-sm font-bold text-blue-500">مشاهده سبد خرید</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
             </section>
         </div>

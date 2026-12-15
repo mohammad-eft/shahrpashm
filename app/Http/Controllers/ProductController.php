@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Log;
-
+use App\Models\favorite_product;
 class ProductController extends Controller
 {
     /*
@@ -1387,7 +1387,13 @@ class ProductController extends Controller
                 ];
             }
         }
+        $favoriteProductIds = [];
 
+        if (Auth::check()) {
+            $favoriteProductIds = favorite_product::where('user_id', Auth::id())
+                ->pluck('product_id')
+                ->toArray();
+        }
         $product->setAttribute('attributes', $attributes);
         $product->setAttribute('variants', $variants);
         $product->setAttribute('product_features', $productFeatures);
@@ -1397,6 +1403,7 @@ class ProductController extends Controller
             'product' => $product,
             'setting' => homeSetting::document(),
             'category' => $category,
+            'favoriteProductIds' => $favoriteProductIds,
             'mainImage' => $mainImage,
             'galleryMedia' => $galleryMedia,
             'discountPercent' => $discountPercent,

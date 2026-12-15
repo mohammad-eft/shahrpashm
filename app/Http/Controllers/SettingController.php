@@ -7,6 +7,7 @@ use App\Models\category;
 use App\Models\pack;
 use App\Models\product;
 use App\Models\setting;
+use App\Models\favorite_product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use DB;
@@ -580,13 +581,21 @@ class SettingController extends Controller
                     $q->where('user_id', Auth::id())->whereNull('order_id')->first();
                 }]);
             }
-        }
+            }
+            $favoriteProductIds = [];
+
+            if (Auth::check()) {
+                $favoriteProductIds = favorite_product::where('user_id', Auth::id())
+                    ->pluck('product_id')
+                    ->toArray();
+            }
         $packs = pack::all();
         return view('home', [
             'setting' => $setting,
             'categories' => $categories,
             'products' => $products,
             'newProducts' => $newProducts,
+            'favoriteProductIds' => $favoriteProductIds,
             'cartProIds' => $cartProIds,
             'staticUsers' => $staticUsers,
             'packs' => $packs

@@ -562,28 +562,50 @@
                             transition duration-300"
                             data-product-id="{{ $product->id }}">
 
-                            {{-- Product Image --}}
+                            {{-- Product Image + Favorite --}}
+                            <div class="relative">
+                                <a href="{{ route('product.show', $product->id) }}">
+                                    <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
+                                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->title }}"
+                                            loading="lazy"
+                                            class="w-full aspect-square object-cover group-hover:scale-105 transition duration-500">
+                                    </div>
+                                </a>
+
+                                    @php
+                                        $isFavorite = in_array(
+                                            (int) $product->id,
+                                            array_map('intval', $favoriteProductIds ?? []),
+                                            true
+                                        );
+                                    @endphp
+
+                                    <button type="button"
+                                        class="favorite-btn absolute top-2 left-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-md transition-all duration-200 hover:scale-110 disabled:cursor-wait disabled:opacity-60"
+                                        data-product-id="{{ $product->id }}"
+                                        data-add-url="{{ route('favoriteProduct.add', $product->id) }}"
+                                        data-remove-url="{{ route('favoriteProduct.remove', $product->id) }}"
+                                        data-favorited="{{ $isFavorite ? '1' : '0' }}"
+                                        aria-label="{{ $isFavorite ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول' }}"
+                                        aria-pressed="{{ $isFavorite ? 'true' : 'false' }}">
+
+                                        <svg class="favorite-icon h-5 w-5 transition-colors duration-200 {{ $isFavorite ? 'text-red-500' : 'text-gray-500' }}"
+                                            viewBox="0 0 24 24" fill="{{ $isFavorite ? 'currentColor' : 'none' }}"
+                                            stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                        </svg>
+                                    </button>
+                            </div>
+
+                            {{-- Product Title --}}
                             <a href="{{ route('product.show', $product->id) }}">
-
-                                <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
-
-                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->title }}"
-                                        loading="lazy"
-                                        class="w-full aspect-square object-cover group-hover:scale-105 transition duration-500">
-
-                                </div>
-
-                                {{-- Product Title --}}
                                 <h3 class="font-bold text-sm mt-4 text-center line-clamp-1 text-[#1E3F34]">
                                     {{ $product->title }}
                                 </h3>
-
-                                <h4
-                                    class="mt-2 text-center text-xs leading-6 text-[#777267]
-                                   line-clamp-2 min-h-[48px]">
+                                <h4 class="mt-2 text-center text-xs leading-6 text-[#777267] line-clamp-2 min-h-[48px]">
                                     {{ $product->summary }}
                                 </h4>
-
                             </a>
 
                             {{-- Price --}}
@@ -827,6 +849,68 @@
                 setOrderMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
             }, 3000)
         }
+        // Favorite products: add / remove with AJAX
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('.favorite-btn');
+
+    if (!button || button.disabled) return;
+
+    const isFavorite = button.dataset.favorited === '1';
+    const url = isFavorite ? button.dataset.removeUrl : button.dataset.addUrl;
+    const icon = button.querySelector('.favorite-icon');
+    const previousIcon = icon.innerHTML;
+
+    button.disabled = true;
+
+    // نمایش لودر روی قلب
+    icon.innerHTML = `
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"></circle>
+        <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+    `;
+    icon.classList.add('animate-spin');
+
+    $.ajax({
+        url: url,
+        type: 'GET',
+        dataType: 'json',
+
+        success: function (response) {
+            if (response.success) {
+                const newState = !isFavorite;
+
+                button.dataset.favorited = newState ? '1' : '0';
+                button.setAttribute('aria-pressed', newState ? 'true' : 'false');
+                button.setAttribute(
+                    'aria-label',
+                    newState ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول'
+                );
+
+                icon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                `;
+
+                icon.setAttribute('fill', newState ? 'currentColor' : 'none');
+                icon.classList.toggle('text-red-500', newState);
+                icon.classList.toggle('text-gray-500', !newState);
+            } else {
+                icon.innerHTML = previousIcon;
+                alert(response.message || 'عملیات انجام نشد.');
+            }
+        },
+
+        error: function (xhr) {
+            icon.innerHTML = previousIcon;
+            alert(xhr.responseJSON?.message || 'خطا در ثبت علاقه‌مندی');
+        },
+
+        complete: function () {
+            icon.classList.remove('animate-spin');
+            button.disabled = false;
+        }
+    });
+});
+
         const passwordUpdate = document.getElementById('passwordUpdate')
 
         if (passwordUpdate && !passwordUpdate.classList.contains('invisible')) {
