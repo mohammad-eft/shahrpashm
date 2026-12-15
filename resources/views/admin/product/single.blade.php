@@ -221,7 +221,7 @@
                                      data-special-price="{{ $product->secondary_price ?? '' }}"
                                      data-selected-features="[]">
 
-                                    <button type="button" {{ ($product->count ?? 0) < 1 ? 'disabled' : '' }}
+                                    <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }}
                                     onclick="addToCart(this)" aria-label="افزودن به سبد خرید"
                                             title="افزودن به سبد خرید" data-product-id="{{ $product->id }}"
                                             class="grid px-3 py-2 w-full text-xs shrink-0 place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] !text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
@@ -425,7 +425,7 @@
                  data-cart-key="product:{{ $product->id }}" data-original-price="{{ $product->primary_price ?? 0 }}"
                  data-special-price="{{ $product->secondary_price ?? '' }}" data-selected-features="[]">
 
-                <button type="button" {{ ($product->count ?? 0) < 1 ? 'disabled' : '' }} onclick="addToCart(this)"
+                <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }} onclick="addToCart(this)"
                         aria-label="افزودن به سبد خرید" title="افزودن به سبد خرید" data-product-id="{{ $product->id }}"
                         class="grid px-3 py-1.5 w-full h-full text-xs shrink-0 place-items-center !text-whtie rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
 
@@ -634,6 +634,11 @@
                 const valueId = isLeaf ? value.id : '';
                 const cartKey = isLeaf ? `${window.productId}:${valueId}` : '';
                 const selectedFeatures = isLeaf ? path : [];
+                // قیمت نهایی ترکیب؛ صفر یعنی غیرقابل خرید
+                const leafPrice = isLeaf ?
+                    (Number(value.special_price || 0) > 0 ? Number(value.special_price) : Number(value.original_price || 0)) :
+                    0;
+                const noPrice = isLeaf && stock >= 1 && leafPrice <= 0;
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
                     if (isLeaf) {
@@ -661,6 +666,7 @@
                     control.dataset.featureValueId = isLeaf ? String(valueId) : '';
                     control.dataset.cartKey = cartKey;
                     control.dataset.count = String(stock);
+                    control.dataset.noPrice = noPrice ? '1' : '';
 
                     control.dataset.originalPrice = isLeaf && value.original_price != null ?
                         String(value.original_price) :
@@ -699,9 +705,11 @@
                     const button = control.querySelector('button');
                     if (!button) return;
 
-                    button.disabled = !isLeaf || stock < 1;
-                    button.classList.toggle('opacity-50', !isLeaf || stock < 1);
-                    button.classList.toggle('cursor-not-allowed', !isLeaf || stock < 1);
+                    const blocked = !isLeaf || stock < 1 || noPrice;
+
+                    button.disabled = blocked;
+                    button.classList.toggle('opacity-50', blocked);
+                    button.classList.toggle('cursor-not-allowed', blocked);
 
                     if (!isLeaf) {
                         button.innerHTML = `
@@ -717,6 +725,10 @@
                               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/>
                             </svg>
                         </span>`;
+
+                        button.removeAttribute('onclick');
+                    } else if (noPrice) {
+                        button.innerHTML = `<span class="text-xs font-bold">جهت استعلام قیمت</span>`;
 
                         button.removeAttribute('onclick');
                     } else {
