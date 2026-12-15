@@ -386,7 +386,7 @@ class UserController extends Controller
             ];
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
             $response = curl_exec($ch);
-        return response()->json($phoneCode);
+        return response()->json($response);
     }
 
     public function checkCode(Request $request){
