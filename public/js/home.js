@@ -8,8 +8,12 @@ const isCartPage = window.currentPage === 'cart'
 addToCartBtns.forEach(product => {
     if (isCartPage) return
     if (localProducts) {
-        localProducts.find(cartPro => {
-            if (cartPro.id == (product.closest('.products') && product.closest('.products').dataset.productId)) {
+        const wrap = product.closest('.products')
+        const pid = wrap && wrap.dataset.productId
+        const fvId = product.dataset.featureValueId
+        const cardKey = product.dataset.cartKey || (fvId ? `${pid}:${fvId}` : `product:${pid}`)
+        localProducts.forEach(cartPro => {
+            if (getProductCartKey(cartPro) === cardKey) {
                 product.innerHTML = `
                     <div class="w-full p-2 h-full transition-all duration-300 hover:brightness-110 group cursor-pointer bg-[#07563D] hover:bg-[#0B3F2F] text-whtie flex gap-2 justify-center items-center rounded-xl">
                         <button onclick="setCount(this)" class="w-1/3 transition-all duration-300 flex justify-center text-white items-center text-lg font-bold ${cartPro.count == cartPro.quantity ? 'cursor-no-drop' : 'cursor-pointer'}" ${cartPro.count == cartPro.quantity ? 'disabled' : ''} data-state="+">+</button>

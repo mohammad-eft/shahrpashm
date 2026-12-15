@@ -121,7 +121,10 @@ function restoreProductAddButton(container) {
 function syncProductQuantityControls(product) {
     const key = getProductCartKey(product)
     document.querySelectorAll('.addToCartBtns').forEach(container => {
-        const containerKey = getContainerCartKey(container)
+        // کارت‌هایی که data-cart-key ندارند (مثل کارت‌های هوم) کلیدشان از شناسه ترکیب ساخته می‌شود
+        const containerKey = getContainerCartKey(container) || (container.dataset.featureValueId
+            ? `${container.dataset.productId}:${container.dataset.featureValueId}`
+            : '')
         if (product.feature_value_id) {
             if (containerKey !== key) return
         } else {
@@ -200,73 +203,81 @@ function addToCart(btn) {
         dataType: 'json',
 
         success: function (response) {
+            try {
 
-            const products = readCartProducts()
+                const products = readCartProducts()
 
-            const existing = products.find(product =>
-                getProductCartKey(product) === cartKey
-            )
+                const existing = products.find(product =>
+                    getProductCartKey(product) === cartKey
+                )
 
-            if (featureValueId) {
-                response.feature_value_id = String(featureValueId)
-                response.cart_key = cartKey
-                response.selected_features = selectedFeatures
+                if (featureValueId) {
+                    response.feature_value_id = String(featureValueId)
+                    response.cart_key = cartKey
+                    response.selected_features = selectedFeatures
 
-                if (selectedStock !== null) response.count = selectedStock
-                if (originalPrice !== null) response.primary_price = originalPrice
-                if (specialPrice !== null) response.secondary_price = specialPrice
-            } else {
-                response.cart_key = cartKey
-            }
-
-            // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
-            if (selectedWeight !== null) response.weight = selectedWeight
-            response.weight = Number(response.weight || 0)
-
-            const stock = Number(response.count || 0)
-            const currentQuantity = Number(existing?.quantity || 0)
-
-            if (stock < 1 || currentQuantity >= stock) {
-                if (existing) {
-                    syncProductQuantityControls(existing)
+                    if (selectedStock !== null) response.count = selectedStock
+                    if (originalPrice !== null) response.primary_price = originalPrice
+                    if (specialPrice !== null) response.secondary_price = specialPrice
                 } else {
-                    container.dataset.count = String(stock)
-                    restoreProductAddButton(container)
+                    response.cart_key = cartKey
                 }
 
-                return
-            }
+                // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
+                if (selectedWeight !== null) response.weight = selectedWeight
+                response.weight = Number(response.weight || 0)
 
-            if (existing) {
-                existing.quantity = currentQuantity + 1
+                const stock = Number(response.count || 0)
+                const currentQuantity = Number(existing?.quantity || 0)
 
-                Object.assign(existing, {
-                    count: response.count,
-                    primary_price: response.primary_price,
-                    secondary_price: response.secondary_price,
-                    feature_value_id: response.feature_value_id || null,
-                    cart_key: cartKey,
-                    selected_features: response.selected_features || existing.selected_features || [],
-                    weight: response.weight,
-                })
-            } else {
-                response.quantity = 1
-                products.push(response)
-            }
+                if (stock < 1 || currentQuantity >= stock) {
+                    if (existing) {
+                        syncProductQuantityControls(existing)
+                    } else {
+                        container.dataset.count = String(stock)
+                        restoreProductAddButton(container)
+                    }
 
-            const savedProduct = existing || response
+                    return
+                }
 
-            localStorage.setItem('products', JSON.stringify(products))
+                if (existing) {
+                    existing.quantity = currentQuantity + 1
 
-            localProducts = products
+                    Object.assign(existing, {
+                        count: response.count,
+                        primary_price: response.primary_price,
+                        secondary_price: response.secondary_price,
+                        feature_value_id: response.feature_value_id || null,
+                        cart_key: cartKey,
+                        selected_features: response.selected_features || existing.selected_features || [],
+                        weight: response.weight,
+                    })
+                } else {
+                    response.quantity = 1
+                    products.push(response)
+                }
 
-            updateBasketQuantity(1)
+                const savedProduct = existing || response
 
-            // همگام‌سازی تمام دکمه‌های مربوط به همین محصول یا ترکیب
-            syncProductQuantityControls(savedProduct)
+                localStorage.setItem('products', JSON.stringify(products))
 
-            // اطمینان از اینکه دکمه اولیه در حالت لودینگ باقی نماند
-            if (container.querySelector('.animate-spin')) {
+                localProducts = products
+
+                updateBasketQuantity(1)
+
+                // دکمه‌ی کلیک‌شده همیشه به + / - تبدیل می‌شود
+                renderProductQuantityControl(container, savedProduct)
+
+                // همگام‌سازی بقیه‌ی دکمه‌های مربوط به همین محصول یا ترکیب
+                syncProductQuantityControls(savedProduct)
+
+                // اطمینان از اینکه دکمه اولیه در حالت لودینگ باقی نماند
+                if (container.querySelector('.animate-spin')) {
+                    restoreProductAddButton(container)
+                }
+            } catch (error) {
+                console.error('addToCart failed:', error)
                 restoreProductAddButton(container)
             }
         },
