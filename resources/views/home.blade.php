@@ -510,12 +510,48 @@
 
                             $defaultFeatureValueId = !empty($defaultValueIds) ? end($defaultValueIds) : null;
 
-                            // قیمت‌های ترکیب پیش‌فرض
+                            // قیمت‌ها و موجودی (برای محصول ساده: خود محصول)
                             $displayPrimaryPrice = $product->primary_price;
                             $displaySpecialPrice = $product->secondary_price;
+                            $displayCount = $product->count;
+
+                            // محصول متغیر: قیمت و موجودی از خود ترکیب پیش‌فرض خوانده می‌شود
+                            $featureTree = json_decode(json_encode($product->product_features ?? []), true) ?: [];
+                            $defaultLeaf = null;
+
+                            if (!empty($featureTree) && $defaultFeatureValueId) {
+                                $findLeaf = function ($features) use (&$findLeaf, $defaultFeatureValueId) {
+                                    foreach ($features as $feature) {
+                                        foreach (($feature['values'] ?? []) as $value) {
+                                            $children = $value['children'] ?? [];
+
+                                            if (empty($children)) {
+                                                if ((string) ($value['id'] ?? '') === (string) $defaultFeatureValueId) {
+                                                    return $value;
+                                                }
+                                            } elseif ($found = $findLeaf($children)) {
+                                                return $found;
+                                            }
+                                        }
+                                    }
+
+                                    return null;
+                                };
+
+                                $defaultLeaf = $findLeaf($featureTree);
+                            }
+
+                            if ($defaultLeaf) {
+                                $displayPrimaryPrice = $defaultLeaf['original_price'] ?? null;
+                                $displaySpecialPrice = $defaultLeaf['special_price'] ?? null;
+                                $displayCount = $defaultLeaf['count'] ?? 0;
+                            }
+
+                            // محصول متغیر بدون ترکیب پیش‌فرض: قیمتش مشخص نیست و مستقیم قابل خرید نیست
+                            $needsSelection = !empty($featureTree) && !$defaultLeaf;
 
                             // قیمت نهایی قابل پرداخت
-                            $displayFinalPrice = $displaySpecialPrice ?: $displayPrimaryPrice;
+                            $displayFinalPrice = ((float) $displaySpecialPrice > 0) ? $displaySpecialPrice : $displayPrimaryPrice;
                         @endphp
 
                         <div class="products group flex flex-col h-full min-w-0
@@ -574,12 +610,12 @@
 
                             {{-- Add To Cart --}}
                             <div class="addToCartBtns mt-auto h-11 shrink-0" data-product-id="{{ $product->id }}"
-                                data-count="{{ $product->count }}" data-value-ids='@json($defaultValueIds)'
+                                data-count="{{ $displayCount }}" data-value-ids='@json($defaultValueIds)'
                                 data-feature-value-id="{{ $defaultFeatureValueId }}"
-                                data-original-price="{{ $product->primary_price }}"
-                                data-special-price="{{ $product->secondary_price }}">
+                                data-original-price="{{ $displayPrimaryPrice }}"
+                                data-special-price="{{ $displaySpecialPrice }}">
 
-                                @if ($product->count > 0 && (float) $displayFinalPrice > 0)
+                                @if (!$needsSelection && $displayCount > 0 && (float) $displayFinalPrice > 0)
                                     <button type="button" onclick="addToCart(this)"
                                         class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
 
@@ -593,7 +629,13 @@
                                         </svg> --}}
 
                                     </button>
-                                @elseif ($product->count > 0)
+                                @elseif ($needsSelection && $displayCount > 0)
+                                    {{-- محصول متغیر بدون ترکیب پیش‌فرض: اول باید ویژگی انتخاب شود --}}
+                                    <a href="{{ route('product.show', $product->id) }}"
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
+                                        انتخاب ویژگی
+                                    </a>
+                                @elseif ($displayCount > 0)
                                     {{-- قیمت صفر یا ثبت‌نشده: افزودن به سبد ممنوع --}}
                                     <button type="button"
                                         class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-500 cursor-not-allowed"

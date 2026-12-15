@@ -219,7 +219,8 @@ function addToCart(btn) {
         : null
 
     // قیمت صفر: افزودن به سبد ممنوع است
-    if (containerHasNoPrice(container)) {
+    // محصول متغیر باید قیمت ترکیب را داشته باشد؛ قیمت خود محصول معتبر نیست
+    if (containerHasNoPrice(container) || (featureValueId && originalPrice === null && specialPrice === null)) {
         btn.disabled = true
         btn.removeAttribute('onclick')
         btn.classList.add('opacity-50', 'cursor-not-allowed')
