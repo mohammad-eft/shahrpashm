@@ -2059,6 +2059,7 @@
 
                 const invalid = [...form.querySelectorAll('input')]
                     .filter(isSpecial)
+                    .filter(special => !special.closest('[data-variable-hidden]'))
                     .filter(special => !validateSpecial(special));
 
                 if (!invalid.length) return;
@@ -2075,6 +2076,67 @@
                     alert(MESSAGE);
                 }
             }, true);
+        })();
+    </script>
+
+    {{-- محصول متغیر: تعداد (و در ویرایش، قیمت‌ها) روی خود محصول ثبت نمی‌شود، چون برای هر ترکیب جداگانه ثبت می‌شود --}}
+    <script>
+        (function() {
+            const tree = document.getElementById('product-tree');
+            if (!tree) return;
+
+            const countInput = document.getElementById('count');
+            const primaryInput = document.getElementById('primary_price');
+            const isEdit = !!document.getElementById('editForm');
+
+            const secondaryInput = document.getElementById('secondary_price');
+
+            const countBox = countInput ? countInput.closest('div.mt-4') : null;
+            // کارت قیمت‌گذاری فقط در صفحه ویرایش مخفی می‌شود
+            const priceCard = isEdit && primaryInput ? primaryInput.closest('section') : null;
+
+            const hasVariants = () => !!tree.querySelector('input[name^="product_features["]');
+
+            function update() {
+                const variable = hasVariants();
+
+                if (countBox) {
+                    countBox.style.display = variable ? 'none' : '';
+
+                    // تعداد از قبل وارد شده باشد هم صفر می‌شود
+                    if (variable && countInput.value !== '0') countInput.value = '0';
+                }
+
+                // قیمت‌های محصول اصلی پاک می‌شوند؛ قیمت‌ها برای هر ترکیب جداگانه ثبت می‌شود
+                if (variable) {
+                    [primaryInput, secondaryInput].forEach(input => {
+                        if (!input) return;
+
+                        if (input.value !== '') input.value = '';
+
+                        const error = input.parentElement.querySelector('.price-guard-error');
+                        if (error) error.remove();
+                        input.style.borderColor = '';
+                    });
+                }
+
+                if (priceCard) {
+                    priceCard.style.display = variable ? 'none' : '';
+
+                    if (variable) {
+                        priceCard.setAttribute('data-variable-hidden', '1');
+                    } else {
+                        priceCard.removeAttribute('data-variable-hidden');
+                    }
+                }
+            }
+
+            new MutationObserver(update).observe(tree, {
+                childList: true,
+                subtree: true
+            });
+
+            update();
         })();
     </script>
 
