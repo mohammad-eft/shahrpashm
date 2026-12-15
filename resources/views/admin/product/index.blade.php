@@ -1935,6 +1935,211 @@
         });
     </script>
 
+    {{-- قیمت ویژه (تخفیف) هرگز نمی‌تواند از قیمت اصلی بیشتر شود: محصول ساده + هر ترکیب محصول متغیر --}}
+    <script>
+        (function() {
+            const MESSAGE = 'قیمت ویژه نمی‌تواند از قیمت اصلی بیشتر باشد.';
+            const NO_ORIGINAL = 'ابتدا قیمت اصلی را وارد کنید.';
+            let syncing = false;
+
+            const isNumberInput = el => el && el.tagName === 'INPUT' && el.type === 'number';
+            const isSpecial = el => isNumberInput(el) && (el.name === 'secondary_price' || /\[special_price\]$/.test(el.name));
+            const isOriginal = el => isNumberInput(el) && (el.name === 'primary_price' || /\[original_price\]$/.test(el.name));
+
+            function findInput(scope, name) {
+                return [...scope.querySelectorAll('input')].find(input => input.name === name) || null;
+            }
+
+            function getOriginal(special) {
+                const scope = special.form || document;
+                if (special.name === 'secondary_price') return findInput(scope, 'primary_price');
+
+                return findInput(scope, special.name.replace(/\[special_price\]$/, '[original_price]'));
+            }
+
+            function getSpecial(original) {
+                const scope = original.form || document;
+                if (original.name === 'primary_price') return findInput(scope, 'secondary_price');
+
+                return findInput(scope, original.name.replace(/\[original_price\]$/, '[special_price]'));
+            }
+
+            function getOriginalValue(special) {
+                const original = getOriginal(special);
+
+                return original && original.value !== '' ? Number(original.value) : 0;
+            }
+
+            function setError(input, message) {
+                let box = input.parentElement.querySelector('.price-guard-error');
+
+                if (!message) {
+                    if (box) box.remove();
+                    input.style.borderColor = '';
+                    return;
+                }
+
+                if (!box) {
+                    box = document.createElement('p');
+                    box.className = 'price-guard-error';
+                    box.style.cssText = 'color:#dc2626;font-size:12px;margin-top:6px;';
+                    input.insertAdjacentElement('afterend', box);
+                }
+
+                box.textContent = message;
+                input.style.borderColor = '#dc2626';
+            }
+
+            function updateMax(special) {
+                const originalValue = getOriginalValue(special);
+
+                if (originalValue > 0) {
+                    special.max = String(originalValue);
+                } else {
+                    special.removeAttribute('max');
+                }
+            }
+
+            // فقط بررسی (بدون تغییر مقدار)
+            function validateSpecial(special) {
+                const specialValue = special.value === '' ? 0 : Number(special.value);
+                const originalValue = getOriginalValue(special);
+
+                updateMax(special);
+
+                if (specialValue > 0 && specialValue > originalValue) {
+                    setError(special, originalValue > 0 ? MESSAGE : NO_ORIGINAL);
+                    return false;
+                }
+
+                setError(special, '');
+                return true;
+            }
+
+            // هنگام وارد کردن قیمت ویژه: عدد بیشتر از قیمت اصلی اصلاً پذیرفته نمی‌شود
+            function clampSpecial(special) {
+                const specialValue = special.value === '' ? 0 : Number(special.value);
+                const originalValue = getOriginalValue(special);
+
+                updateMax(special);
+
+                if (specialValue > 0 && specialValue > originalValue) {
+                    special.value = originalValue > 0 ? String(originalValue) : '';
+                    setError(special, originalValue > 0 ? MESSAGE : NO_ORIGINAL);
+
+                    // بقیه‌ی اسکریپت‌ها (مثل درخت ویژگی‌ها) مقدار اصلاح‌شده را بگیرند
+                    syncing = true;
+                    special.dispatchEvent(new Event('input', { bubbles: true }));
+                    syncing = false;
+
+                    return;
+                }
+
+                setError(special, '');
+            }
+
+            document.addEventListener('input', event => {
+                if (syncing) return;
+
+                const target = event.target;
+
+                if (isSpecial(target)) {
+                    clampSpecial(target);
+                } else if (isOriginal(target)) {
+                    // کم‌کردن قیمت اصلی، قیمت ویژه‌ی ثبت‌شده را دستکاری نمی‌کند؛ فقط خطا نشان می‌دهد
+                    const special = getSpecial(target);
+                    if (special) validateSpecial(special);
+                }
+            });
+
+            // جلوگیری از ثبت یا ویرایش با قیمت ویژه‌ی بیشتر از قیمت اصلی
+            document.addEventListener('submit', event => {
+                const form = event.target;
+                if (!form || !form.querySelectorAll) return;
+
+                const invalid = [...form.querySelectorAll('input')]
+                    .filter(isSpecial)
+                    .filter(special => !special.closest('[data-variable-hidden]'))
+                    .filter(special => !validateSpecial(special));
+
+                if (!invalid.length) return;
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                const first = invalid[0];
+
+                if (first.offsetParent) {
+                    first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    first.focus({ preventScroll: true });
+                } else {
+                    alert(MESSAGE);
+                }
+            }, true);
+        })();
+    </script>
+
+    {{-- محصول متغیر: تعداد (و در ویرایش، قیمت‌ها) روی خود محصول ثبت نمی‌شود، چون برای هر ترکیب جداگانه ثبت می‌شود --}}
+    <script>
+        (function() {
+            const tree = document.getElementById('product-tree');
+            if (!tree) return;
+
+            const countInput = document.getElementById('count');
+            const primaryInput = document.getElementById('primary_price');
+            const isEdit = !!document.getElementById('editForm');
+
+            const secondaryInput = document.getElementById('secondary_price');
+
+            const countBox = countInput ? countInput.closest('div.mt-4') : null;
+            // کارت قیمت‌گذاری فقط در صفحه ویرایش مخفی می‌شود
+            const priceCard = isEdit && primaryInput ? primaryInput.closest('section') : null;
+
+            const hasVariants = () => !!tree.querySelector('input[name^="product_features["]');
+
+            function update() {
+                const variable = hasVariants();
+
+                if (countBox) {
+                    countBox.style.display = variable ? 'none' : '';
+
+                    // تعداد از قبل وارد شده باشد هم صفر می‌شود
+                    if (variable && countInput.value !== '0') countInput.value = '0';
+                }
+
+                // قیمت‌های محصول اصلی پاک می‌شوند؛ قیمت‌ها برای هر ترکیب جداگانه ثبت می‌شود
+                if (variable) {
+                    [primaryInput, secondaryInput].forEach(input => {
+                        if (!input) return;
+
+                        if (input.value !== '') input.value = '';
+
+                        const error = input.parentElement.querySelector('.price-guard-error');
+                        if (error) error.remove();
+                        input.style.borderColor = '';
+                    });
+                }
+
+                if (priceCard) {
+                    priceCard.style.display = variable ? 'none' : '';
+
+                    if (variable) {
+                        priceCard.setAttribute('data-variable-hidden', '1');
+                    } else {
+                        priceCard.removeAttribute('data-variable-hidden');
+                    }
+                }
+            }
+
+            new MutationObserver(update).observe(tree, {
+                childList: true,
+                subtree: true
+            });
+
+            update();
+        })();
+    </script>
+
     <script src="{{ url('js/attribute.js') }}"></script>
     <script src="{{ url('js/product.js') }}"></script>
     <script>
