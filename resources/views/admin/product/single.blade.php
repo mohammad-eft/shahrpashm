@@ -105,13 +105,25 @@
                         </div>
                     @endif
 
-                    @if (count($product->attributes) > 0)
+                    @php
+                        // ویژگی‌های هم‌نام (مثلاً چند «رنگ») یک‌جا جمع می‌شوند: رنگ: اولی / دومی / سومی
+                        $groupedAttributes = collect($product->attributes)
+                            ->groupBy(fn($attr) => data_get($attr, 'key'))
+                            ->map(fn($items) => $items
+                                ->map(fn($item) => data_get($item, 'value'))
+                                ->filter(fn($value) => $value !== null && $value !== '')
+                                ->unique()
+                                ->values())
+                            ->filter(fn($values) => $values->isNotEmpty());
+                    @endphp
+
+                    @if ($groupedAttributes->isNotEmpty())
                         <div class="w-full pb-3 lg:pb-0 border-bborder-[#D5DFE4] lg:border-none px-2 lg:px-0">
                             <h3 class="text-lg font-bold py-3 hidden lg:block">ویژگی ها</h3>
 
                             <h3 class="text-base font-bold py-3 lg:hidden flex flex-row justify-between items-center">
                                 <span>ویژگی ها</span>
-                                <a href="#phoneDetails" class="text-xs flex flex-row items-center">
+                                <a href="#productTabs" data-open-tab="specifications" class="text-xs flex flex-row items-center">
                                     <span>مشاهده همه</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 320 512">
                                         <path fill="var(--color-fill)"
@@ -120,31 +132,28 @@
                                 </a>
                             </h3>
 
-                            <ul class="w-full flex flex-row items-center lg:grid lg:grid-cols-3 gap-1 overflow-x-auto"
+                            <ul class="w-full flex flex-row items-stretch lg:grid lg:grid-cols-3 gap-1 overflow-x-auto"
                                 style="scrollbar-width:none;">
-                                @foreach ($product->attributes as $attr)
-                                    {{-- @if ($product->attributes[0] !== $attr) --}}
-                                    {{-- @if ($product->attributes[0] !== $attr) --}}
-                                    <li class="w-24 lg:w-full bg-(--cream-color) border border-[#D5DFE4] p-2 rounded-xl h-full shadow-[0_2px_7px_rgba(76,107,98,0.06)]">
-                                        <div class="flex flex-row items-center">
-                                            <p class="text-sm text-[var(--primary-text-color-secondary)]">
-                                                {{ $attr['key'] }}
-                                            </p>
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="size-3 mr-2 lg:hidden"
-                                                 viewBox="0 0 320 512">
-                                                <path fill="var(--color-fill)"
-                                                      d="M52.7 267.3c-6.2-6.2-6.2-16.4 0-22.6l160-160c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6L86.6 256 235.3 404.7c6.2 6.2 16.4 0 22.6 0s6.2-16.4 0-22.6l-160-160z" />
-                                            </svg>
-                                        </div>
-                                        @if($attr['key'] !== 'رنگ')
-                                            <p class="text-sm text-(--primary-text-color) font-bold">
-                                                {{ $attr['value'] }}
-                                            </p>
+                                @foreach ($groupedAttributes as $attrKey => $attrValues)
+                                    <li class="min-w-24 shrink-0 lg:shrink lg:min-w-0 lg:w-full bg-(--cream-color) border border-[#D5DFE4] p-2 rounded-xl h-full shadow-[0_2px_7px_rgba(76,107,98,0.06)]">
+                                        <p class="text-sm text-[var(--primary-text-color-secondary)]">
+                                            {{ $attrKey }}
+                                        </p>
+
+                                        @if ($attrKey === 'رنگ')
+                                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                                @foreach ($attrValues as $color)
+                                                    <span class="size-6 rounded-full shadow-sm border border-black/5"
+                                                          style="background-color: {{ $color }}"
+                                                          title="{{ $color }}"></span>
+                                                @endforeach
+                                            </div>
                                         @else
-                                            <div class="size-6 rounded-full bg-[{{ $attr['value'] }}] shadow-sm"></div>
+                                            <p class="text-sm text-(--primary-text-color) font-bold break-words">
+                                                {{ $attrValues->implode(' / ') }}
+                                            </p>
                                         @endif
                                     </li>
-                                    {{-- @endif --}}
                                 @endforeach
                             </ul>
                         </div>
@@ -152,7 +161,7 @@
                         <div class="hidden lg:flex flex-row gap-4 justify-center items-center mt-4">
                             <hr class="border-tborder-[#D5DFE4] w-1/6 xl:w-full">
 
-                            <a href="#attrDesktop"
+                            <a href="#productTabs" data-open-tab="specifications"
                                class="px-4 py-2 rounded-md flex flex-row gap-2 items-center justify-center borderborder-[#D5DFE4] cursor-pointer w-4/6 xl:w-full">
                                 <span class="text-(--primary-text-color) text-sm font-bold w-[120px]">مشاهده ویژگی ها</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 320 512">
@@ -242,34 +251,6 @@
     </section>
     <!-- /single product -->
 
-    <!-- specifications table (mobile) -->
-    @if (count($product->attributes) > 0)
-        <section class="w-11/12 mx-auto lg:hidden text-(--primary-text-color)" id="phoneDetails">
-            <div class="py-5 px-2">
-                <h3 class="text-lg font-bold leading-[180%] mb-4">جدول مشخصات</h3>
-
-                @foreach ($product->attributes as $attribute)
-                    {{-- @if ($attribute['key'] !== 'رنگ') --}}
-                    <div class="flex flex-row border-b border-[#D5DFE4]">
-                        <div class="w-1/4 p-1 text-[10px] bg-(--cream-color) leading-[180%] py-1.5">
-                            {{ $attribute['key'] }}
-                        </div>
-                        <div class="w-3/4 pr-3 py-1.5">
-                            @if ($attribute['key'] !== 'رنگ')
-                                <div class="w-full p-1 text-[10px] leading-[180%]">
-                                    {{ $attribute['value'] }}
-                                </div>
-                            @else
-                                <div class="size-6 rounded-full bg-[{{ $attribute['value'] }}] shadow-sm"></div>
-                            @endif
-                        </div>
-                    </div>
-                    {{-- @endif --}}
-                @endforeach
-            </div>
-        </section>
-    @endif
-    <!-- /specifications table (mobile) -->
 
     <!-- description -->
     {{--    @if ($product->description)--}}
@@ -338,82 +319,85 @@
 
         <!-- Tabs Header -->
         <div class="sticky top-0 bg-white">
-            <div class="flex flex-row items-center gap-6 border-b border-(--border-color)">
+            <div class="flex flex-row items-center gap-6 border-b border-(--border-color) overflow-x-auto">
+                <button type="button"
+                        class="product-tab-btn py-3 px-4 text-sm font-bold border-b-4 border-g text-g transition-all whitespace-nowrap"
+                        data-tab="introduction">
+                    معرفی
+                </button>
 
-                @if ($product->summary)
-                    <button type="button"
-                            class="product-tab-btn py-3 px-4 text-sm font-bold border-b-4 border-g text-g transition-all"
-                            data-tab="introduction">
-                        معرفی
-                    </button>
-                @endif
+                <button type="button"
+                        class="product-tab-btn py-3 px-4 text-sm font-medium border-b-4 border-transparent text-gray-500 transition-all whitespace-nowrap"
+                        data-tab="specifications">
+                    مشخصات
+                </button>
 
-                @if ($product->description)
-                    <button type="button"
-                            class="product-tab-btn py-3 px-4 text-sm font-medium border-b-4 border-transparent text-gray-500 transition-all"
-                            data-tab="specifications">
-                        مشخصات
-                    </button>
-                @endif
-
+                <button type="button"
+                        class="product-tab-btn py-3 px-4 text-sm font-medium border-b-4 border-transparent text-gray-500 transition-all whitespace-nowrap"
+                        data-tab="reviews">
+                    نظر کاربران
+                </button>
             </div>
         </div>
 
-        <!-- Introduction -->
+        <!-- Introduction: توضیحات محصول -->
         <div class="product-tab-content py-5" id="introduction">
             @if ($product->summary)
-                <div class="text-sm leading-8">
+                <div class="text-sm leading-8 mb-4">
                     {!! $product->summary !!}
                 </div>
             @endif
-        </div>
 
-        <!-- Specifications -->
-        <div class="product-tab-content hidden py-5" id="specifications">
             @if ($product->description)
                 <div class="text-sm leading-8">
                     {!! $product->description !!}
                 </div>
+            @elseif (!$product->summary)
+                <p class="text-sm text-gray-500">توضیحاتی برای این محصول ثبت نشده است.</p>
             @endif
         </div>
 
-        <!-- General Specifications - Always Visible -->
-        @if (count($product->attributes) > 0)
-            <div class="w-full mt-5 pt-5 border-t border-(--border-color)">
-
-                <h3 class="font-bold text-base leading-[2.17] mb-4">
-                    مشخصات کلی
-                </h3>
-
+        <!-- Specifications: ویژگی‌های محصول -->
+        <div class="product-tab-content hidden py-5" id="specifications">
+            @if ($groupedAttributes->isNotEmpty())
                 <div class="w-full 2xl:w-9/12">
-
-                    @foreach ($product->attributes as $attribute)
+                    @foreach ($groupedAttributes as $attrKey => $attrValues)
                         <div class="flex flex-row items-center border-b border-[#D5DFE4] last:border-0">
 
                             <div class="w-1/3 sm:w-1/4 text-[#B4A0D4] text-xs sm:text-sm py-3 leading-[2.17]">
-                                {{ $attribute['key'] }}
+                                {{ $attrKey }}
                             </div>
 
                             <div class="w-2/3 sm:w-3/4 py-3 pr-3">
-
-                                @if ($attribute['key'] !== 'رنگ')
-                                    <div class="text-xs sm:text-sm leading-[2.17]">
-                                        {{ $attribute['value'] }}
+                                @if ($attrKey === 'رنگ')
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        @foreach ($attrValues as $color)
+                                            <span class="size-7 rounded-full shadow-sm border border-black/5"
+                                                  style="background-color: {{ $color }}"
+                                                  title="{{ $color }}"></span>
+                                        @endforeach
                                     </div>
                                 @else
-                                    <div class="size-7 rounded-full bg-[{{ $attribute['value'] }}] shadow-sm border border-black/5"></div>
+                                    <div class="text-xs sm:text-sm leading-[2.17]">
+                                        {{ $attrValues->implode(' / ') }}
+                                    </div>
                                 @endif
-
                             </div>
                         </div>
                     @endforeach
-
                 </div>
-            </div>
-        @endif
+            @else
+                <p class="text-sm text-gray-500">مشخصاتی برای این محصول ثبت نشده است.</p>
+            @endif
+        </div>
+
+        <!-- Reviews: نظر کاربران -->
+        <div class="product-tab-content hidden py-5" id="reviews">
+            <p class="text-sm text-gray-500">هنوز نظری برای این محصول ثبت نشده است.</p>
+        </div>
 
     </section>
-    <!-- /specifications table (desktop) -->
+    <!-- /product tabs -->
 
 
     <!-- buy bar (mobile) -->
@@ -992,6 +976,15 @@
             const contents = document.querySelectorAll('.product-tab-content');
 
             if (!tabs.length) return;
+
+            // لینک‌های «مشاهده همه / مشاهده ویژگی ها» تب مشخصات را باز می‌کنند
+            document.querySelectorAll('[data-open-tab]').forEach(link => {
+                link.addEventListener('click', function () {
+                    const tab = document.querySelector(`.product-tab-btn[data-tab="${this.dataset.openTab}"]`);
+
+                    if (tab) tab.click();
+                });
+            });
 
             tabs.forEach(tab => {
                 tab.addEventListener('click', function () {
