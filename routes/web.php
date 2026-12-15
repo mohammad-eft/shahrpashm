@@ -290,5 +290,5 @@ route::group([
 ],function(){
     Route::get('/add/{product}','add')->name('add');
     Route::get('/remove/{product}','remove')->name('remove');
-    Route::get('/list','list')->name('list');
+    Route::get('/list','list')->name('list')->middleware([AuthMiddleware::class]);
 });

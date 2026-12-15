@@ -8,6 +8,7 @@ use App\Models\product_attributes;
 use App\Models\product_media;
 use App\Models\favorite_product;
 use Illuminate\Support\Facades\Auth;
+use App\classes\homeSetting;
 
 class FavoriteProductController extends Controller
 {
@@ -68,7 +69,64 @@ class FavoriteProductController extends Controller
             'message' => 'محصول از پسندیده‌ها حذف شد.'
         ]);
     }
-    public function list(){
-        dd();
+    // public function list(){
+    //     $setting=homeSetting::document();
+    //     if(!Auth::check()){
+    //         return redirect('/');
+    //     }
+    //     $favorites = Auth::user()->favoriteProducts()->with('media')->paginate(10);
+    //     $flag=false;
+    //     foreach ($favorites as $favorite) {
+    //         $count=count($favorite->media);
+    //         $sum=0;
+    //         foreach ($favorite->media as $media) {
+    //             $sum++;
+    //             if($media->is_main==1){
+    //                 $flag=true;
+    //             }
+    //             if($flag){
+    //                 $favorite->media_path=$media->media_path;
+    //             }
+    //             if($sum==$count && $flag==false){
+    //                 $favorite->media_path=$media->media_path;
+    //             }
+
+    //         }
+    //         // dd($favorite->media);
+    //         $flag=false;
+    //     }
+    //     // dd($products);
+    //     return view('user.favoritProduct.list',['setting'=>$setting,'favorites'=>$favorites]);
+    // }
+    public function list()
+    {
+        $setting = homeSetting::document();
+
+        if (!Auth::check()) {
+            return redirect('/');
+        }
+
+        $favorites = Auth::user()
+            ->favoriteProducts()
+            ->with(['media'])
+            ->paginate(10);
+
+        foreach ($favorites as $favorite) {
+
+            $mainMedia = $favorite->media->firstWhere('is_main', 1);
+
+            if (!$mainMedia) {
+                $mainMedia = $favorite->media->last();
+            }
+
+            $favorite->media_path = $mainMedia
+                ? $mainMedia->media_path
+                : null;
+        }
+
+        return view('user.favoritProduct.list', [
+            'setting' => $setting,
+            'favorites' => $favorites
+        ]);
     }
 }

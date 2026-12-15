@@ -581,6 +581,7 @@ class SettingController extends Controller
                     $q->where('user_id', Auth::id())->whereNull('order_id')->first();
                 }]);
             }
+            }
             $favoriteProductIds = [];
 
             if (Auth::check()) {
@@ -588,7 +589,6 @@ class SettingController extends Controller
                     ->pluck('product_id')
                     ->toArray();
             }
-        }
         $packs = pack::all();
         return view('home', [
             'setting' => $setting,

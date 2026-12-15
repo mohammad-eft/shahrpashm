@@ -96,6 +96,26 @@
                         </a>
                     </div>
                 </div>
+                <div class="pb-3">
+                    <div class="flex items-center gap-3 px-3 text-white">
+                        <a href="{{ route('favoriteProduct.list') }}"
+                            class="flex items-center gap-2.5 w-full py-1
+                            @if (Route::is('favoriteProduct.list')) text-[#FF0000] @endif">
+                            <svg
+                                class="favorite-icon size-5 "
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                            </svg>
+
+                            <span> محصولات پسندیده </span>
+                        </a>
+                    </div>
+                </div>
 
                 <div class="pb-3">
                     <div
