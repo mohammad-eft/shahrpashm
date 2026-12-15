@@ -350,6 +350,7 @@ class SettingController extends Controller
         $footerDesignerUrl = setting::where('meta_key', 'footerDesignerUrl')->first();
         $footerServices = setting::where('meta_key', 'footerServices')->first();
         $footerCategories = setting::where('meta_key', 'footerCategories')->first();
+        $categories = category::all();
 
         $setting = homeSetting::document();
         return view('admin.setting.footer', [
@@ -370,6 +371,7 @@ class SettingController extends Controller
             'footerCopyright' => $footerCopyright,
             'footerDesignerText' => $footerDesignerText,
             'footerDesignerPhone' => $footerDesignerPhone,
+            'categories' => $categories,
             'footerDesignerUrl' => $footerDesignerUrl,
             'footerServices' => json_decode($footerServices),
             'footerCategories' => json_decode($footerCategories),
@@ -390,6 +392,7 @@ class SettingController extends Controller
 
     public function footerStore(Request $request)
     {
+        // dd($request->all());
         $settings = $request->except('_token', '_method');
 
         // پیشوند شبکه‌های اجتماعی
