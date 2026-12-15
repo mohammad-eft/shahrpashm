@@ -11,6 +11,78 @@
         }
     </style>
 
+    <div id="deleteAllMessage"
+    class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+        w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+        flex items-center gap-3 px-4 py-3
+        rounded-2xl bg-white border border-emerald-100
+        shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+        transition-all duration-500
+        @if (!session('deleteAllMessage')) invisible opacity-0 -translate-y-4 @endif">
+
+    <div
+        class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+            flex items-center justify-center text-emerald-600">
+        <!-- <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg> -->
+        !
+    </div>
+
+    <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-gray-800">
+            {{ session('deleteAllMessage') }}
+        </p>
+        
+    </div>
+
+    <button type="button"
+        onclick="this.closest('#deleteAllMessage').classList.add('invisible','opacity-0','-translate-y-4')"
+        class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+            text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+</div>
+<div id="deleteAllSuccess"
+    class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+        w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+        flex items-center gap-3 px-4 py-3
+        rounded-2xl bg-white border border-emerald-100
+        shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+        transition-all duration-500
+        @if (!session('deleteAllSuccess')) invisible opacity-0 -translate-y-4 @endif">
+
+    <div
+        class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+            flex items-center justify-center text-emerald-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+    </div>
+
+    <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-gray-800">
+            {{ session('deleteAllSuccess') }}
+        </p>
+        
+    </div>
+
+    <button type="button"
+        onclick="this.closest('#deleteAllSuccess').classList.add('invisible','opacity-0','-translate-y-4')"
+        class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+            text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+</div>
+
     @if (session('message'))
         <div
             class="modal py-5 px-8 rounded-lg shadow-lg bg-slate-100 fixed top-10 right-10 z-5 flex justify-center items-center transition-all duration-300">
@@ -3632,6 +3704,23 @@
     {{-- ============================================== --}}
     {{-- قالب ویژگی --}}
     {{-- ============================================== --}}
+    <script>
+            const deleteAllMessage = document.getElementById('deleteAllMessage')
+
+            if (deleteAllMessage && !deleteAllMessage.classList.contains('invisible')) {
+                setTimeout(() => {
+                    deleteAllMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
+                }, 3000)
+            }
+        
+            const deleteAllSuccess = document.getElementById('deleteAllSuccess')
+
+            if (deleteAllSuccess && !deleteAllSuccess.classList.contains('invisible')) {
+                setTimeout(() => {
+                    deleteAllSuccess.classList.add('invisible', 'opacity-0', '-translate-y-4')
+                }, 3000)
+            }
+        </script>
 
     <script src="{{ asset('js/checkAll.js') }}"></script>
 
