@@ -36,9 +36,11 @@
                         <select name="parent_id" id="parent_id" class="md:w-1/2 bg-[#F9F9F9] py-3 pr-5 rounded-[10px]">
                             <option value="0">بدون والد</option>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @if (old('parent_id') == $category->id) selected @endif>
-                                    {{ $category->title }}
-                                </option>
+                                @if($category->id!=1)
+                                    <option value="{{ $category->id }}" @if (old('parent_id') == $category->id) selected @endif>
+                                        {{ $category->title }}
+                                    </option>
+                                @endif
                             @endforeach
                         </select>
                     </div>
@@ -50,6 +52,10 @@
                             <span class="text-xs text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
+                </div>
+                <div class="w-3/12 flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3"><span
+                        class="text-sm font-semibold text-[#465F56]">نمایش در صفحه اصلی</span>
+                        <input type="checkbox" name="show_in_home" value="1" id="show_in_home" @if (old('show_in_home')) checked @endif>
                 </div>
                 <div class="w-full border border-gray-300 rounded-xl p-3 lg:p-5 bg-white shadow-sm mt-5">
                     <div class="flex items-center justify-between">

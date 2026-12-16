@@ -70,7 +70,7 @@
                         <div class="col-span-1 text-center">#</div>
                         <div class="col-span-4">دسته‌بندی</div>
                         <div class="col-span-3 text-center">زیر دسته‌ها</div>
-                        <div class="col-span-2 text-center">وضعیت</div>
+                        <div class="col-span-2 text-center">نمایش در خانه</div>
                         <div class="col-span-2 text-center">عملیات</div>
                     </div>
 
@@ -146,16 +146,21 @@
                                 </div>
 
                                 <div class="col-span-2 flex justify-center">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                                                 text-[11px] font-medium bg-emerald-50 text-emerald-600">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                        فعال
-                                    </span>
+                                        @if($category->show_in_home==1)
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                فعال
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-red-50 text-red-600">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                                غیر فعال
+                                            </span>
+                                        @endif
                                 </div>
 
                                 <div class="col-span-2 flex items-center justify-center gap-1.5">
-                                    @can('access',[single_category])
+                                    @can('access',['single_category'])
                                         <button type="button" data-action="show" data-id="{{ $category->id }}" title="مشاهده"
                                             class="w-8 h-8 rounded-lg flex items-center justify-center
                                                 bg-sky-50 text-sky-500 hover:bg-sky-500 hover:text-white
@@ -167,7 +172,7 @@
                                             </svg>
                                         </button>
                                     @endcan
-                                    @can('access',[edit_category])
+                                    @can('access',['edit_category'])
                                         <button type="button" data-action="edit" data-id="{{ $category->id }}" title="ویرایش"
                                             class="w-8 h-8 rounded-lg flex items-center justify-center
                                                 bg-emerald-50 text-emerald-500 hover:bg-emerald-500 hover:text-white
@@ -179,7 +184,7 @@
                                             </svg>
                                         </button>
                                     @endcan
-                                    @can('access',[delete_category])
+                                    @can('access',['delete_category'])
                                         <button type="button" data-action="delete" data-id="{{ $category->id }}"
                                             data-title="{{ $category->title }}" title="حذف"
                                             class="w-8 h-8 rounded-lg flex items-center justify-center
@@ -287,6 +292,13 @@
                                 <h4 class="text-xs font-bold text-emerald-600">دسته والد</h4>
                             </div>
                             <p id="singleParent" class="text-sm font-bold text-gray-800"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-sm font-bold text-gray-700">نمایش در صفحه اصلی</span>
+                            <span id="singleShowInHome"></span>
                         </div>
                     </div>
 
@@ -498,7 +510,11 @@
 
                         {{-- پیش‌نمایش تصویر فعلی --}}
                         <div id="cat_img" class="relative hidden"></div>
-
+                        <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                            <span class="text-sm font-semibold text-[#465F56]">نمایش در صفحه اصلی</span>
+                            <input type="checkbox" name="show_in_home" value="1" id="edit_show_in_home"
+                                class="w-5 h-5 accent-emerald-500 cursor-pointer">
+                        </div>
                         {{-- ═══ ویژگی‌ها ✨ ═══ --}}
                         <div class="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
@@ -809,6 +825,27 @@
                         document.getElementById('singleDesc').textContent = data.description ?? '—';
                         document.getElementById('singleParent').textContent = data.parent?.title ?? 'بدون والد';
 
+                        /* وضعیت نمایش در صفحه اصلی */
+                        const showHomeBox = document.getElementById('singleShowInHome');
+                        console.log('lllllllllllllllllllllllllllllllllllllllllllllllllllllll');
+                        console.log(data.show_in_home);
+                        console.log('lllllllllllllllllllllllllllllllllllllllllllllllllllllll');
+                        if (data.show_in_home != 0) {
+                            showHomeBox.innerHTML = `
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    فعال
+                                </span>
+                            `;
+                        } else {
+                            showHomeBox.innerHTML = `
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                    غیرفعال
+                                </span>
+                            `;
+                        }
+
                         /* زیر دسته‌ها */
                         const childrenBox = document.getElementById('singleChildren');
                         if (data.subCats && String(data.subCats).trim() !== '') {
@@ -883,6 +920,7 @@
                         $('#catTitle').value = cat.title ?? '';
                         $('#cat_desc').value = cat.description ?? '';
                         $('#cat_id').value = cat.id;
+                        $('#edit_show_in_home').checked = Number(cat.show_in_home) == 1;
 
                         /* اگر قبلاً تصویری برای حذف علامت خورده بود، پاک شود */
                         $$('#editForm input[name="removedImg"]').forEach(i => i.remove());

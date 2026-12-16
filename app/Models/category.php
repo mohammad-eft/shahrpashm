@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class category extends Model
 {
-    protected $fillable = ['title', 'description', 'parent_id', 'image'];
+    protected $fillable = ['title', 'description', 'parent_id', 'image','show_in_home'];
     public function products()
     {
         return $this->belongsToMany(product::class, 'category_products');

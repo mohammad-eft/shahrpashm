@@ -50,6 +50,7 @@ class CategoryController extends Controller
             'description' => $data['description'] ?? null,
             'parent_id' => $data['parent_id'] ?? 0,  // ۰ = بدون والد (مثل قبل)
             'image' => $imgPath,
+            'show_in_home' => $request->show_in_home ?? 0,
         ]);
 
         $this->syncAttributes($category, $data['attributes'] ?? []);
@@ -99,6 +100,7 @@ class CategoryController extends Controller
         return response()->json([
             'title' => $category->title,
             'description' => $category->description,
+            'show_in_home' => $category->show_in_home,
             'image' => $category->image ? asset('storage/' . $category->image) : null,
             'parent' => $category->parent ? ['title' => $category->parent->title] : null,
             'subCats' => $category->children->map(
@@ -149,6 +151,7 @@ class CategoryController extends Controller
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'parent_id' => $data['parent_id'] ?? 0,
+            'show_in_home' => $request['show_in_home'] ?? 0,
             'image' => $img_path,
         ]);
 
