@@ -655,20 +655,20 @@ if (orderBasket) {
                         element.classList = 'bg-[#00000] rounded-2xl p-4 flex gap-4 items-center shadow-sm border border-(--border-color) parentItem'
                         element.innerHTML = `
                             <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl flex items-center justify-center text-2xl shrink-0">
-                                <img src="${imgPath + prod.mainImg}" class="size-full object-cover" alt="">
+                                <img src="${imgPath + (prod.mainImg ?? 'default.png')}" class="size-full object-cover" alt="">
                             </div>
                             <div class="flex-1 min-w-0 products">
                                 <h3 class="text-gray-600 text-sm sm:text-base truncate">${prod.title}</h3>
-<!--                                <p class="text-xs text-gray-500 mt-0.5 mb-2 max-w-full max-h-8 overflow-hidden ellipsis-2">${prod.summary != null ? prod.summary : ''}</p>-->
-                                ${Array.isArray(prod.selected_features) && prod.selected_features.length ? `
-    <div class="flex flex-wrap items-center gap-2 mb-3">
-        ${prod.selected_features.map(item =>
-                            item.feature === 'رنگ'
-                                ? `<div class="w-5 h-5 rounded-full border border-gray-300 shrink-0" style="background-color: ${item.value}" title="${item.value}"></div>`
-                                : `<span class="text-[11px] text-gray-500">${item.feature}: ${item.value}</span>`
-                        ).join('')}
-    </div>
-` : ''}
+                                    <!-- <p class="text-xs text-gray-500 mt-0.5 mb-2 max-w-full max-h-8 overflow-hidden ellipsis-2">${prod.summary != null ? prod.summary : ''}</p>-->
+                                                                    ${Array.isArray(prod.selected_features) && prod.selected_features.length ? `
+                                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                                            ${prod.selected_features.map(item =>
+                                                                item.feature === 'رنگ'
+                                                                    ? `<div class="w-5 h-5 rounded-full border border-gray-300 shrink-0" style="background-color: ${item.value}" title="${item.value}"></div>`
+                                                                    : `<span class="text-[11px] text-gray-500">${item.feature}: ${item.value}</span>`
+                                                            ).join('')}
+                                        </div>
+                                    ` : ''}
                                 <div class="w-full  bg-[#07563D] hover:bg-[#0B3F2F] text-whtie transition-all duration-300 group flex gap-2 justify-center items-center rounded-xl addToCartBtns" data-product-id="${prod.id}" data-cart-key="${getProductCartKey(prod)}" data-feature-value-id="${prod.feature_value_id || ''}" data-count="${prod.count || 0}">
                                     <button onclick="event.stopPropagation(); setCount(this)" class="w-1/3 text-lg font-bold text-white transition-all duration-300 group-hover:text-white flex justify-center items-center ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}" ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'disabled' : ''} data-state="+">+</button>
                                     <input type="number" class="w-1/3 text-sm text-center outline-none text-white transition-all duration-300 group-hover:text-white in-fa" readonly value="${prod.quantity}">
@@ -690,56 +690,56 @@ if (orderBasket) {
                         let element = document.createElement('div')
                         element.classList = 'bg-[#00000] rounded-2xl p-4 flex gap-4 items-center shadow-sm border border-(--border-color) parentItem'
                         element.innerHTML = `
-    <div class="w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-[#111]">
-        <img src="${imgPath + prod.mainImg}" class="size-full object-cover" alt="${prod.title}">
-    </div>
+                            <div class="w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-[#111]">
+                                <img src="${imgPath + (prod.mainImg ?? 'default.png')}" class="size-full object-cover" alt="${prod.title}">
+                            </div>
 
-    <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                            <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
 
-        <div class="flex flex-col gap-1 min-w-0">
-            <h3 class="font-bold text-gray-200 text-sm leading-6 whitespace-normal break-words">
-                ${prod.title}
-            </h3>
+                                <div class="flex flex-col gap-1 min-w-0">
+                                    <h3 class="font-bold text-gray-200 text-sm leading-6 whitespace-normal break-words">
+                                        ${prod.title}
+                                    </h3>
 
-            <p class="text-xs text-gray-500 leading-5 max-h-10 overflow-hidden ellipsis-2">
-                ${prod.summary ? prod.summary : prod.description || ''}
-            </p>
+                                    <p class="text-xs text-gray-500 leading-5 max-h-10 overflow-hidden ellipsis-2">
+                                        ${prod.summary ? prod.summary : prod.description || ''}
+                                    </p>
 
-            ${Array.isArray(prod.selected_features) && prod.selected_features.length
-                                ? `<p class="text-[11px] text-gray-400 leading-5 break-words">
-                    ${prod.selected_features.map(item => `${item.feature}: ${item.value}`).join('، ')}
-                </p>`
-                                : ''}
-        </div>
+                                    ${Array.isArray(prod.selected_features) && prod.selected_features.length
+                                                        ? `<p class="text-[11px] text-gray-400 leading-5 break-words">
+                                            ${prod.selected_features.map(item => `${item.feature}: ${item.value}`).join('، ')}
+                                        </p>`
+                                                        : ''}
+                                </div>
 
-        <div class="w-full bg-[#07563D] hover:bg-[#0B3F2F] text-white transition-all duration-300 group flex gap-2 justify-center items-center rounded-xl addToCartBtns"
-            data-product-id="${prod.id}"
-            data-cart-key="${getProductCartKey(prod)}"
-            data-feature-value-id="${prod.feature_value_id || ''}"
-            data-count="${prod.count || 0}">
+                                <div class="w-full bg-[#07563D] hover:bg-[#0B3F2F] text-white transition-all duration-300 group flex gap-2 justify-center items-center rounded-xl addToCartBtns"
+                                    data-product-id="${prod.id}"
+                                    data-cart-key="${getProductCartKey(prod)}"
+                                    data-feature-value-id="${prod.feature_value_id || ''}"
+                                    data-count="${prod.count || 0}">
 
-            <button onclick="event.stopPropagation(); setCount(this)"
-                class="w-1/3 text-lg font-bold text-black transition-all duration-300 flex justify-center items-center ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
-                ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'disabled' : ''}
-                data-state="+">+</button>
+                                    <button onclick="event.stopPropagation(); setCount(this)"
+                                        class="w-1/3 text-lg font-bold text-black transition-all duration-300 flex justify-center items-center ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
+                                        ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'disabled' : ''}
+                                        data-state="+">+</button>
 
-            <input type="number"
-                class="w-1/3 text-sm text-center outline-none text-black in-fa"
-                readonly value="${prod.quantity}">
+                                    <input type="number"
+                                        class="w-1/3 text-sm text-center outline-none text-black in-fa"
+                                        readonly value="${prod.quantity}">
 
-            <button onclick="event.stopPropagation(); setCount(this)"
-                class="w-1/3 text-lg font-bold text-black flex justify-center items-center cursor-pointer"
-                data-state="-">-</button>
-        </div>
-    </div>
+                                    <button onclick="event.stopPropagation(); setCount(this)"
+                                        class="w-1/3 text-lg font-bold text-black flex justify-center items-center cursor-pointer"
+                                        data-state="-">-</button>
+                                </div>
+                            </div>
 
-    <div class="shrink-0 self-start text-left min-w-[65px]">
-        <p class="font-bold text-gray-200 text-sm in-fa price whitespace-nowrap">
-            ${prod.secondary_price ? prod.secondary_price : prod.primary_price}
-        </p>
-        <p class="text-xs text-gray-400">تومان</p>
-    </div>
-`
+                            <div class="shrink-0 self-start text-left min-w-[65px]">
+                                <p class="font-bold text-gray-200 text-sm in-fa price whitespace-nowrap">
+                                    ${prod.secondary_price ? prod.secondary_price : prod.primary_price}
+                                </p>
+                                <p class="text-xs text-gray-400">تومان</p>
+                            </div>
+                        `
                         if (parentCart) parentCart.append(element)
                     })
                 }

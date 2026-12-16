@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="{{ asset('css/style.css') }}" type="text/css">
+    <link rel="shortcut icon" href="{{ asset('logo/faveicon.png') }}" type="image/x-icon">
     <title>ذخیره رمز عبور | شهرپشم</title>
     <script src="{{ asset('js/jquery.js') }}"></script>
     <script src="{{ asset('js/tailwind.js') }}"></script>
