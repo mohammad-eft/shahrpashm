@@ -55,7 +55,7 @@
 
                 <!-- Logo -->
                 <a href="{{ route('home') }}"
-                   class="flex h-18 md:h-22 w-32 md:w-42 shrink-0 items-center justify-center mr-18">
+                   class="flex h-18 md:h-22 w-32 md:w-42 shrink-0 items-center justify-center mr-18 lg:mr-0">
                 
                     <img
                         src="{{ asset('storage/' . ( isset($setting['logo']) ? $setting['logo'] : 'default.png' )) }}"
