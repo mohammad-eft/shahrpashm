@@ -33,6 +33,7 @@
                 <input type="hidden" name="products" id="productsInput">
                 <input type="hidden" name="packs" id="packsInput">
                 <input type="hidden" name="totalPrice" id="totalPriceHidden" value="0">
+                <input type="hidden" name="shipping_cost" id="shippingCostHidden" value="0">
                 <input type="hidden" name="discuntCode" id="discuntCodeId" value="">
                 @error('products')
                     <p class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">{{ $message }}</p>
@@ -251,7 +252,16 @@
                     </div>
 
                 </div>
-
+                <div class='flex gap-1 text-center items-center mt-2'>
+                    <input type="checkbox" id="addDiscuntCode" value=''  onclick='showDiscuntCodeForm(this)'>
+                    <label class='xl:text-xs text-[9px]' for="addDiscuntCode"> کد تخفیف دارید؟ <span class='text-green-600'> برای نوشتن کد اینجا کلیک کنید </span> </label>
+                </div>
+                <div class="w-full h-0 transition-all duration-500 overflow-hidden" id='discuntCodeForm'>
+                    <div class="w-full h-full bg-zin-100 rounded-full  border border-zinc-300 flex justify-between items-center">
+                        <input type="text" id="codeInput" maxlength="5" class="outline-none w-full px-4 py-2">
+                        <div id='checkCodeButton' class="xl:text-sm text-xs text-nowrap xl:px-3 px-2 h-full flex justify-center items-center bg-green-500 rounded-full text-white font-bold cursor-pointer" onclick="checkCode(this)">اعمال کد تخفیف</div>
+                    </div>
+                </div>
                 <div class="mt-5 mb-3">
                     <div class="w-full max-w-[340px] sm:max-w-[380px] md:max-w-[420px] transition-all duration-300 mb-5">
                         <div
@@ -544,6 +554,7 @@
     const productsInput = document.getElementById('productsInput');
     const packsInput = document.getElementById('packsInput');
     const totalPriceHidden = document.getElementById('totalPriceHidden');
+    const shippingCostHidden = document.getElementById('shippingCostHidden');
     const discuntCodeId = document.getElementById('discuntCodeId');
 
     const province = document.getElementById('province');
@@ -607,7 +618,7 @@
     // };
 
     const setTotal = (amount) => {
-    const value = Math.max(0, Math.round(number(amount)));
+        const value = Math.max(0, Math.round(number(amount)));
 
         if (totalPriceCheckout) {
             totalPriceCheckout.value = formatPrice(value);
@@ -672,6 +683,10 @@
 
         if (packsInput) {
             packsInput.value = JSON.stringify(normalizePacks());
+        }
+
+        if (shippingCostHidden) {
+            shippingCostHidden.value = String(currentShipping);
         }
     };
 
@@ -1001,6 +1016,8 @@
         benefit = initialBenefit;
         discountApplied = false;
 
+        currentShipping = shippingCost;
+
         setTotal(finalAmount);
 
         totalDiscountCheckout.textContent =
@@ -1014,6 +1031,13 @@
             discuntCodeId.value = '';
         }
 
+        if (shippingCostHidden) {
+            shippingCostHidden.value = String(currentShipping);
+        }
+
+        payableElement.textContent = formatPrice(
+            finalAmount + currentShipping
+        );
         enableButton();
     };
 
@@ -1027,164 +1051,169 @@
     // بررسی و اعمال کد تخفیف
     // ==========================================
 
-    // window.checkCode = (el) => {
+    window.checkCode = (el) => {
 
-    //     if (isChecking) return;
+        if (isChecking) return;
 
-    //     if (discountApplied) {
-    //         alert('ابتدا کد تخفیف قبلی را پاک کنید.');
-    //         return;
-    //     }
+        if (discountApplied) {
+            alert('ابتدا کد تخفیف قبلی را پاک کنید.');
+            return;
+        }
 
-    //     const code = codeInput.value.trim();
+        const code = codeInput.value.trim();
 
-    //     if (!code) {
-    //         alert('اول کد تخفیف را وارد کنید.');
-    //         return;
-    //     }
+        if (!code) {
+            alert('اول کد تخفیف را وارد کنید.');
+            return;
+        }
 
-    //     isChecking = true;
+        isChecking = true;
 
-    //     el.innerHTML = `
-    //         <div class="size-7 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
-    //     `;
+        el.innerHTML = `
+            <div class="size-7 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+        `;
 
-    //     const requestData = {
-    //         code: code
-    //     };
+        const requestData = {
+            code: code
+        };
 
-    //     // اطلاعات سبد خرید مهمان
-    //     if (!isAuthenticated) {
-    //         let guestProducts = [];
+        // اطلاعات سبد خرید مهمان
+        if (!isAuthenticated) {
+            let guestProducts = [];
 
-    //         try {
-    //             guestProducts = JSON.parse(
-    //                 localStorage.getItem('products') || '[]'
-    //             );
+            try {
+                guestProducts = JSON.parse(
+                    localStorage.getItem('products') || '[]'
+                );
 
-    //             if (!Array.isArray(guestProducts)) {
-    //                 guestProducts = [];
-    //             }
+                if (!Array.isArray(guestProducts)) {
+                    guestProducts = [];
+                }
 
-    //         } catch (error) {
-    //             guestProducts = [];
-    //         }
+            } catch (error) {
+                guestProducts = [];
+            }
 
-    //         requestData.productsString = JSON.stringify(guestProducts);
-    //     }
+            requestData.productsString = JSON.stringify(guestProducts);
+        }
 
-    //     $.ajax({
-    //         url: "{{ route('discuntCode.checkCode') }}",
-    //         type: 'POST',
-    //         dataType: 'json',
+        $.ajax({
+            url: "{{ route('discuntCode.checkCode') }}",
+            type: 'POST',
+            dataType: 'json',
 
-    //         headers: {
-    //             'X-CSRF-TOKEN': "{{ csrf_token() }}"
-    //         },
+            headers: {
+                'X-CSRF-TOKEN': "{{ csrf_token() }}"
+            },
 
-    //         data: requestData,
+            data: requestData,
 
-    //         success(data) {
+            success(data) {
 
-    //             if (data.access === 'Unavailable') {
-    //                 showError('کد تخفیف معتبر نیست.');
-    //                 return;
-    //             }
+                if (data.access === 'Unavailable') {
+                    showError('کد تخفیف معتبر نیست.');
+                    return;
+                }
 
-    //             if (data.access !== true || !data.discuntCode) {
-    //                 showError('کد تخفیف قابل استفاده نیست.');
-    //                 return;
-    //             }
+                if (data.access !== true || !data.discuntCode) {
+                    showError('کد تخفیف قابل استفاده نیست.');
+                    return;
+                }
 
-    //             const discountCode = data.discuntCode;
-    //             const discountValue = Math.max(
-    //                 0,
-    //                 number(discountCode.discunt_value)
-    //             );
+                const discountCode = data.discuntCode;
+                const discountValue = Math.max(
+                    0,
+                    number(discountCode.discunt_value)
+                );
 
-    //             let appliedDiscount = 0;
+                let appliedDiscount = 0;
 
-    //             // تخفیف مبلغ ثابت
-    //             if (discountCode.discunt_type === 'number') {
-    //                 appliedDiscount = Math.min(
-    //                     finalAmount,
-    //                     discountValue
-    //                 );
-    //             }
+                // تخفیف مبلغ ثابت
+                if (discountCode.discunt_type === 'number') {
+                    appliedDiscount = Math.min(
+                        finalAmount,
+                        discountValue
+                    );
+                }
 
-    //             // تخفیف درصدی
-    //             else if (discountCode.discunt_type === 'percent') {
-    //                 const percent = Math.min(100, discountValue);
+                // تخفیف درصدی
+                else if (discountCode.discunt_type === 'percent') {
+                    const percent = Math.min(100, discountValue);
 
-    //                 appliedDiscount =
-    //                     Math.round(finalAmount * percent / 100);
-    //             }
+                    appliedDiscount =
+                        Math.round(finalAmount * percent / 100);
+                }
 
-    //             else {
-    //                 showError('نوع کد تخفیف معتبر نیست.');
-    //                 return;
-    //             }
+                else {
+                    showError('نوع کد تخفیف معتبر نیست.');
+                    return;
+                }
 
-    //             // محاسبه مبلغ نهایی
-    //             finalAmount = Math.max(
-    //                 0,
-    //                 finalAmount - appliedDiscount
-    //             );
+                // محاسبه مبلغ نهایی
+                finalAmount = Math.max(
+                    0,
+                    finalAmount - appliedDiscount
+                );
 
-    //             benefit += appliedDiscount;
+                benefit += appliedDiscount;
 
-    //             // نمایش قیمت نهایی
-    //             setTotal(finalAmount);
+                // ارسال رایگان
+                if (Number(discountCode.free_shipping) === 1) {
+                    if (shippingElement) {
+                        shippingElement.textContent = '۰ تومان';
+                    }
+                    currentShipping = 0;
+                }
 
-    //             totalDiscountCheckout.textContent =
-    //                 `${formatPrice(benefit)} تومان`;
+                // نمایش قیمت نهایی
+                setTotal(finalAmount);
 
-    //             // ارسال رایگان
-    //             if (Number(discountCode.free_shipping) === 1) {
-    //                 if (shippingElement) {
-    //                     shippingElement.textContent = '۰ تومان';
-    //                 }
-    //             }
+                totalDiscountCheckout.textContent =
+                    `${formatPrice(benefit)} تومان`;
 
-    //             // ثبت شناسه کد تخفیف در فرم
-    //             if (discuntCodeId) {
-    //                 discuntCodeId.value = discountCode.id;
-    //             }
+                // ثبت شناسه کد تخفیف در فرم
+                if (discuntCodeId) {
+                    discuntCodeId.value = discountCode.id;
+                }
 
-    //             discountApplied = true;
-    //             isChecking = false;
+                if (shippingCostHidden) {
+                    shippingCostHidden.value = String(currentShipping);
+                }
 
-    //             el.innerHTML = 'کد تخفیف اعمال شد';
+                discountApplied = true;
+                isChecking = false;
 
-    //             el.classList.remove('bg-green-500');
-    //             el.classList.add('bg-yellow-300');
-    //         },
+                el.innerHTML = 'کد تخفیف اعمال شد';
 
-    //         error(xhr) {
-    //             console.error(
-    //                 'خطا در بررسی کد تخفیف:',
-    //                 xhr.responseText
-    //             );
+                el.classList.remove('bg-green-500');
+                el.classList.add('bg-yellow-300');
+            },
 
-    //             showError('در بررسی کد تخفیف مشکلی پیش آمد. دوباره تلاش کنید.');
-    //         }
-    //     });
-    // };
+            error(xhr) {
+                console.error(
+                    'خطا در بررسی کد تخفیف:',
+                    xhr.responseText
+                );
 
-    // // ==========================================
-    // // تغییر یا پاک کردن کد تخفیف
-    // // ==========================================
+                showError('در بررسی کد تخفیف مشکلی پیش آمد. دوباره تلاش کنید.');
+            }
+        });
+    };
 
-    // codeInput.addEventListener('input', () => {
+    // ==========================================
+    // تغییر یا پاک کردن کد تخفیف
+    // ==========================================
 
-    //     if (discountApplied) {
-    //         resetDiscount();
-    //     }
+    codeInput.addEventListener('input', () => {
 
-    //     if (discuntCodeId) {
-    //         discuntCodeId.value = '';
-    //     }
-    // });
+        if (discountApplied) {
+            resetDiscount();
+        }
+
+        if (discuntCodeId) {
+            discuntCodeId.value = '';
+        }
+    });
 
 })();
 </script>
