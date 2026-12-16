@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('product_attributes', function (Blueprint $table) {
             $table->id();
             $table->integer('product_id');
-            $table->string('attribute_key');
-            $table->string('attribute_value');
+            $table->string('attribute_name');
+            $table->string('value');
             $table->timestamps();
         });
     }
