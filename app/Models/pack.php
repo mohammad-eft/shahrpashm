@@ -13,6 +13,7 @@ class pack extends Model
         'primary_price',
         'secondary_price',
         'iamge',
+        'is_active',
     ];
 
     public function gallery(){
