@@ -3,6 +3,7 @@
 @section('title', 'فروشگاه شهرپشم')
 
 @section('content')
+    <link rel="stylesheet" href="{{ asset('css/storyStyles.css') }}">
 
     @session('clearStorage')
         <script>
@@ -175,12 +176,11 @@
             </div>
 
             <!-- Decorative Elements -->
-            <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div>
-            <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div>
+            <!-- <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div> -->
+            <!-- <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div> -->
 
             <!-- Content -->
-            <div
-                class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
+            <div class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
 
 
                 <!-- Text Content -->
@@ -288,8 +288,68 @@
 
         <!-- story start section -->
 
+        @if(count($main_stories)>0)
+            <div class="relative w-full bg-[#031522] md:pt-0 pt-5">
 
+                <div class="w-11/12  mx-auto flex gap-5 pt-10 max-lg:pt-5 max-lg:gap-3 items-center max-lg:justify-start rounded-[10px] overflow-x-auto [&::-webkit-scrollbar]:w-[2px] [&::-webkit-scrollbar-thumb]:bg-[#0E2E48] [&::-webkit-scrollbar-thumb]:rounded-full">
 
+                @foreach($main_stories as $main_story)
+                @if(count($main_story->story) >= 1)
+                    <section class="project-stories">
+                        <div class="main_story-card" onclick="openStory({{$main_story->id}})">
+                            <div class="main_story-ring">
+                                <img src="{{ asset('/storage/main_story/' . $main_story->img) }}" alt=" ">
+                            </div>
+                            <span>{{$main_story->title}}</span>
+                        </div>
+                    </section>
+                    
+                    <!-- Story Viewer -->
+                    <div class="main_story-modal" id="storyModal">
+                        
+                        <div class="main_story-container">
+
+                            <div class="main_story-progress" id="storyProgress"></div>
+
+                        <div class="main_story-header">
+                            <div class="main_story-user">
+                                <img src="{{ asset('/storage/main_story/' . $main_story->img) }}" alt="لوگو">
+                                <div>
+                                    <strong id="storyTitle"> هنوان سایت </strong>
+                                    <small id="storyTime">{{$main_story->summry}}</small>
+                                </div>
+                            </div>
+
+                            <button class="main_story-close" onclick="closeStory()">×</button>
+                        </div>
+
+                        <div class="main_story-content">
+                            <div class="main_story-background" id="storyBackground"></div>
+
+                            <img id="storyImage" src="" alt=" ">
+                                <video
+                                    id="storyVideo"
+                                    playsinline
+                                    preload="auto"
+                                    style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1;">
+                                </video>
+                            <div class="main_story-caption">
+                                <h3 id="storyCaption"></h3>
+                                <p id="storyDescription"></p>
+                            </div>
+                            
+                            <button class="main_story-prev" onclick="prevStory({{$main_story->id}})"></button>
+                            <button class="main_story-next" onclick="nextStory({{$main_story->id}})"></button>
+                        </div>
+                        
+                    </div>
+                </div>
+                    @endif
+                @endforeach
+
+                
+                </div>
+        @endif
 
         <!-- story end section -->
 

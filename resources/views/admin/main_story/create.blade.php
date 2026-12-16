@@ -1,3 +1,4 @@
+
 @extends('admin.app.dashboard')
 
 @section('content')
@@ -43,6 +44,7 @@
         overflow: hidden;
         position: relative;
     }
+
     .vafadar-user-card::before {
         content: '';
         position: absolute;
@@ -51,7 +53,10 @@
         background: linear-gradient(90deg, var(--gold) 0%, var(--gold-deep) 100%);
         z-index: 1;
     }
-    .vafadar-user-card:hover { box-shadow: var(--shadow-md); }
+
+    .vafadar-user-card:hover {
+        box-shadow: var(--shadow-md);
+    }
 
     /* ===== هدر فرم ===== */
     .vafadar-form-header {
@@ -60,6 +65,7 @@
         position: relative;
         overflow: hidden;
     }
+
     .vafadar-form-header::after {
         content: '';
         position: absolute;
@@ -68,6 +74,7 @@
         background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
         pointer-events: none;
     }
+
     .vafadar-form-header h2 {
         color: var(--white);
         font-size: 20px;
@@ -79,6 +86,7 @@
         z-index: 1;
         margin: 0;
     }
+
     .vafadar-form-header .header-icon {
         width: 46px; height: 46px;
         background: var(--gold);
@@ -90,6 +98,7 @@
         box-shadow: 0 6px 20px rgba(251, 200, 48, 0.35);
         flex-shrink: 0;
     }
+
     .vafadar-form-header p {
         color: rgba(255, 255, 255, 0.6) !important;
         font-size: 14px;
@@ -97,7 +106,7 @@
         margin-right: 60px;
     }
 
-    /* ===== بدنه فرم (بین هدر و فوتر) ===== */
+    /* ===== بدنه فرم ===== */
     .vafadar-user-card > form {
         padding: 28px 32px 0;
     }
@@ -111,6 +120,7 @@
         margin-bottom: 6px;
         padding-right: 4px;
     }
+
     .vafadar-label::after {
         content: '';
         display: inline-block;
@@ -133,77 +143,21 @@
         transition: all 0.25s ease;
         outline: none;
     }
+
     .vafadar-input::placeholder {
         color: var(--text-placeholder);
         font-size: 13px;
     }
+
     .vafadar-input:hover {
         background: var(--white);
         border-color: var(--navy-line);
     }
+
     .vafadar-input:focus {
         background: var(--white);
         border-color: var(--gold);
         box-shadow: 0 0 0 4px rgba(251, 200, 48, 0.15);
-    }
-
-    /* ===== چک‌باکس‌ها ===== */
-    .vafadar-checkbox-wrap {
-        background: var(--bg-soft);
-        border: 1.5px solid transparent;
-        border-radius: var(--radius-sm);
-        padding: 6px 4px;
-        max-height: 130px;
-        overflow-y: auto;
-        transition: all 0.3s ease;
-        scrollbar-width: thin;
-        scrollbar-color: var(--gold) transparent;
-    }
-    .vafadar-checkbox-wrap:hover {
-        border-color: var(--navy-line);
-    }
-    .vafadar-checkbox-wrap:focus-within {
-        border-color: var(--gold);
-        background: var(--white);
-        box-shadow: 0 0 0 4px rgba(251, 200, 48, 0.12);
-    }
-    .vafadar-checkbox-wrap::-webkit-scrollbar { width: 6px; }
-    .vafadar-checkbox-wrap::-webkit-scrollbar-track { background: transparent; }
-    .vafadar-checkbox-wrap::-webkit-scrollbar-thumb {
-        background: var(--gold);
-        border-radius: 10px;
-    }
-    .vafadar-checkbox-wrap::-webkit-scrollbar-thumb:hover {
-        background: var(--gold-deep);
-    }
-
-    .vafadar-checkbox-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 14px;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: background 0.2s ease;
-    }
-    .vafadar-checkbox-item:hover {
-        background: rgba(251, 200, 48, 0.10);
-    }
-    .vafadar-checkbox-item span {
-        color: var(--navy);
-        font-size: 13px;
-    }
-
-    .vafadar-checkbox {
-        width: 18px; height: 18px;
-        accent-color: var(--gold-deep);
-        cursor: pointer;
-        border-radius: 5px;
-        flex-shrink: 0;
-        transition: transform 0.2s ease;
-    }
-    .vafadar-checkbox:hover {
-        transform: scale(1.1);
     }
 
     /* ===== دکمه ثبت ===== */
@@ -227,6 +181,7 @@
         overflow: hidden;
         letter-spacing: -0.2px;
     }
+
     .vafadar-submit-btn::before {
         content: '';
         position: absolute;
@@ -235,46 +190,23 @@
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
         transition: left 0.6s ease;
     }
-    .vafadar-submit-btn:hover::before { left: 100%; }
+
+    .vafadar-submit-btn:hover::before {
+        left: 100%;
+    }
+
     .vafadar-submit-btn:hover {
         background: var(--gold-deep);
         transform: translateY(-2px);
         box-shadow: 0 10px 32px rgba(251, 200, 48, 0.45);
     }
+
     .vafadar-submit-btn:active {
         transform: translateY(0) scale(0.98);
     }
+
     .vafadar-submit-btn svg {
         fill: var(--navy) !important;
-    }
-
-    /* ===== بخش عنوان نقش‌ها ===== */
-    .vafadar-role-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 10px;
-    }
-    .vafadar-role-title span {
-        color: var(--navy);
-        font-size: 13px;
-        font-weight: 600;
-        padding-right: 4px;
-    }
-    .vafadar-role-title span::after {
-        content: '';
-        display: inline-block;
-        width: 5px; height: 5px;
-        background: var(--gold);
-        border-radius: 50%;
-        margin-right: 6px;
-        vertical-align: middle;
-        opacity: 0.8;
-    }
-    .vafadar-role-title .line {
-        flex: 1;
-        height: 1px;
-        background: var(--navy-line);
     }
 
     /* ===== فوتر ===== */
@@ -295,10 +227,9 @@
         .vafadar-user-card > form { padding: 22px 20px 0; }
         .vafadar-footer { padding: 16px 20px 20px; }
         .vafadar-input { padding: 10px 14px; font-size: 13px; }
-        .vafadar-checkbox-item { padding: 6px 10px; }
-        .vafadar-checkbox-item span { font-size: 12px; }
         .vafadar-submit-btn { padding: 13px; font-size: 14px; }
     }
+
     @media (max-width: 480px) {
         .vafadar-form-header { padding: 16px; }
         .vafadar-form-header h2 { font-size: 16px; }
@@ -306,20 +237,21 @@
         .vafadar-user-card > form { padding: 16px 14px 0; }
         .vafadar-footer { padding: 14px 14px 16px; }
         .vafadar-input { padding: 9px 12px; font-size: 12px; }
-        .vafadar-checkbox { width: 16px; height: 16px; }
-        .vafadar-checkbox-item { padding: 5px 8px; }
-        .vafadar-checkbox-item span { font-size: 11px; }
         .vafadar-submit-btn { padding: 12px; font-size: 14px; }
     }
 </style>
 
 <div class="w-full flex justify-center py-6 px-4">
     <div class="vafadar-user-card w-full">
-     @if(session('message'))
-    <div id = "messagee"  class="py-5 mx-8 rounded-lg shadow-lg bg-gray-300 fixed top-5 left-10 z-40 flex justify-center items-center transition-all duration-300">
-        <span  class = "font-bold text-sm text-slate-500e">{{session('message')}}</span>
-    </div>
-    @endif
+
+        @if(session('message'))
+            <div id="messagee" class="py-5 mx-8 rounded-lg shadow-lg bg-gray-300 fixed top-5 left-10 z-40 flex justify-center items-center transition-all duration-300">
+                <span class="font-bold text-sm text-slate-500">
+                    {{ session('message') }}
+                </span>
+            </div>
+        @endif
+
         <!-- ===== هدر ===== -->
         <div class="vafadar-form-header">
             <h2>
@@ -333,36 +265,93 @@
                 </span>
                 ایجاد استوری جدید
             </h2>
-            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">اطلاعات استوری را وارد کنید</p>
+
+            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">
+                اطلاعات استوری را وارد کنید
+            </p>
         </div>
+
         <!-- ===== فرم ===== -->
-        <form action="{{route('main_story.store')}}" method="post" class='grid grid-cols-1 sm:grid-cols-2 gap-2' enctype='multipart/form-data'>
+        <form action="{{ route('main_story.store') }}"
+              method="post"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-2"
+              enctype="multipart/form-data">
+
             @csrf
 
-            <!-- نام -->
+            {{-- نمایش خطاهای ولیدیشن --}}
+            @if ($errors->any())
+                <div class="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                    <ul class="list-disc pr-5 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- عنوان -->
             <div class="mb-4">
-                <label class="vafadar-label"> عنوان</label>
-                <input type="text" name="title" placeholder="عنوان خود را وارد کنید" class="vafadar-input" required>
+                <label class="vafadar-label">عنوان</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    value="{{ old('title') }}"
+                    placeholder="عنوان خود را وارد کنید"
+                    class="vafadar-input"
+                    maxlength="255"
+                    
+                >
+
+                @error('title')
+                    <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- نام خانوادگی -->
+            <!-- کپشن -->
             <div class="mb-4">
                 <label class="vafadar-label">کپشن</label>
-                <input type="text" name="summry" placeholder="کپشن  خود را وارد کنید" class="vafadar-input">
+
+                <input
+                    type="text"
+                    name="summry"
+                    value="{{ old('summry') }}"
+                    placeholder="کپشن خود را وارد کنید"
+                    class="vafadar-input"
+                >
+
+                @error('summry')
+                    <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                @enderror
             </div>
 
-            <!-- شماره موبایل -->
+            <!-- تصویر -->
             <div class="mb-4">
                 <label class="vafadar-label">عکس</label>
-                <input type="file" name="img"  class="vafadar-input" required>
+
+                <input
+                    type="file"
+                    name="img"
+                    class="vafadar-input"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    
+                >
+
+                <p class="text-xs text-gray-500 mt-2">
+                    فرمت‌های مجاز: JPG، JPEG، PNG و WEBP
+                    <br>
+                    حداکثر حجم تصویر: ۳۰ مگابایت
+                </p>
+
+                @error('img')
+                    <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                @enderror
             </div>
 
-         
-          
             <!-- دکمه ثبت -->
             <button type="submit" class="vafadar-submit-btn sm:col-span-2">
-                <span>ثبت  استوری</span>
-               
+                <span>ثبت استوری</span>
             </button>
 
         </form>
@@ -374,9 +363,15 @@
 
     </div>
 </div>
+
 <script>
-              setTimeout(function(){
-                document.getElementById('messagee').classList.add('opacity-0')
-            }, 4000);
+    const messageElement = document.getElementById('messagee');
+
+    if (messageElement) {
+        setTimeout(function () {
+            messageElement.classList.add('opacity-0');
+        }, 4000);
+    }
 </script>
+
 @endsection
