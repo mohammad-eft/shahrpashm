@@ -67,11 +67,11 @@ class PackController extends Controller
                         $product->image  = $media->media_path;
                         break;
                     } else {
-                        $product->image = 'default.jpg';
+                        $product->image = 'default.png';
                     }
                 }
             } else {
-                $product->image = 'default.jpg';
+                $product->image = 'default.png';
             }
             if ($product->secondary_price) {
                 $campare = $product->primary_price - $product->secondary_price;
@@ -94,7 +94,7 @@ class PackController extends Controller
     public function list()
     {
         $setting = homeSetting::document();
-        $packs = pack::with('products')->with('gallery')->get();
+        $packs = pack::with('products')->with('gallery')->orderBy('created_at', 'desc')->get();
         foreach ($packs as $pack) {
             $dateTime = explode(' ', verta($pack->created_at));
             $date = implode('/', explode('-', $dateTime[0]));
@@ -106,11 +106,11 @@ class PackController extends Controller
                             $product->image = $media->media_path;
                             break;
                         } else {
-                            $product->image = 'default.jpg';
+                            $product->image = 'default.png';
                         }
                     }
                 } else {
-                    $product->image = 'default.jpg';
+                    $product->image = 'default.png';
                 }
                 if ($product->secondary_price) {
                     $campare = $product->primary_price - $product->secondary_price;
@@ -119,7 +119,7 @@ class PackController extends Controller
                 }
             }
             if (!$pack->image) {
-                $pack->image = 'default.jpg';
+                $pack->image = 'default.png';
             }
             if ($pack->secondary_price) {
                 $campare = $pack->primary_price - $pack->secondary_price;
@@ -127,7 +127,10 @@ class PackController extends Controller
                 $pack->percent = intval($x * 100);
             }
         }
-        return view('admin.pack.list', ['setting' => $setting, 'packs' => $packs]);
+        $packData = [];
+        $packData['activeCount'] = pack::where('is_active', 1)->count();
+        $packData['inactiveCount'] = pack::where('is_active', 0)->count();
+        return view('admin.pack.list', ['setting' => $setting, 'packs' => $packs, 'packData'=>$packData]);
     }
 
     public function edit(Pack $pack)
@@ -141,7 +144,7 @@ class PackController extends Controller
         $selectedProductIds = $pack->products->pluck('id')->toArray();
 
         foreach ($products as $product) {
-            $product->image = 'default.jpg';
+            $product->image = 'default.png';
             if ($product->media->isNotEmpty()) {
                 foreach ($product->media as $media) {
                     if ($media->is_main) {
@@ -160,7 +163,7 @@ class PackController extends Controller
         }
 
         if (!$pack->image) {
-            $pack->image = 'default.jpg';
+            $pack->image = 'default.png';
         }
         if ($pack->secondary_price && $pack->primary_price > 0) {
             $compare = $pack->primary_price - $pack->secondary_price;
