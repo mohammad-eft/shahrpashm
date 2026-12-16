@@ -48,15 +48,18 @@
                 </span>
             </button>
             <a href="{{ route('home') }}" class="right-0 mr-[15px]">
-              
-                <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-24 h-auto">
-               
+
+                <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}"
+                    alt="" class="w-24 h-auto">
+
             </a>
         </div>
         <div class="hidden lg:block lg:w-[265px] bg-[#1E3F34] fixed right-0 top-0 h-dvh px-5">
             <div class="flex justify-center py-5 border-b-1 border-[darkslategray]" id="desktopLogoBox">
                 <a href="{{ route('home') }}" class="bg-white rounded-lg max-h-20">
-                    <img class="w-full h-auto max-h-20" src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="Logo">
+                    <img class="w-full h-auto max-h-20"
+                        src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}"
+                        alt="Logo">
                 </a>
             </div>
             {{-- <hr class="text-[darkslategray] mt-2.5"> --}}
@@ -101,13 +104,8 @@
                         <a href="{{ route('favoriteProduct.list') }}"
                             class="flex items-center gap-2.5 w-full py-1
                             @if (Route::is('favoriteProduct.list')) text-[#FF0000] @endif">
-                            <svg
-                                class="favorite-icon size-5 "
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            >
+                            <svg class="favorite-icon size-5 " xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                             </svg>
@@ -145,13 +143,12 @@
                                     class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
                                     هدر و هیرو</a>
                             </li>
-                            <!--<li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
-                            <!--    <span class="size-1 bg-white rounded-sm"></span>-->
-                            <!--    <a href="{{ route('setting.packSetting') }}"-->
-                            <!--        class="py-1 @if (Route::is('setting.packSetting'))
-text-[#FF0000]
-@endif">تنظیمات پک ها</a>-->
-                            <!--</li>-->
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('setting.packSetting') }}"
+                                    class="py-1 @if (Route::is('setting.packSetting')) text-[#FF0000] @endif">تنظیمات پک
+                                    ها</a>
+                            </li>
                             <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                 <span class="size-1 bg-white rounded-sm"></span>
                                 <a href="{{ route('setting.bannerSettings') }}"
@@ -183,68 +180,61 @@ text-[#FF0000]
                                     هزینه
                                     ارسال</a>
                             </li>
-                            @can('access',['staticUser'])
+                            @can('access', ['staticUser'])
                                 <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                     <span class="size-1 bg-white rounded-sm"></span>
                                     <a href="{{ route('staticUser.create') }}"
-                                        class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
+                                        class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات
+                                        مشتریان </a>
                                 </li>
                                 <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                     <span class="size-1 bg-white rounded-sm"></span>
                                     <a href="{{ route('staticUser.list') }}"
-                                        class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
+                                        class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات
+                                        مشتریان </a>
                                 </li>
                             @endcan
                         </ul>
                     </div>
                 </div>
-                {{--                <div class="pb-3"> --}}
-                {{--                    <!--<div--> --}}
-                {{--                    <!--    class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) --}}
-                {{--                        bg-[#383c4d] --}}
-                {{--                    @endif">--> --}}
-                {{--                    <!--    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"--> --}}
-                {{--                    <!--        class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*')) --}}
-                {{--                        rotate-180 --}}
-                {{--                    @endif">--> --}}
-                {{--                    <!--        <path fill-rule="evenodd"--> --}}
-                {{--                    <!--            d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"--> --}}
-                {{--                    <!--            clip-rule="evenodd" />--> --}}
-                {{--                    <!--    </svg>--> --}}
-                {{--                    <!--    <div class="flex flex-row-reverse items-center gap-2 text-white">--> --}}
-                {{--                    <!--        <span class="flex justify-end">پک های محصول</span>--> --}}
-                {{--                    <!--        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-white">--> --}}
-                {{--                    <!--            <path--> --}}
-                {{--                    <!--                d="M64 80c0-26.5 21.5-48 48-48h80c17.7 0 33.6 7.1 45.3 19.7L248.3 64H400c26.5 0 48 21.5 48 48v32H64V80z" />--> --}}
-                {{--                    <!--            <path--> --}}
-                {{--                    <!--                d="M64 160v272c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V160H64zm48 64h288v208H112V224zm40 40c-13.3 0-24 10.7-24 24s10.7 24 24 24h208c13.3 0 24-10.7 24-24s-10.7-24-24-24H152z" />--> --}}
-                {{--                    <!--        </svg>--> --}}
-                {{--                    <!--    </div>--> --}}
-                {{--                    <!--</div>--> --}}
-                {{--                    <!--<div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) --}}
-                {{--                        max-h-100 --}}
-                {{--                    @else --}}
-                {{--                        max-h-0 --}}
-                {{--                    @endif"--> --}}
-                {{--                    <!--    style="scrollbar-width: none;">--> --}}
-                {{--                    <!--    <ul class="gap-2.5 pr-3">--> --}}
-                {{--                    <!--        <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">--> --}}
-                {{--                    <!--            <span class="size-1 bg-white rounded-sm"></span>--> --}}
-                {{--                    <!--            <a href="{{ route('pack.create') }}"--> --}}
-                {{--                    <!--                class="py-1 @if (Route::is('pack.create')) --}}
-                {{--                        text-[#FF0000] --}}
-                {{--                    @endif">ایجاد پک</a>--> --}}
-                {{--                    <!--        </li>--> --}}
-                {{--                    <!--        <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">--> --}}
-                {{--                    <!--            <span class="size-1 bg-white rounded-sm"></span>--> --}}
-                {{--                    <!--            <a href="{{ route('pack.list') }}"--> --}}
-                {{--                    <!--                class="py-1 @if (Route::is('pack.list')) --}}
-                {{--                        text-[#FF0000] --}}
-                {{--                    @endif">نمایش همه پک ها</a>--> --}}
-                {{--                    <!--        </li>--> --}}
-                {{--                    <!--    </ul>--> --}}
-                {{--                    <!--</div>--> --}}
-                {{--                </div> --}}
+                <div class="pb-3">
+                    <div
+                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*')) rotate-180 @endif">
+                            <path fill-rule="evenodd"
+                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        <div class="flex flex-row-reverse items-center gap-2 text-white">
+                            <span class="flex justify-end">پک های محصول</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-white">
+                                <path
+                                    d="M64 80c0-26.5 21.5-48 48-48h80c17.7 0 33.6 7.1 45.3 19.7L248.3 64H400c26.5 0 48 21.5 48 48v32H64V80z" />
+                                <path
+                                    d="M64 160v272c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V160H64zm48 64h288v208H112V224zm40 40c-13.3 0-24 10.7-24 24s10.7 24 24 24h208c13.3 0 24-10.7 24-24s-10.7-24-24-24H152z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100 
+                                    @else
+                                        max-h-0 @endif"
+                        style="scrollbar-width: none;">
+                        <ul class="gap-2.5 pr-3">
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('pack.create') }}"
+                                    class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد پک</a>
+                            </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('pack.list') }}"
+                                    class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">نمایش همه پک
+                                    ها</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
                 @can('access', ['create_category', 'list_category'])
                     <div class="pb-3">
                         <div
@@ -578,9 +568,11 @@ text-[#FF0000]
                 </div>
                 <!-- ===== دکمه خروج ===== -->
                 <div class="mt-6 pt-4 border-t border-[#28303D]">
-                    <a href="{{ route('user.logout')}}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 shadow-sm text-[#dc2626] hover:text-[#ff4444] transition-all">
+                    <a href="{{ route('user.logout') }}"
+                        class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 shadow-sm text-[#dc2626] hover:text-[#ff4444] transition-all">
                         <svg class='size-5 fill-[#dc2626]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                            <path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z" />
+                            <path
+                                d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z" />
                         </svg>
                         <span class="font-medium">خروج از حساب</span>
                     </a>
@@ -601,9 +593,10 @@ text-[#FF0000]
                 </div>
                 <div class="flex justify-center border-b-1 border-[darkslategray] pb-3.5" id="mobileLogoBox">
                     <a href="{{ route('home') }}" class="bg-white rounded-lg">
-                    
-                        <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-full h-auto max-h-15">
-                       
+
+                        <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}"
+                            alt="" class="w-full h-auto max-h-15">
+
                     </a>
                 </div>
                 <div class="pb-5 h-[91%] lg:h-[80%] overflow-y-auto flex flex-col gap-3" id="mobileMenuList"
@@ -672,13 +665,12 @@ text-[#FF0000]
                                         class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
                                         هدر و هیرو</a>
                                 </li>
-                                <!--<li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
-                                <!--    <span class="size-1 bg-white rounded-sm"></span>-->
-                                <!--    <a href="{{ route('setting.packSetting') }}"-->
-                                <!--        class="py-1 @if (Route::is('setting.packSetting'))
-text-[#FF0000]
-@endif">تنظیمات پک ها</a>-->
-                                <!--</li>-->
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.packSetting') }}"
+                                        class="py-1 @if (Route::is('setting.packSetting')) text-[#FF0000] @endif">تنظیمات
+                                        پک ها</a>
+                                </li>
                                 <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                     <span class="size-1 bg-white rounded-sm"></span>
                                     <a href="{{ route('setting.bannerSettings') }}"
@@ -712,54 +704,44 @@ text-[#FF0000]
                             </ul>
                         </div>
                     </div>
-                    {{-- <div class="pb-3">
-                        <!--<div-->
-                        <!--    class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*'))
-                            bg-[#383c4d]
-                        @endif">-->
-                        <!--    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"-->
-                        <!--        class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*'))
-                            rotate-180
-                        @endif">-->
-                        <!--        <path fill-rule="evenodd"-->
-                        <!--            d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"-->
-                        <!--            clip-rule="evenodd" />-->
-                        <!--    </svg>-->
-                        <!--    <div class="flex flex-row-reverse items-center gap-2 text-white">-->
-                        <!--        <span class="flex justify-end">پک های محصول</span>-->
-                        <!--        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"-->
-                        <!--            class="size-5 fill-white">-->
-                        <!--            <path-->
-                        <!--                d="M256 0c17 0 33.6 1.7 49.8 4.8c7.9 1.5 21.8 6.1 29.4 20.1c2 3.7 3.6 7.6 4.6 11.8l9.3 38.5C350.5 81 360.3 86.7 366 85l38-11.2c4-1.2 8.1-1.8 12.2-1.9c16.1-.5 27 9.4 32.3 15.4c22.1 25.1 39.1 54.6 49.9 86.3c2.6 7.6 5.6 21.8-2.7 35.4c-2.2 3.6-4.9 7-8 10L459 246.3c-4.2 4-4.2 15.5 0 19.5l28.7 27.3c3.1 3 5.8 6.4 8 10c8.2 13.6 5.2 27.8 2.7 35.4c-10.8 31.7-27.8 61.1-49.9 86.3c-5.3 6-16.3 15.9-32.3 15.4c-4.1-.1-8.2-.8-12.2-1.9L366 427c-5.7-1.7-15.5 4-16.9 9.8l-9.3 38.5c-1 4.2-2.6 8.2-4.6 11.8c-7.7 14-21.6 18.5-29.4 20.1C289.6 510.3 273 512 256 512s-33.6-1.7-49.8-4.8c-7.9-1.5-21.8-6.1-29.4-20.1c-2-3.7-3.6-7.6-4.6-11.8l-9.3-38.5c-1.4-5.8-11.2-11.5-16.9-9.8l-38 11.2c-4 1.2-8.1 1.8-12.2 1.9c-16.1 .5-27-9.4-32.3-15.4c-22-25.1-39.1-54.6-49.9-86.3c-2.6-7.6-5.6-21.8 2.7-35.4c2.2-3.6 4.9-7 8-10L53 265.7c4.2-4 4.2-15.5 0-19.5L24.2 218.9c-3.1-3-5.8-6.4-8-10C8 195.3 11 181.1 13.6 173.6c10.8-31.7 27.8-61.1 49.9-86.3c5.3-6 16.3-15.9 32.3-15.4c4.1 .1 8.2 .8 12.2 1.9L146 85c5.7 1.7 15.5-4 16.9-9.8l9.3-38.5c1-4.2 2.6-8.2 4.6-11.8c7.7-14 21.6-18.5 29.4-20.1C222.4 1.7 239 0 256 0zM218.1 51.4l-8.5 35.1c-7.8 32.3-45.3 53.9-77.2 44.6L97.9 120.9c-16.5 19.3-29.5 41.7-38 65.7l26.2 24.9c24 22.8 24 66.2 0 89L59.9 325.4c8.5 24 21.5 46.4 38 65.7l34.6-10.2c31.8-9.4 69.4 12.3 77.2 44.6l8.5 35.1c24.6 4.5 51.3 4.5 75.9 0l8.5-35.1c7.8-32.3 45.3-53.9 77.2-44.6l34.6 10.2c16.5-19.3 29.5-41.7 38-65.7l-26.2-24.9c-24-22.8-24-66.2 0-89l26.2-24.9c-8.5-24-21.5-46.4-38-65.7l-34.6 10.2c-31.8 9.4-69.4-12.3-77.2-44.6l-8.5-35.1c-24.6-4.5-51.3-4.5-75.9 0zM208 256a48 48 0 1 0 96 0 48 48 0 1 0 -96 0zm48 96a96 96 0 1 1 0-192 96 96 0 1 1 0 192z" />-->
-                        <!--        </svg>-->
-                        <!--    </div>-->
-                        <!--</div>-->
-                        <!--<div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*'))
-                            max-h-100
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end">پک های محصول</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"
+                                    class="size-5 fill-white">
+                                    <path
+                                        d="M256 0c17 0 33.6 1.7 49.8 4.8c7.9 1.5 21.8 6.1 29.4 20.1c2 3.7 3.6 7.6 4.6 11.8l9.3 38.5C350.5 81 360.3 86.7 366 85l38-11.2c4-1.2 8.1-1.8 12.2-1.9c16.1-.5 27 9.4 32.3 15.4c22.1 25.1 39.1 54.6 49.9 86.3c2.6 7.6 5.6 21.8-2.7 35.4c-2.2 3.6-4.9 7-8 10L459 246.3c-4.2 4-4.2 15.5 0 19.5l28.7 27.3c3.1 3 5.8 6.4 8 10c8.2 13.6 5.2 27.8 2.7 35.4c-10.8 31.7-27.8 61.1-49.9 86.3c-5.3 6-16.3 15.9-32.3 15.4c-4.1-.1-8.2-.8-12.2-1.9L366 427c-5.7-1.7-15.5 4-16.9 9.8l-9.3 38.5c-1 4.2-2.6 8.2-4.6 11.8c-7.7 14-21.6 18.5-29.4 20.1C289.6 510.3 273 512 256 512s-33.6-1.7-49.8-4.8c-7.9-1.5-21.8-6.1-29.4-20.1c-2-3.7-3.6-7.6-4.6-11.8l-9.3-38.5c-1.4-5.8-11.2-11.5-16.9-9.8l-38 11.2c-4 1.2-8.1 1.8-12.2 1.9c-16.1 .5-27-9.4-32.3-15.4c-22-25.1-39.1-54.6-49.9-86.3c-2.6-7.6-5.6-21.8 2.7-35.4c2.2-3.6 4.9-7 8-10L53 265.7c4.2-4 4.2-15.5 0-19.5L24.2 218.9c-3.1-3-5.8-6.4-8-10C8 195.3 11 181.1 13.6 173.6c10.8-31.7 27.8-61.1 49.9-86.3c5.3-6 16.3-15.9 32.3-15.4c4.1 .1 8.2 .8 12.2 1.9L146 85c5.7 1.7 15.5-4 16.9-9.8l9.3-38.5c1-4.2 2.6-8.2 4.6-11.8c7.7-14 21.6-18.5 29.4-20.1C222.4 1.7 239 0 256 0zM218.1 51.4l-8.5 35.1c-7.8 32.3-45.3 53.9-77.2 44.6L97.9 120.9c-16.5 19.3-29.5 41.7-38 65.7l26.2 24.9c24 22.8 24 66.2 0 89L59.9 325.4c8.5 24 21.5 46.4 38 65.7l34.6-10.2c31.8-9.4 69.4 12.3 77.2 44.6l8.5 35.1c24.6 4.5 51.3 4.5 75.9 0l8.5-35.1c7.8-32.3 45.3-53.9 77.2-44.6l34.6 10.2c16.5-19.3 29.5-41.7 38-65.7l-26.2-24.9c-24-22.8-24-66.2 0-89l26.2-24.9c-8.5-24-21.5-46.4-38-65.7l-34.6 10.2c-31.8 9.4-69.4-12.3-77.2-44.6l-8.5-35.1c-24.6-4.5-51.3-4.5-75.9 0zM208 256a48 48 0 1 0 96 0 48 48 0 1 0 -96 0zm48 96a96 96 0 1 1 0-192 96 96 0 1 1 0 192z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100
                         @else
-                            max-h-0
-                        @endif"-->
-                        <!--    style="scrollbar-width: none;">-->
-                        <!--    <ul class="gap-2.5 pr-3">-->
-                        <!--        <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
-                        <!--            <span class="size-1 bg-white rounded-sm"></span>-->
-                        <!--            <a href="{{ route('pack.create') }}"-->
-                        <!--                class="py-1 @if (Route::is('pack.create'))
-                            text-[#FF0000]
-                        @endif">ایجاد-->
-                        <!--                پک</a>-->
-                        <!--        </li>-->
-                        <!--        <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
-                        <!--            <span class="size-1 bg-white rounded-sm"></span>-->
-                        <!--            <a href="{{ route('pack.list') }}"-->
-                        <!--                class="py-1 @if (Route::is('pack.list'))
-                            text-[#FF0000]
-                        @endif">لیست-->
-                        <!--                پک ها</a>-->
-                        <!--        </li>-->
-                        <!--    </ul>-->
-                        <!--</div>-->
-                    </div> --}}
+                            max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('pack.create') }}"
+                                        class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد
+                                        پک</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('pack.list') }}"
+                                        class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">لیست
+                                        پک ها</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                     @can('access', ['create_category', 'list_category'])
                         <div class="pb-3">
                             <div
@@ -1095,15 +1077,18 @@ text-[#FF0000]
                             </ul>
                         </div>
                     </div>
-                <!-- ===== دکمه خروج ===== -->
-                <div class="mt-6 pt-4 border-t border-[#28303D]">
-                    <a href="{{ route('user.logout')}}" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 shadow-sm text-[#dc2626] hover:text-[#ff4444] transition-all">
-                        <svg class='size-5 fill-[#dc2626]' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                            <path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z" />
-                        </svg>
-                        <span class="font-medium">خروج از حساب</span>
-                    </a>
-                </div>
+                    <!-- ===== دکمه خروج ===== -->
+                    <div class="mt-6 pt-4 border-t border-[#28303D]">
+                        <a href="{{ route('user.logout') }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 shadow-sm text-[#dc2626] hover:text-[#ff4444] transition-all">
+                            <svg class='size-5 fill-[#dc2626]' xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 512 512">
+                                <path
+                                    d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z" />
+                            </svg>
+                            <span class="font-medium">خروج از حساب</span>
+                        </a>
+                    </div>
 
                 </div>
             </div>
