@@ -285,6 +285,16 @@
 
 
 
+
+        <!-- story start section -->
+
+
+
+
+        <!-- story end section -->
+
+
+
         {{-- ABOUT / WHY SHAHRPASHM --}}
         <section id="about" class="relative isolate overflow-hidden py-12 sm:py-16 lg:py-20">
 
@@ -965,5 +975,250 @@
                 )
             }, 3000)
         }
+
+
+
+
+
+
+
+    //////////////////////////////////////////        story section \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+        let datas 
+        let id_main_story
+        let currentStory = 0;
+        let animationFrame;
+        let startTime = 0;
+        let elapsed = 0;
+        let paused = false;
+        const duration = 5000;
+        const modal = document.getElementById("storyModal");
+        const image = document.getElementById("storyImage");
+        const video = document.getElementById("storyVideo");
+        const background = document.getElementById("storyBackground");
+        const progress = document.getElementById("storyProgress");
+
+        function openStory(id) {
+            $.ajax({
+                url: "{{route('main_story.add_store')}}",
+                type: "POST",
+                dataType: "json",
+                data: {'_token' : "{{csrf_token()}}" , 'id' : id},
+                success: function(data){
+                    datas = data
+                    id_main_story = id
+                    currentStory = 0;
+                    modal.classList.add("active");
+                    document.body.style.overflow = "hidden";
+                    console.log(datas)
+                    console.log(id_main_story)
+                    showStory(data);
+                }
+            })
+        }
+        function closeStory() {
+            cancelAnimationFrame(animationFrame);
+
+            video.pause();
+            video.onended = null;
+            video.onloadedmetadata = null;
+
+            modal.classList.remove("active");
+            document.body.style.overflow = "";
+        }
+        function showStory(data) {
+            cancelAnimationFrame(animationFrame);
+            video.pause();
+            video.onended = null;
+            video.onloadedmetadata = null;
+            paused = false;
+            elapsed = 0;
+            const story = data[currentStory];
+            document.getElementById("storyTitle").textContent = story.title;
+            document.getElementById("storyCaption").textContent = story.title;
+            document.getElementById("storyDescription").textContent = story.summry;
+            background.style.backgroundImage = `bg-[url("asset('storage/story/')")]` + story.path;
+            console.log(background)
+            progress.innerHTML = "";
+            data.forEach((item, index) => {
+                const bar = document.createElement("div");
+                bar.className = "progress-item";
+
+                const fill = document.createElement("div");
+                fill.className = "progress-fill";
+
+                if (index < currentStory) {
+                    fill.style.width = "100%";
+                }
+
+                bar.appendChild(fill);
+                progress.appendChild(bar);
+            });
+            if (story.format === "mp4") {
+                image.style.display = "none";
+                video.style.display = "block";
+                video.controls = false;
+                video.muted = false;
+                video.src = `{{asset('storage/story')}}`+ '/' + story.path;
+                video.load();
+                // console.log(video.src)
+                video.onloadedmetadata = () => {
+                    if (!modal.classList.contains("active")) return;
+
+                    video.play().then(() => {
+                        startProgress(data);
+                    }).catch(() => {
+                        // اگر مرورگر پخش خودکار با صدا را مسدود کرد
+                        video.controls = true;
+                    });
+                };
+
+                video.onended = () => {
+                    nextStory(data);
+                };
+
+            } else {
+                console.log("img")
+                video.style.display = "none";
+                video.removeAttribute("src");
+                video.load();
+
+                image.style.display = "block";
+                image.src = `{{asset('/storage/story')}}`+ '/' + story.path;
+                console.log(image.src)
+                startProgress(data);
+            }
+        }
+        function startProgress(data) {
+            paused = false;
+            startTime = performance.now() - elapsed;
+
+            function update(now) {
+                if (paused || !modal.classList.contains("active")) return;
+
+                let percentage;
+
+                if (data[currentStory].format === "mp4") {
+                    if (!video.duration || !isFinite(video.duration)) {
+                        animationFrame = requestAnimationFrame(update);
+                        return;
+                    }
+
+                    percentage = (video.currentTime / video.duration) * 100;
+
+                } else {
+                    elapsed = now - startTime;
+                    percentage = (elapsed / duration) * 100;
+                }
+
+                const fill = progress.children[currentStory]
+                    .querySelector(".progress-fill");
+
+                fill.style.width = Math.min(percentage, 100) + "%";
+
+                if (
+                    data[currentStory].format !== "mp4" &&
+                    elapsed >= duration
+                ) {
+                    nextStory();
+                    return;
+                }
+
+                animationFrame = requestAnimationFrame(update);
+            }
+
+            animationFrame = requestAnimationFrame(update);
+        }
+        function nextStory() {
+
+            if (currentStory < datas.length - 1) {
+                currentStory++;
+                showStory(datas);
+            } else {
+                closeStory();
+            }
+
+        }
+        function prevStory() {
+
+            if (currentStory > 0) {
+                currentStory--;
+                showStory(datas);
+            }
+
+        }
+        function pauseStory() {
+
+            if (paused) return;
+
+            paused = true;
+            cancelAnimationFrame(animationFrame);
+
+            if (datas[currentStory].format === "mp4") {
+                video.pause();
+            } else {
+                elapsed = performance.now() - startTime;
+            }
+
+        }
+        function resumeStory() {
+
+            if (!paused) return;
+
+            if (datas[currentStory].format === "mp4") {
+
+                video.play().then(() => {
+                    startProgress(datas);
+                }).catch(() => {});
+
+            } else {
+
+                paused = false;
+                startProgress(datas);
+
+            }
+
+        }
+        modal.addEventListener("mouseenter", () => {
+            pauseStory()
+        });
+        modal.addEventListener("mouseleave", () => {
+            resumeStory();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (!modal.classList.contains("active")) return;
+
+            if (e.key === "ArrowRight") prevStory(id_main_story);
+            if (e.key === "ArrowLeft") nextStory(id_main_story);
+            if (e.key === "Escape") closeStory();
+        });
+
+        // اتصال توابع به دکمه‌های HTML
+        window.openStory = openStory;
+        window.closeStory = closeStory;
+        window.nextStory = nextStory;
+        window.prevStory = prevStory;
+
+        let currentSlide = 0;
+        const slides = document.querySelector('.slides');
+        const totalSlides = document.querySelectorAll('.slide').length;
+        function showSlide(index) {
+            if (index >= totalSlides) currentSlide = 0;
+            else if (index < 0) currentSlide = totalSlides - 1;
+            else currentSlide = index;
+            
+            // تغییر جهت حرکت به راست (مثبت) برای RTL
+            slides.style.transform = `translateX(${currentSlide * 100}%)`;
+        }
+        // معکوس کردن عملکرد دکمه‌ها برای RTL
+        document.querySelector('.next').addEventListener('click', () => showSlide(currentSlide - 1));
+        document.querySelector('.prev').addEventListener('click', () => showSlide(currentSlide + 1));
+        // تغییر جهت حرکت اتوماتیک
+        setInterval(() => showSlide(currentSlide - 1), 5000);
+
+        // مقداردهی اولیه
+        showSlide(0);
+
+        
     </script>
 @endsection
