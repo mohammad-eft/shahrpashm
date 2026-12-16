@@ -10,6 +10,37 @@
         </script>
     @endsession
 
+    <div id="messageBox"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-emerald-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           invisible opacity-0 -translate-y-4">
+        {{-- <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50
+                flex items-center justify-center text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </div> --}}
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800 text-center" id="messageTitle"></p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#messageBox').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
     <div id="contactMessage"
         class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
            w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
@@ -693,9 +724,9 @@
 
         <section id="reviews" dir="rtl"
             class="relative isolate overflow-hidden
-        w-11/12 mx-auto my-10
-        py-7 sm:py-9
-        rounded-[30px] bg-[#F8F1E4]">
+            w-11/12 mx-auto my-10
+            py-7 sm:py-9
+            rounded-[30px] bg-[#F8F1E4]">
 
             {{-- Background --}}
             <div class="absolute inset-0 -z-10 pointer-events-none">
@@ -835,6 +866,7 @@
     </main>
     <script>
         const contactMessage = document.getElementById('contactMessage')
+        let timeout
 
         if (contactMessage && !contactMessage.classList.contains('invisible')) {
             setTimeout(() => {
@@ -844,72 +876,83 @@
         
         const setOrderMessage = document.getElementById('setOrderMessage')
 
+        function showMessage(content){
+            document.getElementById('messageBox').classList.remove('invisible', 'opacity-0', '-translate-y-4')
+            document.getElementById('messageTitle').innerText = content
+            clearTimeout(timeout)
+            timeout = setTimeout(()=>{
+                document.getElementById('messageBox').classList.add('invisible', 'opacity-0', '-translate-y-4')
+            }, 3000)
+        }
+
         if (setOrderMessage && !setOrderMessage.classList.contains('invisible')) {
             setTimeout(() => {
                 setOrderMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
             }, 3000)
         }
         // Favorite products: add / remove with AJAX
-document.addEventListener('click', function (event) {
-    const button = event.target.closest('.favorite-btn');
+        document.addEventListener('click', function (event) {
+            const button = event.target.closest('.favorite-btn');
 
-    if (!button || button.disabled) return;
+            if (!button || button.disabled) return;
 
-    const isFavorite = button.dataset.favorited === '1';
-    const url = isFavorite ? button.dataset.removeUrl : button.dataset.addUrl;
-    const icon = button.querySelector('.favorite-icon');
-    const previousIcon = icon.innerHTML;
+            const isFavorite = button.dataset.favorited === '1';
+            const url = isFavorite ? button.dataset.removeUrl : button.dataset.addUrl;
+            const icon = button.querySelector('.favorite-icon');
+            const previousIcon = icon.innerHTML;
 
-    button.disabled = true;
+            button.disabled = true;
 
-    // نمایش لودر روی قلب
-    icon.innerHTML = `
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"></circle>
-        <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
-    `;
-    icon.classList.add('animate-spin');
+            // نمایش لودر روی قلب
+            icon.innerHTML = `
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"></circle>
+                <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+            `;
+            icon.classList.add('animate-spin');
 
-    $.ajax({
-        url: url,
-        type: 'GET',
-        dataType: 'json',
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
 
-        success: function (response) {
-            if (response.success) {
-                const newState = !isFavorite;
+                success: function (response) {
+                    if (response.success) {
+                        const newState = !isFavorite;
 
-                button.dataset.favorited = newState ? '1' : '0';
-                button.setAttribute('aria-pressed', newState ? 'true' : 'false');
-                button.setAttribute(
-                    'aria-label',
-                    newState ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول'
-                );
+                        button.dataset.favorited = newState ? '1' : '0';
+                        button.setAttribute('aria-pressed', newState ? 'true' : 'false');
+                        button.setAttribute(
+                            'aria-label',
+                            newState ? 'حذف از پسندیده‌ها' : 'پسندیدن محصول'
+                        );
 
-                icon.innerHTML = `
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                `;
+                        icon.innerHTML = `
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        `;
 
-                icon.setAttribute('fill', newState ? 'currentColor' : 'none');
-                icon.classList.toggle('text-red-500', newState);
-                icon.classList.toggle('text-gray-500', !newState);
-            } else {
-                icon.innerHTML = previousIcon;
-                alert(response.message || 'عملیات انجام نشد.');
-            }
-        },
+                        icon.setAttribute('fill', newState ? 'currentColor' : 'none');
+                        icon.classList.toggle('text-red-500', newState);
+                        icon.classList.toggle('text-gray-500', !newState);
+                    } else {
+                        icon.innerHTML = previousIcon;
+                        // alert(response.message || 'عملیات انجام نشد.');
+                        showMessage(response.message || 'عملیات انجام نشد.');
+                    }
+                },
 
-        error: function (xhr) {
-            icon.innerHTML = previousIcon;
-            alert(xhr.responseJSON?.message || 'خطا در ثبت علاقه‌مندی');
-        },
+                error: function (xhr) {
+                    icon.innerHTML = previousIcon;
+                    // alert(xhr.responseJSON?.message || 'خطا در ثبت علاقه‌مندی');
+                    showMessage(xhr.responseJSON?.message || 'خطا در ثبت علاقه‌مندی');
+                },
 
-        complete: function () {
-            icon.classList.remove('animate-spin');
-            button.disabled = false;
-        }
-    });
-});
+                complete: function () {
+                    icon.classList.remove('animate-spin');
+                    button.disabled = false;
+                }
+            });
+        });
 
         const passwordUpdate = document.getElementById('passwordUpdate')
 
