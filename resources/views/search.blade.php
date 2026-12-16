@@ -154,7 +154,7 @@
                             @endif
                             {{-- <button
                                 class="absolute top-[22px] left-5 z-10 border-0 bg-white text-xl text-[#aaa]">♡</button> --}}
-                            <img src="{{ asset('storage/'.$product->image) }}"
+                            <img src="{{ asset('storage/'.($product->image ?? 'default.png')) }}"
                                  alt="{{ $product->title }}" loading="lazy"
                                  class="w-full aspect-square object-contain rounded-lg bg-[#f8f8f8] block mb-3.5">
                             <h3 class="m-0 mb-2.5 text-[13px] leading-[1.9] h-[50px] overflow-hidden">{{ $product->title }}</h3>
