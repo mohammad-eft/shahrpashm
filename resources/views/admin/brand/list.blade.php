@@ -70,7 +70,7 @@
                                     src="{{asset('storage/'.$brand->logo_path)}}" alt="{{$brand->title}}">
                             @else
                                 <img class="vafadar-thumb min-h-10 min-w-10 max-h-15 max-w-15 rounded-[10px] border-2 border-[#E9E2D9] object-cover transition-all duration-300 hover:scale-110 hover:border-[#4C6B62] hover:shadow-[0_4px_12px_rgba(76,107,98,0.15)] sm:min-h-14 sm:min-w-14 sm:max-h-20 sm:max-w-20"
-                                    src="{{asset('assets/img/defaultPicture.jpg')}}" alt="{{$brand->title}}">
+                                    src="{{asset('storage/default.png')}}" alt="{{$brand->title}}">
                             @endif
                         </td>
                         <td class="px-4 py-3.5 align-middle text-sm text-[#344B43] max-[768px]:px-3 max-[768px]:py-2.5 max-[768px]:text-[13px] max-[480px]:px-2 max-[480px]:py-2 max-[480px]:text-xs">
