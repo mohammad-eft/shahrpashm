@@ -98,7 +98,7 @@
         const unitPrice = getPrice(product);
         const discount = getDiscount(product);
         const featureHtml = getFeatureHtml(product);
-        const image = product.mainImg || product.image || '';
+        const image = product.mainImg || product.image || 'default.png';
         const description = product.summary || product.description || '';
 
         const wrapper = document.createElement('div');
@@ -146,7 +146,7 @@
         const stock = Math.max(0, number(pack.count));
         const unitPrice = getPrice(pack);
         const discount = getDiscount(pack);
-        const image = pack.image || pack.mainImg || '';
+        const image = pack.image || pack.mainImg || 'default.png';
 
         const wrapper = document.createElement('div');
         wrapper.className = 'lg:col-span-2 space-y-3 products cartPages parentItem';

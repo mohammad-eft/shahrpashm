@@ -36,7 +36,7 @@ function getFilters() {
                         elements += `<span class="absolute top-[25px] right-[25px] z-10 bg-[#ef394e] text-white rounded-[5px] text-[10px] px-[7px] py-1 in-fa">${ product.percent } %</span>`
                     }
                     elements += `
-                        <img src="${imgPath+product.image}"
+                        <img src="${imgPath+(product.image ?? 'default.png')}"
                             alt="${ product.title }" loading="lazy"
                             class="w-full aspect-square object-contain rounded-lg bg-[#f8f8f8] block mb-3.5">
                         <h3 class="m-0 mb-2.5 text-[13px] leading-[1.9] h-[50px] overflow-hidden">${ product.title }</h3>

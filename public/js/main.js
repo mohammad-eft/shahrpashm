@@ -71,7 +71,7 @@ let gallery_product_item = document.querySelectorAll('.gallery_product_item')
 gallery_product_item.forEach((item) => {
     item.addEventListener('click', function () {
         let src_img_gallery = item.getAttribute('src')
-        gallery_product_primary.setAttribute('src', src_img_gallery)
+        gallery_product_primary.setAttribute('src', (src_img_gallery !== '' ? src_img_gallery : 'default.png'))
     })
 })
 
