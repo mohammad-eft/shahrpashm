@@ -6,8 +6,8 @@
                
                 <!-- address -->
                 <div class="sm:w-1/2 w-full h-full flex flex-col justify-start items-center lg:items-start">
-
-                    <img src="{{ asset('img/logoFooter.png') }}" alt="" class="w-45">
+                    
+                    <img src="{{ asset('storage/'.(isset($setting['logo']) ? $setting['logo'] : 'default.png')) }}" alt="" class="w-full max-w-36 h-auto max-h-auto">
 
                     <div class="flex flex-col gap-2 items-center text-xs lg:text-sm xl:text-md text-center">
                         <span class="text-lg text-white font-bold">
