@@ -78,31 +78,32 @@
                                 <!-- Actions -->
                                 <td class="px-4 py-4">
                                     <div class="flex items-center justify-center gap-2">
+                                        @can('access',['aboutUs'])
+                                            <a
+                                                href="{{ route('aboutUs.create_edit', [$aboutUs]) }}"
+                                                class="w-9 h-9 flex items-center justify-center rounded-lg bg-green-500 hover:bg-green-600 transition"
+                                                title="ویرایش"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-4 h-4" viewBox="0 0 512 512">
+                                                    <path fill="white"
+                                                        d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.5-9.4 34 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4z"/>
+                                                </svg>
+                                            </a>
 
-                                        <a
-                                            href="{{ route('aboutUs.create_edit', [$aboutUs]) }}"
-                                            class="w-9 h-9 flex items-center justify-center rounded-lg bg-green-500 hover:bg-green-600 transition"
-                                            title="ویرایش"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                class="w-4 h-4" viewBox="0 0 512 512">
-                                                <path fill="white"
-                                                    d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.5-9.4 34 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4z"/>
-                                            </svg>
-                                        </a>
-
-                                        <a
-                                            href="{{ route('aboutUs.delete', [$aboutUs]) }}"
-                                            onclick="return confirm('از حذف این اطلاعات مطمئن هستید؟')"
-                                            class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-500 hover:bg-red-600 transition"
-                                            title="حذف"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                class="w-4 h-4" viewBox="0 0 448 512">
-                                                <path fill="white"
-                                                    d="M170.5 51.6L151.5 80h145l-19-28.4c-1.5-2.2-4-3.6-6.7-3.6H177.1c-2.7 0-5.2 1.3-6.7 3.6zM368 128V432c0 17.7-14.3 32-32 32H112c-17.7 0-32-14.3-32-32V128h288z"/>
-                                            </svg>
-                                        </a>
+                                            <a
+                                                href="{{ route('aboutUs.delete', [$aboutUs]) }}"
+                                                onclick="return confirm('از حذف این اطلاعات مطمئن هستید؟')"
+                                                class="w-9 h-9 flex items-center justify-center rounded-lg bg-red-500 hover:bg-red-600 transition"
+                                                title="حذف"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-4 h-4" viewBox="0 0 448 512">
+                                                    <path fill="white"
+                                                        d="M170.5 51.6L151.5 80h145l-19-28.4c-1.5-2.2-4-3.6-6.7-3.6H177.1c-2.7 0-5.2 1.3-6.7 3.6zM368 128V432c0 17.7-14.3 32-32 32H112c-17.7 0-32-14.3-32-32V128h288z"/>
+                                                </svg>
+                                            </a>
+                                        @endcan
 
                                     </div>
                                 </td>
