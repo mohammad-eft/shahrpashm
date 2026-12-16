@@ -88,7 +88,7 @@
                     <div class="md:col-span-2">
                         <div
                             class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition">
-                            <img id="twoCardsRightImagePreview" src="{{ $twoCardsRightImage->meta_value ?? '' }}"
+                            <img id="twoCardsRightImagePreview" src="{{ $twoCardsRightImage->meta_value ?? asset('storage/default.png') }}"
                                 alt=""
                                 class="w-full h-40 object-contain rounded-lg mb-3 {{ isset($twoCardsRightImage) ? '' : 'hidden' }}">
                             <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor"
@@ -178,7 +178,7 @@
                     <div class="md:col-span-2">
                         <div
                             class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition">
-                            <img id="twoCardsLeftImagePreview" src="{{ $twoCardsLeftImage->meta_value ?? '' }}"
+                            <img id="twoCardsLeftImagePreview" src="{{ $twoCardsLeftImage->meta_value ?? asset('storage/default.png') }}"
                                 alt=""
                                 class="w-full h-40 object-contain rounded-lg mb-3 {{ isset($twoCardsLeftImage) ? '' : 'hidden' }}">
                             <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor"

@@ -56,7 +56,7 @@
         <div class="hidden lg:block lg:w-[265px] bg-[#1E3F34] fixed right-0 top-0 h-dvh px-5">
             <div class="flex justify-center py-5 border-b-1 border-[darkslategray]" id="desktopLogoBox">
                 <a href="{{ route('home') }}" class="bg-white rounded-lg max-h-20">
-                    <img class="w-full h-auto" src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="Logo">
+                    <img class="w-full h-auto max-h-20" src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="Logo">
                 </a>
             </div>
             {{-- <hr class="text-[darkslategray] mt-2.5"> --}}
@@ -592,7 +592,7 @@ text-[#FF0000]
                 <div class="flex justify-center border-b-1 border-[darkslategray] pb-3.5" id="mobileLogoBox">
                     <a href="{{ route('home') }}" class="bg-white rounded-lg">
                     
-                        <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-40 h-15">
+                        <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-full h-auto max-h-15">
                        
                     </a>
                 </div>
