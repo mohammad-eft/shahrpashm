@@ -164,6 +164,7 @@ class OrdersController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'name' => ['required', 'string', 'max:191'],
             'family' => ['required', 'string', 'max:191'],
@@ -287,6 +288,7 @@ class OrdersController extends Controller
             ? (int) $request->input('discuntCode')
             : null;
         $totalPrice = $this->normalizeMoney($request->input('totalPrice'));
+        $shipping_cost = $this->normalizeMoney($request->input('shipping_cost'));
 
         $description = $request->input(
             'description',
@@ -313,8 +315,9 @@ class OrdersController extends Controller
                 $totalPrice,
                 $receiptPath,
                 $products,
-                $packs
-            ) {
+                $packs,
+                $shipping_cost
+                ) {
 
                 // ثبت یا بروزرسانی کاربر
                 $userData = [
@@ -397,6 +400,7 @@ class OrdersController extends Controller
                     'order_status_id' => 1,
                     'discuntCode_id' => $discuntCode_id ?? null,
                     'cost' => $totalPrice,
+                    'shipping_cost' => $shipping_cost,
                     'date' => $date,
                     'time' => $time,
                 ]);
@@ -628,10 +632,10 @@ class OrdersController extends Controller
             'carts.pack',
             'carts.featureValue',
         ])
-            ->orderBy('date', 'desc')
-            ->orderBy('time', 'desc')
-            ->get();
-
+        ->orderBy('date', 'desc')
+        ->orderBy('time', 'desc')
+        ->get();
+        
         $categories = category::with('products')
             ->has('products')
             ->get();
@@ -664,6 +668,7 @@ class OrdersController extends Controller
             'products' => $products,
             'orders' => $orders,
             'setting' => $setting,
+            'states' => order_status::all()
         ]);
     }
 
@@ -864,38 +869,57 @@ class OrdersController extends Controller
     /**
      * تغییر وضعیت سفارش
      */
-    public function acceptOrder(Request $request)
-    {
-        $request->validate([
-            'order_id' => ['required', 'integer'],
-            'status' => ['required', 'integer'],
-        ]);
+    // public function acceptOrder(Request $request)
+    // {
+    //     $request->validate([
+    //         'order_id' => ['required', 'integer'],
+    //         'status' => ['required', 'integer'],
+    //     ]);
 
-        $order = orders::with([
-            'state',
-            'carts.product',
-            'carts.featureValue',
-        ])->findOrFail($request->order_id);
+    //     $order = orders::with([
+    //         'state',
+    //         'carts.product',
+    //         'carts.featureValue',
+    //     ])->findOrFail($request->order_id);
 
-        if ((int) $request->status === 1) {
-            $order->order_status_id = 2;
-        }
+    //     if ((int) $request->status === 1) {
+    //         $order->order_status_id = 2;
+    //     }
 
-        if ((int) $request->status === 2) {
-            $order->order_status_id = 3;
-        }
+    //     if ((int) $request->status === 2) {
+    //         $order->order_status_id = 3;
+    //     }
 
-        if ((int) $request->status === 3) {
-            $order->order_status_id = 4;
-        }
+    //     if ((int) $request->status === 3) {
+    //         $order->order_status_id = 4;
+    //     }
 
-        $order->save();
+    //     $order->save();
 
-        $order->load('state');
+    //     $order->load('state');
 
-        return response()->json($order);
-    }
+    //     return response()->json($order);
+    // }
+public function acceptOrder(Request $request)
+{
+    $request->validate([
+        'order_id' => ['required', 'integer'],
+        'status' => ['required', 'integer', 'exists:order_statuses,id'],
+    ]);
 
+    $order = orders::with([
+        'state',
+        'carts.product',
+        'carts.featureValue',
+    ])->findOrFail($request->order_id);
+
+    $order->order_status_id = (int) $request->status;
+    $order->save();
+
+    $order->load('state');
+
+    return response()->json($order);
+}
     public function uploadReceiptImage(Request $request){
         $name = time()."_".$request->receipt->getClientOriginalName();
         $path = $request->receipt->storeAs('receipt', $name, 'public');
