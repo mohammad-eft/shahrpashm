@@ -173,22 +173,10 @@
                                 <div class="flex flex-col lg:flex-row items-center gap-5">
 
                                     <div class="w-full lg:w-1/3">
-                                        @if ($aboutUs?->image)
-                                            <img src="{{ asset('storage/' . $aboutUs->image) }}" alt="تصویر درباره ما"
+                                     
+                                            <img src="{{ $aboutUs?->image ? asset('storage/' . $aboutUs->image) : asset('storage/default.png') }}" alt="تصویر درباره ما"
                                                 class="w-full max-h-52 object-contain rounded-xl">
-                                        @else
-                                            <div
-                                                class="h-40 rounded-xl bg-[#EAEBDD] flex flex-col items-center justify-center gap-3">
-                                                <svg class="w-12 h-12 text-[#87936B]" fill="none"
-                                                    stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="1.5" d="M4 5h16v14H4z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="1.5" d="m4 16 5-5 4 4 3-3 4 4" />
-                                                </svg>
-                                                <span class="text-xs text-[#81876C]">پیش‌نمایش تصویر</span>
-                                            </div>
-                                        @endif
+                                        
                                     </div>
 
                                     <div class="flex-1 text-center lg:text-right">

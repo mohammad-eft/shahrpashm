@@ -200,7 +200,7 @@
                         <td class="py-3 px-4">
                             <div class="flex items-center gap-3">
                                 <a href="{{ route('pack.single', $pack->id) }}" class="block w-12 h-12 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('storage/'.$pack->image) }}" alt="" class="w-full h-full object-cover">
+                                    <img src="{{ $pack->image ? asset('storage/'.$pack->image) : asset('storage/default.png') }}" alt="" class="w-full h-full object-cover">
                                 </a>
                                 <a href="{{ route('pack.single', $pack->id) }}" class="min-w-0">
                                     <p class="font-bold text-slate-800 truncate">{{ $pack->title }}</p>
@@ -275,7 +275,7 @@
                 <div class="flex items-start gap-3">
                     <input type="checkbox" class="pack-checkbox w-4 h-4 mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer flex-shrink-0">
                     <a href="{{ route('pack.single', $pack->id) }}" class="w-14 h-14 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
-                        <img src="{{ asset('storage/'.$pack->image) }}" alt="" class="w-full h-full object-cover">
+                        <img src="{{ $pack->image ? asset('storage/'.$pack->image) : asset('storage/default.png') }}" alt="" class="w-full h-full object-cover">
                     </a>
                     <div class="flex-1 min-w-0">
                         <a href="{{ route('pack.single', $pack->id) }}" class="flex justify-between items-start gap-2">

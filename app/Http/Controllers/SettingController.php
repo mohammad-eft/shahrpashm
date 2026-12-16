@@ -450,11 +450,11 @@ class SettingController extends Controller
                         $product->image = $media->media_path;
                         break;
                     } else {
-                        $product->image = 'default.jpg';
+                        $product->image = 'default.png';
                     }
                 }
             } else {
-                $product->image = 'default.jpg';
+                $product->image = 'default.png';
             }
             if ($product->secondary_price) {
                 $campare = $product->primary_price - $product->secondary_price;

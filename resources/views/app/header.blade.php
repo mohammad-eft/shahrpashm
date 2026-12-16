@@ -40,7 +40,7 @@
     class="sticky top-0 z-[9999] -mb-20 {{ Route::is('home') ? 'bg-transparent' : 'bg-white' }} transition-all duration-300">
         @if(!empty($setting['topBanner']))
             <a href="{{ $setting['topBannerLink'] ?? '#' }}" class="hidden w-full items-center justify-center lg:flex" id="topBanner">
-                <img src="{{ asset('storage/' . $setting['topBanner']) }}" class="w-full max-h-20 object-cover" alt="">
+                <img src="{{ asset('storage/' . ( isset($setting['topBanner']) ? $setting['topBanner'] : 'default.png' )) }}" class="w-full max-h-20 object-cover" alt="">
             </a>
         @endif
 
@@ -55,12 +55,12 @@
 
                 <!-- Logo -->
                 <a href="{{ route('home') }}"
-                   class="flex h-18 md:h-22 w-32 md:w-42 shrink-0 items-center justify-center">
+                   class="flex h-18 md:h-22 w-32 md:w-42 shrink-0 items-center justify-center mr-18 lg:mr-0">
                 
                     <img
-                        src="{{ asset('storage/' . $setting['logo']) }}"
+                        src="{{ asset('storage/' . ( isset($setting['logo']) ? $setting['logo'] : 'default.png' )) }}"
                         alt="شهر پشم"
-                        class="h-full w-full object-contain"
+                        class="h-full w-full object-contain max-w-20 max-h-auto"
                     >
                 </a>
                 <!-- Desktop Navigation -->
@@ -151,7 +151,7 @@
             <div class="relative flex h-dvh w-2/3 translate-x-full flex-col items-center bg-white transition-all duration-300 ease-in-out" onclick="event.stopPropagation()">
                 <div class="flex h-20 w-11/12 items-center justify-center">
                     <a href="{{ route('home') }}" class="flex h-full w-2/3 items-center justify-center">
-                        <img src="{{ asset('storage/' . $setting['logo']) }}" alt="شهر پشم" class="h-full w-full object-contain">
+                        <img src="{{ asset('storage/' . ( isset($setting['logo']) ? $setting['logo'] : 'default.png' )) }}" alt="شهر پشم" class="h-full w-full object-contain">
                     </a>
                     <button type="button" onclick="hamburger_menu('close')" class="absolute left-4 top-6 text-2xl" aria-label="بستن منو">×</button>
                 </div>

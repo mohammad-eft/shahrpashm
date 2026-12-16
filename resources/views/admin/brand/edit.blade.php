@@ -55,7 +55,7 @@
                 @if($brand->logo_path!=null)
                     <img src="{{asset('storage/'.$brand->logo_path)}}" alt="{{$brand->title}}" class="h-full w-full object-cover">
                 @else
-                    <img src="{{asset('assets/img/defaultPicture.jpg')}}" alt="{{$brand->title}}" class="h-full w-full object-cover">
+                    <img src="{{asset('storage/default.png')}}" alt="{{$brand->title}}" class="h-full w-full object-cover">
                 @endif
             </div>
 

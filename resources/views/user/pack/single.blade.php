@@ -71,7 +71,7 @@
                 <div class="xl:w-31/100 lg:w-48/100 w-full lg:h-17 h-15 flex bg-white justify-between items-center rounded-xl lg:p-2 p-1.5 gap-3"
                     style="box-shadow: 0 0 3px 2px rgb(239, 238, 238);">
                     <div class="w-4/12 h-full flex justify-center items-center">
-                        <img src="{{ asset('storage/'.$product->image) }}" alt="" class="max-w-full max-h-full">
+                        <img src="{{ asset('storage/'.($product->image ?? 'default.png')) }}" alt="" class="max-w-full max-h-full">
                     </div>
                     <div class="w-8/12 h-full flex flex-col gap-1 justify-center items-start text-sm max-lg:text-xs">
                         <span class="max-w-full text-nowrap truncate font-bold">{{ $product->title }}</span>
@@ -137,7 +137,7 @@
     <div class="w-full flex flex-col lg:gap-4 gap-2 justify-start items-center">
         <div class="w-full xl:h-100 lg:h-80 h-55 bg-[#EAEFE9] rounded-xl flex justify-center items-center"
             id="gallery_pack_single_primary_img">
-            <img src="{{ asset('storage/'.$pack->image) }}" alt=""
+            <img src="{{ asset('storage/'.($pack->image ?? 'default.png')) }}" alt=""
                 class="min-w-6/12 max-w-full min-h-6/12 max-h-full rounded-xl">
         </div>
         @if (count($pack->gallery))
@@ -146,7 +146,7 @@
             @foreach ($pack->gallery as $gallery)
             <div
                 class="lg:min-w-20 lg:w-20 min-w-13 w-13 h-full bg-white rounded-xl flex justify-center items-center gallery_pack_single">
-                <img src="{{ asset('storage/'.$gallery->image) }}" alt="" class="w-full max-h-full rounded-xl">
+                <img src="{{ asset('storage/'.($gallery->image ?? 'default.png')) }}" alt="" class="w-full max-h-full rounded-xl">
             </div>
             @endforeach
         </div>

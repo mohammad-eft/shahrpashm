@@ -66,7 +66,7 @@
                                 class="relative h-40 w-full shrink-0 overflow-hidden rounded-xl bg-gray-50 sm:h-28 sm:w-28">
 
                                 <img
-                                    src="{{ $favorite->media_path ? asset('storage/'.$favorite->media_path) : asset('img/defaultPicture.jpg') }}"
+                                    src="{{ $favorite ? asset('storage/'.$favorite->media_path) : asset('storage/default.png') }}"
                                     alt="{{ $favorite->title }}"
                                     loading="lazy"
                                     class="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105"

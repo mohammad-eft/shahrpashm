@@ -558,7 +558,7 @@
 
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0">
-                                    <img src="{{ asset('storage/' . $setting['logo']) }}"
+                                    <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}"
                                          alt=""
                                          class="w-full h-full object-contain">
                                 </div>

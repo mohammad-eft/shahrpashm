@@ -44,14 +44,14 @@
                         @foreach ($product['media'] as $media)
                             <div
                                 class="max-sm:min-w-1/5 max-sm:max-w-1/5 w-full bg-red-500 xl:h-30/100 lg:h-27/100 sm:h-30/100 h-full flex justify-center items-center rounded-xl border-2 border-[var(--border)] hover:border-[var(--gold)] active:border-[var(--gold)] transition_root cursor-pointer">
-                                <img src="{{ asset('storage/' . $media['media_path']) }}" alt=""
+                                <img src="{{ asset('storage/' . ($media['media_path'] ?? 'default.png')) }}" alt=""
                                     class="w-full h-full object-cover rounded-xl gallery_product_item">
                             </div>
                         @endforeach
                     </div>
                     <div
                         class="w-10/12 max-sm:w-full h-full max-sm:h-80/100 flex justify-center items-center bg-[var(--background-2)] rounded-xl px-1 max-sm:order-1">
-                        <img src="{{ asset('storage/' . $product['mainImg']) }}" alt=""
+                        <img src="{{ asset('storage/' . ($product['mainImg'] ?? 'default.png')) }}" alt=""
                             class="max-w-full max-h-full rounded-xl gallery_product_primary transition_root">
                     </div>
                 </div>
@@ -434,13 +434,13 @@
 
                                             @else
                                                 @php
-                                                    $imgSrc = asset('storage/default.jpg');
+                                                    $imgSrc = asset('storage/default.png');
                                                 @endphp
                                             @endif
                                         @endforeach
                                     @else
                                         @php
-                                            $imgSrc = asset('storage/default.jpg');
+                                            $imgSrc = asset('storage/default.pnf');
                                         @endphp
                                     @endif
                                     <img src="{{ $imgSrc }}" alt=""

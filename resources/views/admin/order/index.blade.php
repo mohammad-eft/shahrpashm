@@ -581,7 +581,7 @@
 
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0">
-                                    <img src="{{ asset('storage/' . $setting['logo']) }}"
+                                    <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png')}}"
                                          alt=""
                                          class="w-full h-full object-contain">
                                 </div>
@@ -1302,7 +1302,7 @@
                         const imagePath = isPack ? (pack?.image || null) : mediaPath;
                         const imageUrl = imagePath ?
                             `{{ asset('storage/') }}/${String(imagePath).replace(/^\/+/, '')}` :
-                            "{{ asset('img/defaultPicture.jpg') }}";
+                            "{{ asset('storage/default.png') }}";
 
                         const optionHtml = optionText.length ?
                             `<div class="flex flex-wrap gap-1.5 mt-2">${optionText.map((text) => `<span class="text-[11px] px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700">${escapeHtml(text)}</span>`).join('')}</div>` :

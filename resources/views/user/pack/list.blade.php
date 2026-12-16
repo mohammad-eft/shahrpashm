@@ -9,7 +9,7 @@
             @foreach ($packs as $pack)
             <div class="relative overflow-hidden rounded-2xl bg-[#f8f3e8]">
                 <div class="relative h-[180px] lg:h-[250px] w-full">
-                    <img src="{{ asset('storage/' . $pack->image) }}" class="h-full w-full object-cover"
+                    <img src="{{ asset('storage/' . ($pack->image ?? 'default.png')) }}" class="h-full w-full object-cover"
                         alt="">
                     <div class="absolute inset-y-0 right-0 w-[45%] bg-[#f8f3e8]">
                         <div class="absolute -left-3 -top-8 h-28 w-28 rounded-full bg-[#f8f3e8]"></div>

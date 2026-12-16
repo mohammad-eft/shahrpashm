@@ -162,13 +162,13 @@
 
             <!-- Background Image -->
             <div class="absolute inset-0 -z-20">
-                <img src="{{ asset('storage/' . $setting['heroBanner']) }}" alt="محصولات پشمی شهر پشم"
+                <img src="{{ asset('storage/' . ($setting['heroBanner'] ?? 'default.png')) }}" alt="محصولات پشمی شهر پشم"
                     class="h-full w-full bg-contain bg-no-repeat bg-bottom ">
             </div>
-            <!-- <div class="absolute inset-0 -z-20">
-                <img {{-- src="hero_mobile.png" --}} src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
+            {{-- <div class="absolute inset-0 -z-20">
+                <img src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
                     class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden">
-            </div> -->
+            </div> --}}
 
             <!-- Gradient Overlay -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent">
@@ -435,7 +435,7 @@
                                lg:w-auto lg:shrink">
 
                                 <div class="relative min-h-0 flex-1 overflow-hidden bg-[#F5F0E6]">
-                                    <img src="{{ asset('storage/' . $cat->image) }}" alt="{{ $cat->title }}"
+                                    <img src="{{ asset('storage/' . ($cat->image ?? 'default.png')) }}" alt="{{ $cat->title }}"
                                         loading="lazy"
                                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                                 </div>
@@ -597,7 +597,7 @@
                             <div class="relative">
                                 <a href="{{ route('product.show', $product->id) }}">
                                     <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
-                                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->title }}"
+                                        <img src="{{ asset('storage/' . ($product->image ?? 'default.png')) }}" alt="{{ $product->title }}"
                                             loading="lazy"
                                             class="w-full aspect-square object-cover group-hover:scale-105 transition duration-500">
                                     </div>

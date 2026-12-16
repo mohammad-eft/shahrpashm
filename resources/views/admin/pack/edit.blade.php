@@ -331,7 +331,7 @@
                         <!-- پیش‌نمایش تصویر قبلی (اگر وجود داشته باشد) -->
                         @if (!empty($pack->image))
                         <div id="mainImagePreviewWrapper">
-                            <img id="mainImagePreview" src="{{ asset('storage/' . $pack->image) }}"
+                            <img id="mainImagePreview" src="{{ $pack->image ? asset('storage/' . $pack->image) : asset('storage/default.png') }}"
                                 alt="پیش‌نمایش" class="w-full h-32 object-cover rounded-lg mb-2">
                             <button type="button" id="removeMainImage"
                                 class="text-xs text-rose-500 hover:text-rose-700 font-medium">
@@ -373,7 +373,7 @@
                             @if (count($pack->gallery))
                             @foreach ($pack->gallery as $gallery)
                             <div class="w-16 h-16 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden relative group">
-                                <img src="{{ asset('storage/' . $gallery->image) }}" alt="گالری"
+                                <img src="{{ $gallery->image ? asset('storage/' . $gallery->image) : asset('storage/default.png') }}" alt="گالری"
                                     class="w-full h-full object-cover">
                             </div>
                             @endforeach
