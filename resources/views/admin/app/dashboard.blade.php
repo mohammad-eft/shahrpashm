@@ -48,15 +48,15 @@
                 </span>
             </button>
             <a href="{{ route('home') }}" class="right-0 mr-[15px]">
-                @if (isset($setting['logo']))
-                    <img src="{{ asset('storage/' . $setting['logo']) }}" alt="" class="w-24 h-auto">
-                @endif
+              
+                <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-24 h-auto">
+               
             </a>
         </div>
         <div class="hidden lg:block lg:w-[265px] bg-[#1E3F34] fixed right-0 top-0 h-dvh px-5">
             <div class="flex justify-center py-5 border-b-1 border-[darkslategray]" id="desktopLogoBox">
                 <a href="{{ route('home') }}" class="bg-white rounded-lg max-h-20">
-                    <img class="w-full h-auto" src="{{ asset('storage/' . $setting['logo']) }}" alt="Logo">
+                    <img class="w-full h-auto" src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="Logo">
                 </a>
             </div>
             {{-- <hr class="text-[darkslategray] mt-2.5"> --}}
@@ -591,9 +591,9 @@ text-[#FF0000]
                 </div>
                 <div class="flex justify-center border-b-1 border-[darkslategray] pb-3.5" id="mobileLogoBox">
                     <a href="{{ route('home') }}" class="bg-white rounded-lg">
-                        @if (isset($setting['logo']))
-                            <img src="{{ asset('storage/' . $setting['logo']) }}" alt="" class="w-40 h-15">
-                        @endif
+                    
+                        <img src="{{ isset($setting['logo']) ? asset('storage/' . $setting['logo']) : asset('storage/default.png') }}" alt="" class="w-40 h-15">
+                       
                     </a>
                 </div>
                 <div class="pb-5 h-[91%] lg:h-[80%] overflow-y-auto flex flex-col gap-3" id="mobileMenuList"
