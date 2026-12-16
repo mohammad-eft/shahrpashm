@@ -65,7 +65,7 @@
                                     <div class="cursor-pointer rounded borderborder-[#D5DFE4] p-1 ml-2 gallery">
                                         <div class="w-[72px] h-[72px] gallery_pack_single">
                                             <img class="size-full object-cover" loading="lazy"
-                                                 src="{{ $media->media_path ? asset('storage/' . $media->media_path) : asset('storage/default.png') }}"
+                                                 src="{{ $media ? asset('storage/' . ($media->media_path ?? 'default.png')) : asset('storage/default.png') }}"
                                                  alt="{{ $product->title }}">
                                         </div>
                                     </div>
