@@ -287,7 +287,7 @@
 
 
         <!-- story start section -->
-
+{{--
         @if(count($main_stories)>0)
             <div class="relative w-full bg-[#031522] md:pt-0 pt-5">
 
@@ -350,6 +350,7 @@
                 
                 </div>
         @endif
+--}}
 
         <!-- story end section -->
 
