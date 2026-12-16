@@ -24,14 +24,13 @@ use App\Http\Controllers\RolePermisionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ShippingRatesController;
 use App\Models\permision;
+use App\Models\role;
 use App\Models\role_permision;
 Route::get('/permisions',function(){
     $permisions=permision::all();
+    $role=role::where('en_title','owner')->first();
     foreach ($permisions as $permision) {
-        role_permision::create([
-            'role_id'=>1,
-            'permision_id'=>$permision->id,
-        ]);
+        role_permision::updateOrCreate(['role_id' => $role->id,'permision_id' => $permision->id,],[]);
     }
 });
 Route::get('/', [SettingController::class, 'home'])->name('home');
@@ -276,12 +275,12 @@ route::group([
     'as'=>'staticUser.',
     'controller'=>StaticUserController::class,
 ],function(){
-    Route::get('/create','create')->name('create');
-    Route::post('/store','store')->name('store');
-    Route::get('/list','list')->name('list');
-    Route::get('/edit/{staticUser}','edit')->name('edit');
-    Route::post('/update/{staticUser}','update')->name('update');
-    Route::get('/delete/{staticUser}','delete')->name('delete');
+    Route::get('/create','create')->name('create')->middleware(checkAccess::class . ':staticUser');
+    Route::post('/store','store')->name('store')->middleware(checkAccess::class . ':staticUser');
+    Route::get('/list','list')->name('list')->middleware(checkAccess::class . ':staticUser');
+    Route::get('/edit/{staticUser}','edit')->name('edit')->middleware(checkAccess::class . ':staticUser');
+    Route::post('/update/{staticUser}','update')->name('update')->middleware(checkAccess::class . ':staticUser');
+    Route::get('/delete/{staticUser}','delete')->name('delete')->middleware(checkAccess::class . ':staticUser');
 });
 route::group([
     'prefix'=>'favoriteProduct',

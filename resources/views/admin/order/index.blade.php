@@ -203,35 +203,39 @@
                                     <span
                                             class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[{{ $order->state->color }}] whitespace-nowrap order-status-desktop">{{ $order->state->title }}</span>
                             </td>
-                            <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <button onclick="showItems(this, {{ $order->id }})"
-                                            class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition whitespace-nowrap order-show-btn-desktop"
-                                            title="مشاهده آیتم‌ها">
-                                        📋 آیتم‌ها
-                                    </button>
-                                    <button onclick="showInvoice(this, {{ $order->id }})"
-                                            class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 transition whitespace-nowrap border border-violet-100"
-                                            title="مشاهده فاکتور">
-                                        🧾 فاکتور
-                                    </button>
-                                    <button onclick="showReceipt(this, '{{ $order->receipt }}')"
-                                            class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 transition whitespace-nowrap"
-                                            title="مشاهده رسید">
-                                        🧾 رسید
-                                    </button>
-                                    <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}")'
-                                            class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-[{{ $order->state->color }}] transition whitespace-nowrap order-accept-btn-desktop"
-                                            title="{{ $order->state->admin_title }}">
-                                        {{ $order->state->admin_title }}
-                                    </button>
-                                    <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                            class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
-                                            title="حذف سفارش">
-                                        🗑️ حذف
-                                    </button>
-                                </div>
-                            </td>
+                            @can('access',['list_order'])
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <button onclick="showItems(this, {{ $order->id }})"
+                                                class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition whitespace-nowrap order-show-btn-desktop"
+                                                title="مشاهده آیتم‌ها">
+                                            📋 آیتم‌ها
+                                        </button>
+                                        <button onclick="showInvoice(this, {{ $order->id }})"
+                                                class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-violet-50 hover:bg-violet-100 text-violet-700 transition whitespace-nowrap border border-violet-100"
+                                                title="مشاهده فاکتور">
+                                            🧾 فاکتور
+                                        </button>
+                                        <button onclick="showReceipt(this, '{{ $order->receipt }}')"
+                                                class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 transition whitespace-nowrap"
+                                                title="مشاهده رسید">
+                                            🧾 رسید
+                                        </button>
+                                        <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}")'
+                                                class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-[{{ $order->state->color }}] transition whitespace-nowrap order-accept-btn-desktop"
+                                                title="{{ $order->state->admin_title }}">
+                                            {{ $order->state->admin_title }}
+                                        </button>
+                                        @can('access',['delete_order'])
+                                            <button onclick='deleteOrder(this, "{{ $order->id }}")'
+                                                    class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
+                                                    title="حذف سفارش">
+                                                🗑️ حذف
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
+                            @endcan
                         </tr>
                     @endforeach
                 @endif

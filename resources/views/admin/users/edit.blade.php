@@ -135,11 +135,12 @@
                 class="px-6 py-3 rounded-xl border border-gray-200 bg-white text-gray-600 text-sm hover:bg-gray-100 transition">
                 لغو تغییرات
             </button>
-
-            <button type="submit"
-                class="px-7 py-3 rounded-xl bg-[#1E3F34] text-white text-sm font-medium hover:bg-[#2B5949] transition shadow-sm">
-                ذخیره تغییرات
-            </button>
+            @can('access',['edit_user'])
+                <button type="submit"
+                    class="px-7 py-3 rounded-xl bg-[#1E3F34] text-white text-sm font-medium hover:bg-[#2B5949] transition shadow-sm">
+                    ذخیره تغییرات
+                </button>
+            @endcan
 
         </div>
 

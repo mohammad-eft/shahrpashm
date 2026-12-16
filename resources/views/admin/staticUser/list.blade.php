@@ -54,16 +54,18 @@
                         <td class="px-4 py-3 align-middle text-[13px] text-[#344B43] max-[768px]:px-2.5 max-[768px]:py-2 max-[768px]:text-xs max-[480px]:px-1.5 max-[480px]:py-1.5 max-[480px]:text-[11px]">
                             <div class="font-semibold">{{$user->message}}</div>
                         </td>
-                        <td class="flex gap-2 px-4 py-3 align-middle text-[13px] text-[#344B43] max-[768px]:px-2.5 max-[768px]:py-2 max-[768px]:text-xs max-[480px]:px-1.5 max-[480px]:py-1.5 max-[480px]:text-[11px]">
-                            <a href="{{route('staticUser.edit',['staticUser'=>$user->id])}}"
-                                class="metronic-action-btn inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#4C6B62] bg-[#4C6B62] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(76,107,98,0.25)] active:translate-y-0 active:scale-95 max-[768px]:px-2.5 max-[768px]:py-1 max-[768px]:text-[11px] max-[480px]:px-1.5 max-[480px]:py-[3px] max-[480px]:text-[10px]">
-                                ویرایش
-                            </a>
-                            <a href="{{route('staticUser.delete',['staticUser'=>$user->id])}}"
-                                class="metronic-action-btn inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#F2DCDD] bg-[#FBEAEC] px-3 py-1.5 text-xs font-semibold text-[#C65D6D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F6DADD] hover:shadow-[0_4px_16px_rgba(198,93,109,0.2)] active:translate-y-0 active:scale-95 max-[768px]:px-2.5 max-[768px]:py-1 max-[768px]:text-[11px] max-[480px]:px-1.5 max-[480px]:py-[3px] max-[480px]:text-[10px]">
-                                حذف
-                            </a>
-                        </td>
+                        @can('access',['staticUser'])
+                            <td class="flex gap-2 px-4 py-3 align-middle text-[13px] text-[#344B43] max-[768px]:px-2.5 max-[768px]:py-2 max-[768px]:text-xs max-[480px]:px-1.5 max-[480px]:py-1.5 max-[480px]:text-[11px]">
+                                <a href="{{route('staticUser.edit',['staticUser'=>$user->id])}}"
+                                    class="metronic-action-btn inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#4C6B62] bg-[#4C6B62] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(76,107,98,0.25)] active:translate-y-0 active:scale-95 max-[768px]:px-2.5 max-[768px]:py-1 max-[768px]:text-[11px] max-[480px]:px-1.5 max-[480px]:py-[3px] max-[480px]:text-[10px]">
+                                    ویرایش
+                                </a>
+                                <a href="{{route('staticUser.delete',['staticUser'=>$user->id])}}"
+                                    class="metronic-action-btn inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#F2DCDD] bg-[#FBEAEC] px-3 py-1.5 text-xs font-semibold text-[#C65D6D] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F6DADD] hover:shadow-[0_4px_16px_rgba(198,93,109,0.2)] active:translate-y-0 active:scale-95 max-[768px]:px-2.5 max-[768px]:py-1 max-[768px]:text-[11px] max-[480px]:px-1.5 max-[480px]:py-[3px] max-[480px]:text-[10px]">
+                                    حذف
+                                </a>
+                            </td>
+                        @endcan
                     </tr>
                 @endforeach
                 </tbody>
