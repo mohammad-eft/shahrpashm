@@ -1,0 +1,243 @@
+
+/* =========================
+   Story Styles
+========================= */
+
+.main_story-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 90px;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.main_story-card span {
+    display: flex;
+    flex-direction: column;
+    color: white;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+.main_story-ring {
+    display: flex;
+    width: 90px;
+    height: 90px;
+    padding: 3px;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #F8C028, #F8C028);
+    box-shadow: #F8C028 0 0 5px 0;
+}
+
+.main_story-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+}
+
+/* Modal */
+
+.main_story-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.main_story-modal.active {
+    display: flex;
+}
+
+.main_story-container {
+    position: relative;
+    width: 390px;
+    height: min(90vh, 720px);
+    background: #001020;
+    border-radius: 16px;
+    overflow: hidden;
+    direction: rtl;
+}
+
+.main_story-progress {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+    left: 10px;
+    display: flex;
+    gap: 5px;
+    z-index: 10;
+}
+
+.progress-item {
+    height: 3px;
+    flex: 1;
+    background: rgba(255, 255, 255, .35);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    background: white;
+}
+
+.main_story-header {
+    position: absolute;
+    top: 25px;
+    right: 15px;
+    left: 15px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.main_story-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.main_story-user img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #F8C028;
+    object-fit: cover;
+}
+
+.main_story-user strong {
+    display: block;
+    font-size: 13px;
+}
+
+.main_story-user small {
+    font-size: 11px;
+    color: #ddd;
+}
+
+.main_story-close {
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+}
+
+.main_story-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.main_story-background {
+    position: absolute;
+    inset: -20px;
+    background-position: center;
+    background-size: cover;
+    filter: blur(25px) brightness(.3);
+    transform: scale(1.1);
+}
+
+.main_story-content > img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.main_story-content > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.main_story-caption {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    padding: 70px 20px 25px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+    color: white;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.main_story-caption h3 {
+    color: #F8C028;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.main_story-caption p {
+    font-size: 13px;
+    line-height: 2;
+    color: #eee;
+}
+
+.main_story-prev,
+.main_story-next {
+    position: absolute;
+    top: 15%;
+    bottom: 0;
+    width: 35%;
+    z-index: 4;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.main_story-prev {
+    right: 0;
+}
+
+.main_story-next {
+    left: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+    .main_story-card {
+        min-width: 70px;
+        width: 70px;
+    }
+
+    .main_story-ring {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+@media (max-width: 500px) {
+    .main_story-modal {
+        background: #000;
+    }
+
+    .main_story-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+}

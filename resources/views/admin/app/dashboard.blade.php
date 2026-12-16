@@ -195,6 +195,32 @@ text-[#FF0000]
                                         class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
                                 </li>
                             @endcan
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('main_story.create') }}"
+                                        class="py-1 @if (Route::is('main_story.create')) text-[#FF0000] @endif">  ایجاد استوری  </a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('main_story.index') }}"
+                                        class="py-1 @if (Route::is('main_story.index')) text-[#FF0000] @endif">  لیست استوری ها  </a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('story.create') }}"
+                                        class="py-1 @if (Route::is('story.create')) text-[#FF0000] @endif">  ایجاد محتوا برای استوری  </a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('story.index') }}"
+                                        class="py-1 @if (Route::is('story.index')) text-[#FF0000] @endif">  لیست محتوای استوری ها  </a>
+                                </li>
+
+
+<!-- story_create
+story_list
+story_media_create
+story_media_list -->
                         </ul>
                     </div>
                 </div>

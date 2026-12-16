@@ -11,6 +11,8 @@ use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\checkAccess;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StoryController;
+use App\Http\Controllers\MainStoryController;
 use App\Http\Controllers\AboutUsController;
 use App\Http\Controllers\FavoriteProductController;
 use App\Http\Controllers\ContactUsController;
@@ -291,3 +293,46 @@ route::group([
     Route::get('/remove/{product}','remove')->name('remove');
     Route::get('/list','list')->name('list')->middleware([AuthMiddleware::class]);
 });
+
+Route::group([
+    'prefix' => 'story',
+    'as' => 'story.',
+    'controller' => StoryController::class,
+    'middleware'=>[AuthMiddleware::class],
+] , function(){
+    Route::get('/create' , 'create')->name('create');
+    Route::get('/index' , 'index')->name('index');
+    Route::post('/store' , 'store')->name('store');
+    Route::get('/delete/{story}' , 'delete')->name('delete');
+    Route::get('/edit/{story}' , 'edit')->name('edit');
+    Route::post('/update' , 'update')->name('update');
+});
+// ->middleware(checkAccess::class . ':story_media_create')
+// ->middleware(checkAccess::class . ':story_media_list')
+// ->middleware(checkAccess::class . ':story_media_create')
+// ->middleware(checkAccess::class . ':story_media_delete')
+// ->middleware(checkAccess::class . ':story_media_edit')
+// ->middleware(checkAccess::class . ':story_media_edit')
+
+Route::group([
+    'prefix' => 'main_story',
+    'as' => 'main_story.',
+    'controller' => MainStoryController::class,
+        'middleware'=>[AuthMiddleware::class],
+    ] , function(){
+        Route::get('/create' , 'create')->name('create');
+        Route::post('/store' , 'store')->name('store');
+        Route::get('/delete/{main_story}' , 'delete')->name('delete');
+        Route::get('/index' , 'index')->name('index');
+        Route::get('/edit/{main_story}' , 'edit')->name('edit');
+        Route::post('/update' , 'update')->name('update');
+        Route::post('/add/story' , 'add_store')->name('add_store');
+        Route::get('/story/content/{main_story}' , 'store_content')->name('store_content')->withoutMiddleware([AuthMiddleware::class]);
+});
+// ->middleware(checkAccess::class . ':story_create')
+// ->middleware(checkAccess::class . ':story_create')
+// ->middleware(checkAccess::class . ':story_delete')
+// ->middleware(checkAccess::class . ':story_list')
+// ->middleware(checkAccess::class . ':story_edit')
+// ->middleware(checkAccess::class . ':story_edit')
+// ->middleware(checkAccess::class . ':story_add_store')
