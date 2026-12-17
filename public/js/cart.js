@@ -1,5 +1,5 @@
 // آیتم‌هایی که قبلاً با قیمت صفر وارد سبد شده‌اند حذف می‌شوند
-;(function purgeZeroPriceItems() {
+; (function purgeZeroPriceItems() {
     try {
         const list = JSON.parse(localStorage.getItem('products') || '[]')
         if (!Array.isArray(list)) return
@@ -13,8 +13,26 @@
         if (clean.length !== list.length) {
             localStorage.setItem('products', JSON.stringify(clean))
         }
-    } catch (error) {}
+    } catch (error) { }
 })()
+
+    // پک‌هایی که قبلاً بدون قیمت وارد سبد شده‌اند حذف می‌شوند
+    ; (function purgeZeroPricePacks() {
+        try {
+            const list = JSON.parse(localStorage.getItem('packs') || '[]')
+            if (!Array.isArray(list)) return
+
+            const clean = list.filter(item => {
+                const special = Number(item.secondary_price || 0)
+                const price = special > 0 ? special : Number(item.primary_price || 0)
+                return price > 0
+            })
+
+            if (clean.length !== list.length) {
+                localStorage.setItem('packs', JSON.stringify(clean))
+            }
+        } catch (error) { }
+    })()
 
 let totalPriceEl = document.getElementById('totalPriceEl')
 let discountEl = document.getElementById('discountEl')
@@ -168,8 +186,14 @@ function syncProductQuantityControls(product) {
 }
 
 function getCartTotalWeight() {
-    return readCartProducts().reduce((sum, item) =>
+    const productsWeight = readCartProducts().reduce((sum, item) =>
         sum + Number(item.weight || 0) * Number(item.quantity || 0), 0)
+
+    // وزن پک‌ها هم (وزن هر پک × تعداد) در وزن کل سبد حساب می‌شود
+    const packsWeight = readCartPacks().reduce((sum, item) =>
+        sum + Number(item.weight || 0) * Number(item.quantity || 0), 0)
+
+    return productsWeight + packsWeight
 }
 
 function addToCart(btn) {
@@ -449,176 +473,336 @@ function setCount(btn) {
     }
 }
 
-function addPackToCart(btn) {
-    let container = btn.closest('.addPackToCartBtn')
+/* ======================================================================
+ *  پک‌ها
+ * ====================================================================== */
+
+function readCartPacks() {
+    try {
+        const value = JSON.parse(localStorage.getItem('packs') || '[]')
+        return Array.isArray(value) ? value : []
+    } catch (error) {
+        return []
+    }
+}
+
+function saveCartPacks(packs) {
+    localStorage.setItem('packs', JSON.stringify(packs))
+    localPacks = packs
+}
+
+function getPackPrice(pack) {
+    const special = Number(pack.secondary_price || 0)
+    const primary = Number(pack.primary_price || 0)
+    return special > 0 ? special : primary
+}
+
+function escapeCartHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    }[char]))
+}
+
+// موجودی ثبت‌شده روی دکمه (تازه از سرور)، وگرنه موجودی ذخیره‌شده در سبد
+function getPackContainerStock(container, pack) {
+    if (container && container.dataset.count !== undefined && container.dataset.count !== '') {
+        return Number(container.dataset.count)
+    }
+    return Number((pack && pack.count) || 0)
+}
+
+function packContainerHasNoPrice(container) {
+    if (container.dataset.noPrice === '1') return true
+    return container.dataset.price !== undefined
+        && container.dataset.price !== ''
+        && Number(container.dataset.price) <= 0
+}
+
+// دکمه‌ی «افزودن به سبد خرید» (یا حالت ناموجود / بدون قیمت)
+function restorePackButton(container) {
     if (!container) return
 
-    let packId = container.dataset.packId
-    if (!packId) return
-    cartLink.classList.remove('hidden')
+    const stock = getPackContainerStock(container, null)
+    const hasStockData = container.dataset.count !== undefined && container.dataset.count !== ''
+    const outOfStock = hasStockData && stock < 1
+    const noPrice = !outOfStock && packContainerHasNoPrice(container)
+    const unavailable = outOfStock || noPrice
+    const text = outOfStock ? 'ناموجود' : (noPrice ? 'جهت استعلام قیمت' : 'افزودن به سبد خرید')
 
+    container.innerHTML = `
+        <button type="button"
+            ${unavailable ? 'disabled' : 'onclick="addPackToCart(this)"'}
+            data-pack-id="${escapeCartHtml(container.dataset.packId)}"
+            class="w-full px-2 py-3 min-h-12 h-full flex gap-2 justify-center items-center rounded-xl transition-all duration-300 bg-(--light-green-btn) group ${unavailable ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-(--green-btn)'}">
+            ${unavailable ? '' : `
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" class="lg:size-4 size-3 fill-(--primary-text-color) transition-all duration-300 group-hover:fill-white">
+                    <path d="M16 0H0V32H16 67.2l77.2 339.5 2.8 12.5H160 496h16V352H496 172.8l-14.5-64H496L566 64l10-32H542.5 100L95.6 12.5 92.8 0H80 16zm91.3 64H532.5l-60 192H151L107.3 64zM184 432a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm0 80a56 56 0 1 0 0-112 56 56 0 1 0 0 112zm248-56a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm80 0a56 56 0 1 0 -112 0 56 56 0 1 0 112 0z"></path>
+                </svg>
+            </div>`}
+            <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 ${unavailable ? '' : 'group-hover:text-white'}">${text}</span>
+        </button>`
+}
+
+// کنترل + / تعداد / − برای پکی که در سبد است
+function renderPackQuantityControl(container, pack) {
+    if (!container) return
+
+    const quantity = Number(pack.quantity || 0)
+    const stock = getPackContainerStock(container, pack)
+    const reached = stock < 1 || quantity >= stock
+
+    container.dataset.count = String(stock)
+
+    // داخل پاپ‌آپ سبد، رنگ دکمه‌ها مثل محصولات (سبز تیره) است
+    const isPopup = container.closest('.parentItem') !== null
+
+    const wrapClass = isPopup
+        ? 'w-full py-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white'
+        : 'w-full min-h-12 p-2 h-full hover:bg-(--green-btn) bg-(--light-green-btn)'
+
+    const textClass = isPopup
+        ? 'text-white'
+        : 'text-(--primary-text-color) group-hover:text-white'
+
+    container.innerHTML = `
+        <div class="${wrapClass} transition-all duration-300 group cursor-pointer flex gap-2 justify-center items-center rounded-xl">
+            <button type="button"
+                onclick="event.stopPropagation(); setPackCount(this)"
+                class="w-1/3 transition-all duration-300 ${textClass} flex justify-center items-center text-lg font-bold ${reached ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
+                ${reached ? 'disabled' : ''}
+                data-state="+">+</button>
+            <input type="number"
+                class="w-1/3 transition-all duration-300 ${textClass} text-sm text-center outline-none in-fa"
+                readonly
+                value="${quantity}">
+            <button type="button"
+                onclick="event.stopPropagation(); setPackCount(this)"
+                class="w-1/3 transition-all duration-300 ${textClass} flex justify-center items-center text-lg font-bold cursor-pointer"
+                data-state="-">-</button>
+        </div>`
+}
+
+// همه‌ی دکمه‌های همین پک (صفحه‌ی پک، هوم، پاپ‌آپ، سبد) را هم‌حالت می‌کند
+function syncPackQuantityControls(pack) {
+    document.querySelectorAll('.addPackToCartBtn').forEach(container => {
+        if (String(container.dataset.packId) !== String(pack.id)) return
+
+        // ردیف صفحه‌ی سبد: فقط عدد و وضعیت دکمه‌ی + به‌روز می‌شود
+        if (container.closest('.cartPages')) {
+            const input = container.querySelector('input[type="number"]')
+            if (input) input.value = pack.quantity
+
+            const plus = container.querySelector('button[data-state="+"]')
+            if (plus) {
+                const reached = Number(pack.quantity) >= getPackContainerStock(container, pack)
+                plus.disabled = reached
+                plus.classList.toggle('cursor-no-drop', reached)
+                plus.classList.toggle('cursor-pointer', !reached)
+            }
+            return
+        }
+
+        renderPackQuantityControl(container, pack)
+    })
+}
+
+// وضعیت اولیه‌ی دکمه‌ی پک‌ها هنگام لود صفحه (در سبد است؟ ناموجود است؟ بدون قیمت است؟)
+function initPackButtons() {
+    const packs = readCartPacks()
+
+    document.querySelectorAll('.addPackToCartBtn').forEach(container => {
+        // ردیف‌های صفحه‌ی سبد را cartPage.js خودش می‌سازد
+        if (container.closest('.cartPages')) return
+
+        const cartPack = packs.find(p => String(p.id) === String(container.dataset.packId))
+
+        if (cartPack) {
+            renderPackQuantityControl(container, cartPack)
+            return
+        }
+
+        const hasStockData = container.dataset.count !== undefined && container.dataset.count !== ''
+        if ((hasStockData && Number(container.dataset.count) < 1) || packContainerHasNoPrice(container)) {
+            restorePackButton(container)
+        }
+    })
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPackButtons)
+} else {
+    initPackButtons()
+}
+
+function addPackToCart(btn) {
+    const container = btn.closest('.addPackToCartBtn')
+    if (!container) return
+
+    const packId = container.dataset.packId
+    if (!packId) return
+
+    if (btn.disabled) return
+
+    // قیمت صفر: افزودن ممنوع
+    if (packContainerHasNoPrice(container)) {
+        restorePackButton(container)
+        return
+    }
+
+    btn.disabled = true
+    btn.removeAttribute('onclick')
     btn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-(--primary-text-color) rounded-full animate-spin"></div>`
 
     $.ajax({
         url: api + 'findPack/' + packId,
-        type: "GET",
-        dataType: "json",
+        type: 'GET',
+        dataType: 'json',
+
         success: function (response) {
-            // if (orderBasket && orderBasket.children[1]) {
-            //     orderBasket.children[1].innerText = (parseInt(orderBasket.children[1].innerText) || 0) + 1
-            // }
-            totalCartQuantity++
-            orderBasket.children[1].innerText = totalCartQuantity
+            try {
+                const packs = readCartPacks()
+                const existing = packs.find(pck => String(pck.id) === String(response.id))
 
-            response.quantity = 1
+                const stock = Number(response.count || 0)
+                response.weight = Number(response.weight || 0)
 
-            document.querySelectorAll('.addPackToCartBtn').forEach(button => {
-                if (String(button.dataset.packId) !== String(packId)) return
+                const samePackContainers = Array.from(document.querySelectorAll('.addPackToCartBtn'))
+                    .filter(el => String(el.dataset.packId) === String(packId))
 
-                let input = button.querySelector('input[type=number]')
-                if (input) {
-                    input.value = response.quantity
-                } else {
-                    let innerBtn = button.querySelector('button')
-                    if (innerBtn) {
-                        innerBtn.removeAttribute('onclick')
-                        innerBtn.innerHTML = `
-                            <button onclick="setPackCount(this)" class="w-1/3 transition-all duration-300 text-(--primary-text-color) group-hover:text-white flex justify-center items-center text-lg font-bold cursor-pointer" data-state="+">+</button>
-                            <input type="number" class="w-1/3 transition-all duration-300 text-(--primary-text-color) group-hover:text-white text-sm text-center outline-none in-fa" readonly value="${response.quantity}">
-                            <button onclick="setPackCount(this)" class="w-1/3 transition-all duration-300 text-(--primary-text-color) group-hover:text-white flex justify-center items-center text-lg font-bold cursor-pointer" data-state="-">-</button>
-                        `
+                // قیمت صفر یا نامشخص
+                if (getPackPrice(response) <= 0) {
+                    samePackContainers.forEach(el => {
+                        el.dataset.noPrice = '1'
+                        restorePackButton(el)
+                    })
+                    return
+                }
+
+                const currentQuantity = Number(existing?.quantity || 0)
+
+                // ناموجود، یا تعداد سبد به سقف موجودی رسیده
+                if (stock < 1 || currentQuantity >= stock) {
+                    samePackContainers.forEach(el => { el.dataset.count = String(stock) })
+
+                    if (existing) {
+                        existing.count = stock
+                        saveCartPacks(packs)
+                        syncPackQuantityControls(existing)
+                    } else {
+                        samePackContainers.forEach(el => restorePackButton(el))
                     }
+                    return
                 }
-                if (response.quantity == response.count) {
-                    button.children[0].children[0].disabled = true
-                    button.children[0].children[0].classList.remove('cursor-pointer')
-                    button.children[0].children[0].classList.add('cursor-no-drop')
+
+                let savedPack
+
+                if (existing) {
+                    // اطلاعات تازه (قیمت، وزن، موجودی) جایگزین می‌شود؛ تعداد یکی زیاد می‌شود
+                    Object.assign(existing, response)
+                    existing.quantity = currentQuantity + 1
+                    savedPack = existing
                 } else {
-                    button.children[0].children[0].disabled = false
-                    button.children[0].children[0].classList.remove('cursor-no-drop')
-                    button.children[0].children[0].classList.add('cursor-pointer')
+                    response.quantity = 1
+                    packs.push(response)
+                    savedPack = response
                 }
-            })
 
-            let packs = []
-            if (localStorage.getItem('packs')) {
-                try {
-                    packs = JSON.parse(localStorage.getItem('packs')) || []
-                } catch (e) {
-                    packs = []
-                }
-            }
+                // اول شمارنده‌ی سبد، بعد ذخیره (تا اگر شمارنده از localStorage محاسبه شود دوبار شمرده نشود)
+                updateBasketQuantity(1)
 
-            let existing = packs.find(pck => String(pck.id) === String(response.id))
-            if (existing) {
-                existing.quantity = (existing.quantity || 1) + 1
-            } else {
-                response.quantity = 1
-                packs.push(response)
+                saveCartPacks(packs)
+
+                if (cartLink) cartLink.classList.remove('hidden')
+
+                samePackContainers.forEach(el => { el.dataset.count = String(stock) })
+                syncPackQuantityControls(savedPack)
+            } catch (error) {
+                console.error('addPackToCart failed:', error)
+                restorePackButton(container)
             }
-            localStorage.setItem('packs', JSON.stringify(packs))
-            localPacks = packs
         },
+
         error: function () {
-            console.log('failed to load data')
+            restorePackButton(container)
+            console.log('failed to load pack data')
         }
     })
 }
 
 function setPackCount(btn) {
-    let container = btn.closest('.addPackToCartBtn')
+    const container = btn.closest('.addPackToCartBtn')
     if (!container) return
 
-    let packId = container.dataset.packId
+    const packId = container.dataset.packId
     if (!packId) return
 
-    localPacks = JSON.parse(localStorage.getItem('packs')) || []
-
-    let pack = localPacks.find(p => String(p.id) === String(packId))
+    const packs = readCartPacks()
+    const pack = packs.find(p => String(p.id) === String(packId))
     if (!pack) return
 
-    let finalPrice = pack.secondary_price ? pack.secondary_price : pack.primary_price
+    const currentQuantity = Number(pack.quantity || 0)
+    const stock = getPackContainerStock(container, pack)
+    let nextQuantity = currentQuantity
 
     if (btn.dataset.state === '+') {
-        btn.parentElement.children[1].value++
-        pack.quantity++
-        totalCartQuantity++
-        if (totalPriceEl) {
-            let currentPrice = parseInt(totalPriceEl.innerText) || 0
-            totalPriceEl.innerText = currentPrice + finalPrice
-        }
-    }
-
-    if (btn.dataset.state === '-') {
-        btn.parentElement.children[1].value--
-        pack.quantity--
-        totalCartQuantity--
-        if (totalPriceEl) {
-            let currentPrice = parseInt(totalPriceEl.innerText) || 0
-            totalPriceEl.innerText = currentPrice - finalPrice
-        }
-    }
-
-    if (pack.quantity == pack.count) {
-        btn.disabled = true
-        btn.classList.remove('cursor-pointer')
-        btn.classList.add('cursor-no-drop')
+        if (currentQuantity >= stock) return
+        nextQuantity++
+    } else if (btn.dataset.state === '-') {
+        nextQuantity = Math.max(0, currentQuantity - 1)
     } else {
-        btn.parentElement.children[0].disabled = false
-        btn.parentElement.children[0].classList.remove('cursor-no-drop')
-        btn.parentElement.children[0].classList.add('cursor-pointer')
+        return
     }
 
-    document.querySelectorAll('.addPackToCartBtn').forEach(button => {
-        if (button === container) return
-        if (String(button.dataset.packId) !== String(packId)) return
+    const difference = nextQuantity - currentQuantity
+    if (difference === 0) return
 
-        let input = button.querySelector('input[type=number]')
-        if (input) {
-            input.value = btn.parentElement.children[1].value
+    pack.quantity = nextQuantity
+
+    // مجموع قیمت در صفحه‌ی سبد (از dataset، نه از متن فارسی‌شده)
+    if (totalPriceEl) {
+        const newTotal = Number(totalPriceEl.dataset.price || 0) + getPackPrice(pack) * difference
+        totalPriceEl.innerText = newTotal.toLocaleString('fa-IR')
+        totalPriceEl.dataset.price = newTotal
+    }
+
+    updateBasketQuantity(difference)
+
+    if (nextQuantity > 0) {
+        saveCartPacks(packs)
+        syncPackQuantityControls(pack)
+        return
+    }
+
+    // تعداد صفر: پک از سبد حذف می‌شود
+    const remaining = packs.filter(p => String(p.id) !== String(packId))
+    saveCartPacks(remaining)
+
+    const parentItem = container.closest('.parentItem')
+
+    if (window.currentPage === 'cart') {
+        const row = container.closest('.cartPages')
+        if (row) row.remove()
+
+        if (remaining.length === 0 && readCartProducts().length === 0) {
+            window.location.href = url
+            return
         }
+    } else if (popupFlag && parentItem) {
+        orderBasket.parentElement.children[1].classList.add('invisible', 'opacity-0')
+        parentItem.remove()
+    }
+
+    // دکمه‌های همین پک در بقیه‌ی جاها به «افزودن به سبد خرید» برگردند
+    document.querySelectorAll('.addPackToCartBtn').forEach(el => {
+        if (String(el.dataset.packId) !== String(packId)) return
+        if (el.closest('.cartPages') || el.closest('.parentItem')) return
+        restorePackButton(el)
     })
-
-    localStorage.setItem('packs', JSON.stringify(localPacks))
-
-    if (btn.parentElement.children[1].value == 0) {
-        localPacks = localPacks.filter(cart => String(cart.id) !== String(packId))
-        localStorage.setItem('packs', JSON.stringify(localPacks))
-
-        let initialHtml = `
-            <button onclick="addPackToCart(this)" class="w-full p-3 h-full bg-(--light-green-btn) flex gap-2 justify-center items-center rounded-xl cursor-pointer transition-all duration-300 hover:bg-(--green-btn) group">
-                <div>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" class="lg:size-4 size-3 fill-(--primary-text-color) transition-all duration-300 group-hover:fill-white">
-                        <path d="M16 0H0V32H16 67.2l77.2 339.5 2.8 12.5H160 496h16V352H496 172.8l-14.5-64H496L566 64l10-32H542.5 100L95.6 12.5 92.8 0H80 16zm91.3 64H532.5l-60 192H151L107.3 64zM184 432a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm0 80a56 56 0 1 0 0-112 56 56 0 1 0 0 112zm248-56a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm80 0a56 56 0 1 0 -112 0 56 56 0 1 0 112 0z">
-                        </path>
-                    </svg>
-                </div>
-                <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 group-hover:text-white">افزودن به سبد خرید</span>
-            </button>
-        `
-
-        if (!popupFlag) {
-            document.querySelectorAll('.addPackToCartBtn').forEach(button => {
-                if (String(button.dataset.packId) === String(packId)) {
-                    button.innerHTML = initialHtml
-                }
-            })
-        } else {
-            let parentItem = btn.closest('.parentItem')
-            if (parentItem && parentItem.parentElement) {
-                parentItem.parentElement.remove()
-            } else if (parentItem) {
-                parentItem.remove()
-            }
-
-            document.querySelectorAll('.addPackToCartBtn').forEach(button => {
-                if (String(button.dataset.packId) === String(packId)) {
-                    button.innerHTML = initialHtml
-                }
-            })
-        }
-    }
-    orderBasket.children[1].innerText = totalCartQuantity
 }
 
 if (orderBasket) {
@@ -663,10 +847,10 @@ if (orderBasket) {
                                                                     ${Array.isArray(prod.selected_features) && prod.selected_features.length ? `
                                         <div class="flex flex-wrap items-center gap-2 mb-3">
                                             ${prod.selected_features.map(item =>
-                                                                item.feature === 'رنگ'
-                                                                    ? `<div class="w-5 h-5 rounded-full border border-gray-300 shrink-0" style="background-color: ${item.value}" title="${item.value}"></div>`
-                                                                    : `<span class="text-[11px] text-gray-500">${item.feature}: ${item.value}</span>`
-                                                            ).join('')}
+                            item.feature === 'رنگ'
+                                ? `<div class="w-5 h-5 rounded-full border border-gray-300 shrink-0" style="background-color: ${item.value}" title="${item.value}"></div>`
+                                : `<span class="text-[11px] text-gray-500">${item.feature}: ${item.value}</span>`
+                        ).join('')}
                                         </div>
                                     ` : ''}
                                 <div class="w-full  bg-[#07563D] hover:bg-[#0B3F2F] text-whtie transition-all duration-300 group flex gap-2 justify-center items-center rounded-xl addToCartBtns" data-product-id="${prod.id}" data-cart-key="${getProductCartKey(prod)}" data-feature-value-id="${prod.feature_value_id || ''}" data-count="${prod.count || 0}">
@@ -684,63 +868,27 @@ if (orderBasket) {
                     })
                 }
 
-                localPacks = JSON.parse(localStorage.getItem('packs')) || []
+                localPacks = readCartPacks()
                 if (localPacks.length) {
                     localPacks.forEach((pack) => {
                         let element = document.createElement('div')
                         element.classList = 'bg-[#00000] rounded-2xl p-4 flex gap-4 items-center shadow-sm border border-(--border-color) parentItem'
                         element.innerHTML = `
-                            <div class="w-16 h-20 sm:w-20 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-[#111]">
-                                <img src="${imgPath + (prod.mainImg ?? 'default.png')}" class="size-full object-cover" alt="${prod.title}">
+                            <div class="w-16 h-20 sm:w-20 sm:h-24 rounded-xl flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                                <img src="${escapeCartHtml(imgPath + (pack.image || 'default.png'))}" class="size-full object-cover" alt="">
                             </div>
-
-                            <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
-
-                                <div class="flex flex-col gap-1 min-w-0">
-                                    <h3 class="font-bold text-gray-200 text-sm leading-6 whitespace-normal break-words">
-                                        ${prod.title}
-                                    </h3>
-
-                                    <p class="text-xs text-gray-500 leading-5 max-h-10 overflow-hidden ellipsis-2">
-                                        ${prod.summary ? prod.summary : prod.description || ''}
-                                    </p>
-
-                                    ${Array.isArray(prod.selected_features) && prod.selected_features.length
-                                                        ? `<p class="text-[11px] text-gray-400 leading-5 break-words">
-                                            ${prod.selected_features.map(item => `${item.feature}: ${item.value}`).join('، ')}
-                                        </p>`
-                                                        : ''}
-                                </div>
-
-                                <div class="w-full bg-[#07563D] hover:bg-[#0B3F2F] text-white transition-all duration-300 group flex gap-2 justify-center items-center rounded-xl addToCartBtns"
-                                    data-product-id="${prod.id}"
-                                    data-cart-key="${getProductCartKey(prod)}"
-                                    data-feature-value-id="${prod.feature_value_id || ''}"
-                                    data-count="${prod.count || 0}">
-
-                                    <button onclick="event.stopPropagation(); setCount(this)"
-                                        class="w-1/3 text-lg font-bold text-black transition-all duration-300 flex justify-center items-center ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
-                                        ${Number(prod.count || 0) < 1 || Number(prod.quantity || 0) >= Number(prod.count || 0) ? 'disabled' : ''}
-                                        data-state="+">+</button>
-
-                                    <input type="number"
-                                        class="w-1/3 text-sm text-center outline-none text-black in-fa"
-                                        readonly value="${prod.quantity}">
-
-                                    <button onclick="event.stopPropagation(); setCount(this)"
-                                        class="w-1/3 text-lg font-bold text-black flex justify-center items-center cursor-pointer"
-                                        data-state="-">-</button>
-                                </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-gray-600 text-sm sm:text-base truncate mb-2">${escapeCartHtml(pack.title)}</h3>
+                                <div class="w-full addPackToCartBtn" data-pack-id="${escapeCartHtml(pack.id)}" data-count="${Number(pack.count || 0)}"></div>
                             </div>
-
-                            <div class="shrink-0 self-start text-left min-w-[65px]">
-                                <p class="font-bold text-gray-200 text-sm in-fa price whitespace-nowrap">
-                                    ${prod.secondary_price ? prod.secondary_price : prod.primary_price}
-                                </p>
+                            <div class="text-left shrink-0">
+                                <p class="text-gray-600 text-sm sm:text-base in-fa price">${getPackPrice(pack).toLocaleString('en-US')}</p>
                                 <p class="text-xs text-gray-400">تومان</p>
                             </div>
                         `
                         if (parentCart) parentCart.append(element)
+
+                        renderPackQuantityControl(element.querySelector('.addPackToCartBtn'), pack)
                     })
                 }
             } else {

@@ -18,7 +18,10 @@
             letter-spacing: 0.06em;
         }
 
-        label, input, select, textarea{
+        label,
+        input,
+        select,
+        textarea {
             color: #0a0a0a;
         }
     </style>
@@ -80,7 +83,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium mb-2">نام <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" id="name" value="{{ Auth::check() ? Auth::user()->name : '' }}"
+                        <input type="text" name="name" id="name"
+                            value="{{ Auth::check() ? Auth::user()->name : '' }}"
                             class="w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                             required>
                         @error('name')
@@ -90,7 +94,8 @@
                     <div>
                         <label class="block text-sm font-medium mb-2">نام خانوادگی <span
                                 class="text-red-500">*</span></label>
-                        <input type="text" name="family" id="family" value="{{ Auth::check() ? Auth::user()->family : '' }}"
+                        <input type="text" name="family" id="family"
+                            value="{{ Auth::check() ? Auth::user()->family : '' }}"
                             class="w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                             required>
                         @error('family')
@@ -159,8 +164,8 @@
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                         required>
                     @error('address')
-                            <p class="text-xs text-red-500">{{ $message }}</p>
-                        @enderror
+                        <p class="text-xs text-red-500">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
@@ -176,18 +181,21 @@
 
                 <div>
                     <label class="block text-sm font-medium mb-2">تلفن <span class="text-red-500">*</span></label>
-                    <input type="tel" name="phoneNumber" id="phoneNumber" value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}"
+                    <input type="tel" name="phoneNumber" id="phoneNumber"
+                        value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}"
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
                         required>
                     @error('phoneNumber')
-                            <p class="text-xs text-red-500">{{ $message }}</p>
-                        @enderror
+                        <p class="text-xs text-red-500">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 @if (!Auth::check())
                     <div class="parentPass">
-                        <label class="block text-sm font-medium mb-2"> رمز عبور <span class="text-red-500">*</span></label>
-                        <input type="password" name="password" placeholder="رمز عبور خود را وارد کنید " id="password" class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none">
+                        <label class="block text-sm font-medium mb-2"> رمز عبور <span
+                                class="text-red-500">*</span></label>
+                        <input type="password" name="password" placeholder="رمز عبور خود را وارد کنید " id="password"
+                            class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none">
                         @error('password')
                             <p class="text-xs text-red-500">{{ $message }}</p>
                         @enderror
@@ -206,14 +214,14 @@
                 </div>
 
                 <!-- <div>
-                    <label class="block text-sm font-medium mb-2">کد ملی (اختیاری)</label>
-                    <input type="text" name="nationalCode" value="{{ Auth::check() ? Auth::user()->nationalCode : '' }}"
-                        class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
-                        dir="ltr">
-                        @error('nationalCode')
-                            <p class="text-xs text-red-500">{{ $message }}</p>
-                        @enderror
-                </div> -->
+                        <label class="block text-sm font-medium mb-2">کد ملی (اختیاری)</label>
+                        <input type="text" name="nationalCode" value="{{ Auth::check() ? Auth::user()->nationalCode : '' }}"
+                            class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none"
+                            dir="ltr">
+                            @error('nationalCode')
+        <p class="text-xs text-red-500">{{ $message }}</p>
+    @enderror
+                    </div> -->
 
                 <div>
                     <label class="block text-sm font-medium mb-2">توضیحات تکمیلی (اختیاری)</label>
@@ -221,7 +229,7 @@
                         placeholder="یادداشت‌ها درباره سفارش شما، برای مثال نکات مهم درباره نحوه تحویل سفارش."
                         class="in-fa w-full bg-gray-100 border-none rounded-lg p-3 focus:ring-2 focus:ring-(--bg-dark-green) outline-none resize-none"></textarea>
                 </div>
-                
+
             </div>
         </div>
 
@@ -232,7 +240,8 @@
                 <div class="border border-gray-200 rounded-2xl overflow-hidden mb-6 shadow-sm bg-white">
 
                     <!-- عنوان جدول -->
-                    <div class="flex justify-between items-center bg-gray-50 px-4 py-4 border-b border-gray-200 text-sm font-bold text-gray-700">
+                    <div
+                        class="flex justify-between items-center bg-gray-50 px-4 py-4 border-b border-gray-200 text-sm font-bold text-gray-700">
                         <span>محصول</span>
                         <span>جمع جزء</span>
                     </div>
@@ -245,13 +254,9 @@
                         <span class="text-sm font-bold text-gray-700">مجموع</span>
 
                         <div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
-                            <input
-                                type="text"
-                                readonly
-                                id="totalPriceCheckout"
+                            <input type="text" readonly id="totalPriceCheckout"
                                 class="w-28 text-left font-bold text-gray-800 bg-transparent outline-none border-none p-0 text-sm"
-                                dir="ltr"
-                            >
+                                dir="ltr">
                             <span class="text-xs text-gray-500">تومان</span>
                         </div>
                     </div>
@@ -312,7 +317,8 @@
                                         <div
                                             class="size-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
                                             <span class="text-sm font-bold text-white/90">
-                                                <img src="{{ asset('img/bank.png') }}" class="size-10 rounded-full" alt="">
+                                                <img src="{{ asset('img/bank.png') }}" class="size-10 rounded-full"
+                                                    alt="">
                                             </span>
                                         </div>
                                         <span class="text-sm font-bold tracking-wide text-white/90">
@@ -342,9 +348,9 @@
                                             6037 9982 6954 0653
                                         </div>
                                     </div>
-                                    <svg class="w-6 h-6 cursor-pointer text-white" onclick="copyText('6037998269540653')" aria-hidden="true"
-                                        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
-                                        viewBox="0 0 24 24">
+                                    <svg class="w-6 h-6 cursor-pointer text-white" onclick="copyText('6037998269540653')"
+                                        aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
+                                        height="24" fill="none" viewBox="0 0 24 24">
                                         <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
                                             d="M9 8v3a1 1 0 0 1-1 1H5m11 4h2a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v1m4 3v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7.13a1 1 0 0 1 .24-.65L7.7 8.35A1 1 0 0 1 8.46 8H13a1 1 0 0 1 1 1Z" />
                                     </svg>
@@ -362,7 +368,8 @@
                                             <span class="text-sm">80 0170 0000 0011 1567 7000 04</span>
                                         </div>
                                     </div>
-                                    <svg class="w-6 h-6 cursor-pointer text-white" onclick="copyText('800170000000111567700004')" aria-hidden="true"
+                                    <svg class="w-6 h-6 cursor-pointer text-white"
+                                        onclick="copyText('800170000000111567700004')" aria-hidden="true"
                                         xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
                                         viewBox="0 0 24 24">
                                         <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
@@ -376,10 +383,10 @@
                                         <p class="text-[9px] sm:text-[10px] text-white/50 uppercase tracking-wider">به نام
                                         </p>
                                         <p class="text-sm sm:text-base font-medium text-white/90 tracking-wide">
-                                            فریده میرغفاری مرزآباد 
+                                            فریده میرغفاری مرزآباد
                                         </p>
                                     </div>
-                            
+
                                     <div class="flex items-center gap-1 opacity-80">
                                         <div
                                             class="w-6 h-6 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/20">
@@ -421,14 +428,14 @@
                             </span>
 
                             <input type="file" dir="ltr" name="receipt" id="receipt"
-                                accept="image/jpeg,image/png,image/webp"
-                                class="hidden" required>
+                                accept="image/jpeg,image/png,image/webp" class="hidden" required>
                         </label>
 
                         <div id="receiptPreview" class="hidden mt-3 p-3 rounded-xl border border-gray-200 bg-white">
                             <div class="flex items-center gap-3">
 
-                                <div class="w-11 h-11 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                                <div
+                                    class="w-11 h-11 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
                                     <img id="receiptImage" src="" class="w-full h-full object-cover">
                                 </div>
                                 <input type="hidden" name="receiptToken" id="receiptToken">
@@ -470,20 +477,20 @@
         let submitBtn = document.getElementById('submitBtn')
 
 
-        receipt.addEventListener('change', ()=>{
+        receipt.addEventListener('change', () => {
             let file = receipt.files[0]
             console.log(file)
-            if(!file) return
+            if (!file) return
             let formData = new FormData();
             formData.append('receipt', file)
             receiptStatus.innerText = 'درحال آپلود تصویر'
             $.ajax({
-                url: api+'uploadReceiptImage',
+                url: api + 'uploadReceiptImage',
                 type: "POST",
                 data: formData,
                 contentType: false,
                 processData: false,
-                success: function(response){
+                success: function(response) {
                     console.log(response)
                     receiptStatus.innerText = 'رسید با موفقیت آپلود شد'
                     receiptToken.value = response
@@ -491,7 +498,7 @@
                     receiptImage.src = imgPath + response
                     submitBtn.disabled = false
                 },
-                error: function(){
+                error: function() {
                     receiptToken.value = ''
                     receiptStatus.innerText = 'خطا در آپلود رسید'
                     receipt.value = ''
@@ -499,15 +506,15 @@
             })
         })
 
-        removeReceipt.addEventListener('click', ()=>{
+        removeReceipt.addEventListener('click', () => {
             $.ajax({
-                url: api+"removeReceiptImage",
+                url: api + "removeReceiptImage",
                 type: "POST",
                 dataType: "json",
                 data: {
                     receipt: receiptToken.value
                 },
-                success: function(response){
+                success: function(response) {
                     console.log(response)
                     receiptStatus.innerText = 'رسید با موفقیت حذف شد'
                     receiptToken.value = ''
@@ -516,28 +523,32 @@
                     receipt.value = ''
                     submitBtn.disabled = true
                 },
-                error: function(){
+                error: function() {
                     receiptStatus.innerText = 'خطا در حذف رسید'
                 }
             })
         })
     </script>
 
-<div class="fixed w-full h-dvh top-0 right-0 z-9999999 bg-black/50 transition-all duration-300 flex justify-center items-center invisible opacity-0" id="loader">
-    <div class="w-11/12 lg:w-1/3 p-5 rounded-xl bg-white flex flex-col items-center justify-center gap-4 lg:gap-8">
-        <div class="size-16 rounded-full border-4 border-(--primary-text-color) border-t-4 border-t-white animate-spin"></div>
-        <span class="lg:text-lg font-bold text-(--primary-text-color)">لطفا شکیبا باشید ...</span>
+    <div class="fixed w-full h-dvh top-0 right-0 z-9999999 bg-black/50 transition-all duration-300 flex justify-center items-center invisible opacity-0"
+        id="loader">
+        <div class="w-11/12 lg:w-1/3 p-5 rounded-xl bg-white flex flex-col items-center justify-center gap-4 lg:gap-8">
+            <div
+                class="size-16 rounded-full border-4 border-(--primary-text-color) border-t-4 border-t-white animate-spin">
+            </div>
+            <span class="lg:text-lg font-bold text-(--primary-text-color)">لطفا شکیبا باشید ...</span>
+        </div>
     </div>
-</div>
 
-<script>
-    function loader(status){
-        if(status === 'open'){
-            document.getElementById('loader').classList.remove('invisible', 'opacity-0')
-        } if(status === 'close'){
-            document.getElementById('loader').classList.remove('invisible', 'opacity-0')
+    <script>
+        function loader(status) {
+            if (status === 'open') {
+                document.getElementById('loader').classList.remove('invisible', 'opacity-0')
+            }
+            if (status === 'close') {
+                document.getElementById('loader').classList.remove('invisible', 'opacity-0')
+            }
         }
-    }
 
 
 
@@ -640,15 +651,15 @@ function submitForm(e) {
 (() => {
     'use strict';
 
-    // ==========================================
-    // عناصر صفحه
-    // ==========================================
+            // ==========================================
+            // عناصر صفحه
+            // ==========================================
 
-    const form = document.getElementById('checkoutForm');
-    const parentCheckout = document.getElementById('parentCheckout');
+            const form = document.getElementById('checkoutForm');
+            const parentCheckout = document.getElementById('parentCheckout');
 
-    const totalPriceCheckout = document.getElementById('totalPriceCheckout');
-    const totalDiscountCheckout = document.getElementById('totalDiscountCheckout');
+            const totalPriceCheckout = document.getElementById('totalPriceCheckout');
+            const totalDiscountCheckout = document.getElementById('totalDiscountCheckout');
 
     const productsInput = document.getElementById('productsInput');
     const packsInput = document.getElementById('packsInput');
@@ -656,129 +667,74 @@ function submitForm(e) {
     const shippingCostHidden = document.getElementById('shippingCostHidden');
     const discuntCodeId = document.getElementById('discuntCodeId');
 
-    const province = document.getElementById('province');
-    const city = document.getElementById('city');
+            const province = document.getElementById('province');
+            const city = document.getElementById('city');
 
-    const shippingElement = document.getElementById('shipping');
+            const shippingElement = document.getElementById('shipping');
 
-    const checkCodeButton = document.getElementById('checkCodeButton');
-    const discuntCodeForm = document.getElementById('discuntCodeForm');
-    // const codeInput = document.getElementById('codeInput');
-    const addDiscuntCode = document.getElementById('addDiscuntCode');
+            const checkCodeButton = document.getElementById('checkCodeButton');
+            const discuntCodeForm = document.getElementById('discuntCodeForm');
+            // const codeInput = document.getElementById('codeInput');
+            const addDiscuntCode = document.getElementById('addDiscuntCode');
 
-    const setUser = document.getElementById('setUser');
+            const setUser = document.getElementById('setUser');
 
-    const isAuthenticated = @json(Auth::check());
+            const isAuthenticated = @json(Auth::check());
 
-    const SHIPPING_BASE = Number(@json((float) ($setting['initialPrice'] ?? 0)));
-    const SHIPPING_PER_KG = Number(@json((float) ($setting['pricePerWeight'] ?? 0)));
-    const shippingWeightInfo = document.getElementById('shippingWeightInfo');
+            const SHIPPING_BASE = Number(@json((float) ($setting['initialPrice'] ?? 0)));
+            const SHIPPING_PER_KG = Number(@json((float) ($setting['pricePerWeight'] ?? 0)));
+            const shippingWeightInfo = document.getElementById('shippingWeightInfo');
 
-    const payableElement = document.getElementById('payablePrice');
-    let currentShipping = 0;
-    // وزن کل رو به کیلوی صحیح (رو به بالا) تبدیل می‌کنه
-    const billableKg = (weight) => {
-        const safe = Math.round(number(weight) * 1000) / 1000; // جلوگیری از خطای اعشاری
-        return Math.max(1, Math.ceil(safe));
-    };
+            const payableElement = document.getElementById('payablePrice');
+            let currentShipping = 0;
+            // وزن کل رو به کیلوی صحیح (رو به بالا) تبدیل می‌کنه
+            const billableKg = (weight) => {
+                const safe = Math.round(number(weight) * 1000) / 1000; // جلوگیری از خطای اعشاری
+                return Math.max(1, Math.ceil(safe));
+            };
 
-    // تا ۱ کیلو هزینه پایه، به ازای هر کیلو اضافه مبلغ ثابت
-    const calcShipping = (weight) => {
-        const kg = billableKg(weight);
-        return SHIPPING_BASE + ((kg - 1) * SHIPPING_PER_KG);
-    };
+            // تا ۱ کیلو هزینه پایه، به ازای هر کیلو اضافه مبلغ ثابت
+            const calcShipping = (weight) => {
+                const kg = billableKg(weight);
+                return SHIPPING_BASE + ((kg - 1) * SHIPPING_PER_KG);
+            };
 
-    // ==========================================
-    // توابع عمومی
-    // ==========================================
+            // ==========================================
+            // توابع عمومی
+            // ==========================================
 
-    
 
-    const number = (value) => {
-        const parsed = Number(value);
-        return Number.isFinite(parsed) ? parsed : 0;
-    };
 
-    const formatPrice = (value) => {
-        return number(value).toLocaleString('fa-IR');
-    };
+            const number = (value) => {
+                const parsed = Number(value);
+                return Number.isFinite(parsed) ? parsed : 0;
+            };
 
-    // نمایش مبلغ برای کاربر + ذخیره عدد خام (لاتین و بدون جداکننده) برای ارسال به سرور
-    // const setTotal = (amount) => {
-    //     const value = Math.max(0, Math.round(number(amount)));
+            const formatPrice = (value) => {
+                return number(value).toLocaleString('fa-IR');
+            };
 
-    //     if (totalPriceCheckout) {
-    //         totalPriceCheckout.value = formatPrice(value);
-    //     }
+            // نمایش مبلغ برای کاربر + ذخیره عدد خام (لاتین و بدون جداکننده) برای ارسال به سرور
+            // const setTotal = (amount) => {
+            //     const value = Math.max(0, Math.round(number(amount)));
 
-    //     if (totalPriceHidden) {
-    //         totalPriceHidden.value = String(value);
-    //     }
-    // };
+            //     if (totalPriceCheckout) {
+            //         totalPriceCheckout.value = formatPrice(value);
+            //     }
 
     const setTotal = (amount) => {
         const value = Math.max(0, Math.round(number(amount)));
 
-        if (totalPriceCheckout) {
-            totalPriceCheckout.value = formatPrice(value);
-        }
+            const setTotal = (amount) => {
+                const value = Math.max(0, Math.round(number(amount)));
 
-        if (totalPriceHidden) {
-            totalPriceHidden.value = String(value);
-        }
+                if (totalPriceCheckout) {
+                    totalPriceCheckout.value = formatPrice(value);
+                }
 
-        // مبلغ قابل پرداخت = جمع کالاها (بعد از تخفیف) + هزینه ارسال
-        if (payableElement) {
-            payableElement.textContent = formatPrice(value + currentShipping);
-        }
-    };
-
-    const readArray = (key) => {
-        try {
-            const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-            return [];
-        }
-    };
-
-    // ==========================================
-    // آماده سازی محصولات
-    // ==========================================
-
-    const normalizeProducts = () => {
-        return readArray('products')
-            .map((item) => ({
-                product_id: Number(item.product_id ?? item.id ?? 0),
-                feature_value_id: item.feature_value_id
-                    ? Number(item.feature_value_id)
-                    : null,
-                quantity: Number(item.quantity ?? 0),
-            }))
-            .filter(item => item.product_id > 0 && item.quantity > 0);
-    };
-
-    // ==========================================
-    // آماده سازی پکیج ها
-    // ==========================================
-
-    const normalizePacks = () => {
-        return readArray('packs')
-            .map((item) => ({
-                pack_id: Number(item.pack_id ?? item.id ?? 0),
-                quantity: Number(item.quantity ?? 0),
-            }))
-            .filter(item => item.pack_id > 0 && item.quantity > 0);
-    };
-
-    // ==========================================
-    // ذخیره اطلاعات در فرم
-    // ==========================================
-
-    const syncHiddenInputs = () => {
-        if (productsInput) {
-            productsInput.value = JSON.stringify(normalizeProducts());
-        }
+                if (totalPriceHidden) {
+                    totalPriceHidden.value = String(value);
+                }
 
         if (packsInput) {
             packsInput.value = JSON.stringify(normalizePacks());
@@ -789,346 +745,383 @@ function submitForm(e) {
         }
     };
 
-    // ==========================================
-    // پیدا کردن قیمت ویژگی محصول
-    // ==========================================
-
-    const findFeaturePrice = (nodes, featureValueId) => {
-        if (!nodes || !featureValueId) return null;
-
-        const targetId = Number(featureValueId);
-
-        const search = (node) => {
-            if (!node) return null;
-
-            if (Array.isArray(node)) {
-                for (const item of node) {
-                    const result = search(item);
-                    if (result) return result;
+                if (packsInput) {
+                    packsInput.value = JSON.stringify(normalizePacks());
                 }
+            };
 
-                return null;
-            }
+            // ==========================================
+            // پیدا کردن قیمت ویژگی محصول
+            // ==========================================
 
-            if (typeof node !== 'object') return null;
+            const findFeaturePrice = (nodes, featureValueId) => {
+                if (!nodes || !featureValueId) return null;
 
-            const nodeId = Number(
-                node.id ??
-                node.value_id ??
-                node.feature_value_id ??
-                0
-            );
+                const targetId = Number(featureValueId);
 
-            const hasPrice =
-                node.original_price !== undefined ||
-                node.primary_price !== undefined ||
-                node.special_price !== undefined ||
-                node.secondary_price !== undefined;
+                const search = (node) => {
+                    if (!node) return null;
 
-            // if (nodeId === targetId && hasPrice) {
-            //     return {
-            //         primary_price: node.original_price ?? node.primary_price ?? 0,
-            //         secondary_price: node.special_price ?? node.secondary_price ?? 0,
-            //     };
-            // }
+                    if (Array.isArray(node)) {
+                        for (const item of node) {
+                            const result = search(item);
+                            if (result) return result;
+                        }
 
-            if (nodeId === targetId && hasPrice) {
-                return {
-                    primary_price: node.original_price ?? node.primary_price ?? 0,
-                    secondary_price: node.special_price ?? node.secondary_price ?? 0,
-                    weight: node.weight ?? null,
+                        return null;
+                    }
+
+                    if (typeof node !== 'object') return null;
+
+                    const nodeId = Number(
+                        node.id ??
+                        node.value_id ??
+                        node.feature_value_id ??
+                        0
+                    );
+
+                    const hasPrice =
+                        node.original_price !== undefined ||
+                        node.primary_price !== undefined ||
+                        node.special_price !== undefined ||
+                        node.secondary_price !== undefined;
+
+                    // if (nodeId === targetId && hasPrice) {
+                    //     return {
+                    //         primary_price: node.original_price ?? node.primary_price ?? 0,
+                    //         secondary_price: node.special_price ?? node.secondary_price ?? 0,
+                    //     };
+                    // }
+
+                    if (nodeId === targetId && hasPrice) {
+                        return {
+                            primary_price: node.original_price ?? node.primary_price ?? 0,
+                            secondary_price: node.special_price ?? node.secondary_price ?? 0,
+                            weight: node.weight ?? null,
+                        };
+                    }
+
+                    for (const key of Object.keys(node)) {
+                        if (typeof node[key] === 'object' && node[key] !== null) {
+                            const result = search(node[key]);
+                            if (result) return result;
+                        }
+                    }
+
+                    return null;
                 };
-            }
 
-            for (const key of Object.keys(node)) {
-                if (typeof node[key] === 'object' && node[key] !== null) {
-                    const result = search(node[key]);
-                    if (result) return result;
+                return search(nodes);
+            };
+
+            // ==========================================
+            // قیمت محصول
+            // ==========================================
+
+            const getProductPrices = (source, item) => {
+                if (item.feature_value_id) {
+                    const featurePrice = findFeaturePrice(
+                        source.product_features,
+                        item.feature_value_id
+                    );
+
+                    if (featurePrice) {
+                        return featurePrice;
+                    }
                 }
+
+                return {
+                    primary_price: source.primary_price ?? 0,
+                    secondary_price: source.secondary_price ?? 0,
+                };
+            };
+
+            // ==========================================
+            // محاسبه سبد خرید
+            // ==========================================
+
+            let totalPrice = 0;
+            let totalWeight = 0;
+            let totalDiscount = 0;
+
+            const appendSummary = (title, quantity, primaryPrice, specialPrice) => {
+                const primary = number(primaryPrice);
+                const special = number(specialPrice);
+
+                const unitPrice = special > 0 ? special : primary;
+                const lineTotal = unitPrice * quantity;
+
+                const lineDiscount = special > 0 ?
+                    Math.max(0, primary - special) * quantity :
+                    0;
+
+                totalPrice += lineTotal;
+                totalDiscount += lineDiscount;
+
+                if (!parentCheckout) return;
+
+                const row = document.createElement('div');
+                row.className = 'flex justify-between p-3 border-b border-gray-200 text-sm';
+
+                const name = document.createElement('span');
+                name.className = 'text-gray-600';
+                name.textContent = `${title || 'کالا'} × ${quantity.toLocaleString('fa-IR')}`;
+
+                const price = document.createElement('span');
+                price.className = 'font-medium in-fa text-gray-800';
+                price.textContent = `${formatPrice(lineTotal)} تومان`;
+
+                row.append(name, price);
+                parentCheckout.append(row);
+            };
+
+            // ==========================================
+            // نمایش محصولات
+            // ==========================================
+
+            const products = normalizeProducts();
+            const productSources = readArray('products');
+
+            products.forEach((item, index) => {
+                const source = productSources.find((product) => {
+                    return (
+                        Number(product.product_id ?? product.id) === item.product_id &&
+                        Number(product.feature_value_id || 0) === Number(item.feature_value_id || 0)
+                    );
+                });
+
+                if (!source) return;
+
+                const prices = getProductPrices(source, item);
+
+                // اول وزنی که موقع افزودن به سبد ذخیره شده، بعد وزن ترکیب از درخت ویژگی‌ها
+                const unitWeight = number(source.weight) || number(prices.weight);
+                totalWeight += unitWeight * item.quantity;
+
+                appendSummary(
+                    source.title || source.product_name || `محصول ${index + 1}`,
+                    item.quantity,
+                    prices.primary_price,
+                    prices.secondary_price
+                );
+            });
+
+            // ==========================================
+            // نمایش پکیج ها
+            // ==========================================
+
+            const packs = normalizePacks();
+            const packSources = readArray('packs');
+
+            // packs.forEach((item, index) => {
+            //     const source = packSources.find((pack) => {
+            //         return Number(pack.pack_id ?? pack.id) === item.pack_id;
+            //     });
+
+            //     appendSummary(
+            //         source?.title || source?.name || `پکیج ${index + 1}`,
+            //         item.quantity,
+            //         source?.primary_price,
+            //         source?.secondary_price
+            //     );
+            // });
+
+            packs.forEach((item, index) => {
+                const source = packSources.find((pack) => {
+                    return Number(pack.pack_id ?? pack.id) === item.pack_id;
+                });
+
+                // اضافه کردن وزن پک به وزن کل
+                const packWeight = number(source?.weight);
+                totalWeight += packWeight * item.quantity;
+
+                appendSummary(
+                    source?.title || source?.name || `پکیج ${index + 1}`,
+                    item.quantity,
+                    source?.primary_price,
+                    source?.secondary_price
+                );
+            });
+
+            // ==========================================
+            // هزینه ارسال
+            // ==========================================
+
+            const hasItems = products.length > 0 || packs.length > 0;
+            const shippingCost = hasItems ? calcShipping(totalWeight) : 0;
+
+            if (shippingElement) {
+                shippingElement.textContent = formatPrice(shippingCost);
             }
 
-            return null;
-        };
-
-        return search(nodes);
-    };
-
-    // ==========================================
-    // قیمت محصول
-    // ==========================================
-
-    const getProductPrices = (source, item) => {
-        if (item.feature_value_id) {
-            const featurePrice = findFeaturePrice(
-                source.product_features,
-                item.feature_value_id
-            );
-
-            if (featurePrice) {
-                return featurePrice;
+            if (shippingWeightInfo && hasItems) {
+                shippingWeightInfo.textContent =
+                    `وزن: ${totalWeight.toLocaleString('fa-IR')} کیلو (محاسبه‌شده: ${billableKg(totalWeight).toLocaleString('fa-IR')} کیلو)`;
             }
-        }
+            currentShipping = shippingCost;
 
-        return {
-            primary_price: source.primary_price ?? 0,
-            secondary_price: source.secondary_price ?? 0,
-        };
-    };
+            // ==========================================
+            // نمایش قیمت اولیه
+            // ==========================================
 
-    // ==========================================
-    // محاسبه سبد خرید
-    // ==========================================
+            setTotal(totalPrice);
 
-    let totalPrice = 0;
-    let totalWeight = 0;
-    let totalDiscount = 0;
+            if (totalDiscountCheckout) {
+                totalDiscountCheckout.textContent = `${formatPrice(totalDiscount)} تومان`;
+            }
 
-    const appendSummary = (title, quantity, primaryPrice, specialPrice) => {
-        const primary = number(primaryPrice);
-        const special = number(specialPrice);
+            // اطلاعات اولیه برای استفاده در کد تخفیف
+            window.checkoutData = {
+                totalPrice: totalPrice,
+                totalDiscount: totalDiscount
+            };
 
-        const unitPrice = special > 0 ? special : primary;
-        const lineTotal = unitPrice * quantity;
-
-        const lineDiscount = special > 0
-            ? Math.max(0, primary - special) * quantity
-            : 0;
-
-        totalPrice += lineTotal;
-        totalDiscount += lineDiscount;
-
-        if (!parentCheckout) return;
-
-        const row = document.createElement('div');
-        row.className = 'flex justify-between p-3 border-b border-gray-200 text-sm';
-
-        const name = document.createElement('span');
-        name.className = 'text-gray-600';
-        name.textContent = `${title || 'کالا'} × ${quantity.toLocaleString('fa-IR')}`;
-
-        const price = document.createElement('span');
-        price.className = 'font-medium in-fa text-gray-800';
-        price.textContent = `${formatPrice(lineTotal)} تومان`;
-
-        row.append(name, price);
-        parentCheckout.append(row);
-    };
-
-    // ==========================================
-    // نمایش محصولات
-    // ==========================================
-
-    const products = normalizeProducts();
-    const productSources = readArray('products');
-
-    products.forEach((item, index) => {
-        const source = productSources.find((product) => {
-            return (
-                Number(product.product_id ?? product.id) === item.product_id &&
-                Number(product.feature_value_id || 0) === Number(item.feature_value_id || 0)
-            );
-        });
-
-        if (!source) return;
-
-        const prices = getProductPrices(source, item);
-
-        // اول وزنی که موقع افزودن به سبد ذخیره شده، بعد وزن ترکیب از درخت ویژگی‌ها
-        const unitWeight = number(source.weight) || number(prices.weight);
-        totalWeight += unitWeight * item.quantity;
-
-        appendSummary(
-            source.title || source.product_name || `محصول ${index + 1}`,
-            item.quantity,
-            prices.primary_price,
-            prices.secondary_price
-        );
-    });
-
-    // ==========================================
-    // نمایش پکیج ها
-    // ==========================================
-
-    const packs = normalizePacks();
-    const packSources = readArray('packs');
-
-    packs.forEach((item, index) => {
-        const source = packSources.find((pack) => {
-            return Number(pack.pack_id ?? pack.id) === item.pack_id;
-        });
-
-        appendSummary(
-            source?.title || source?.name || `پکیج ${index + 1}`,
-            item.quantity,
-            source?.primary_price,
-            source?.secondary_price
-        );
-    });
-
-    // ==========================================
-    // هزینه ارسال
-    // ==========================================
-
-    const hasItems = products.length > 0 || packs.length > 0;
-    const shippingCost = hasItems ? calcShipping(totalWeight) : 0;
-
-    if (shippingElement) {
-        shippingElement.textContent = formatPrice(shippingCost);
-    }
-
-    if (shippingWeightInfo && hasItems) {
-        shippingWeightInfo.textContent =
-            `وزن: ${totalWeight.toLocaleString('fa-IR')} کیلو (محاسبه‌شده: ${billableKg(totalWeight).toLocaleString('fa-IR')} کیلو)`;
-    }
-    currentShipping = shippingCost;
-
-    // ==========================================
-    // نمایش قیمت اولیه
-    // ==========================================
-
-    setTotal(totalPrice);
-
-    if (totalDiscountCheckout) {
-        totalDiscountCheckout.textContent = `${formatPrice(totalDiscount)} تومان`;
-    }
-
-    // اطلاعات اولیه برای استفاده در کد تخفیف
-    window.checkoutData = {
-        totalPrice: totalPrice,
-        totalDiscount: totalDiscount
-    };
-
-    syncHiddenInputs();
-
-    // ==========================================
-    // بررسی سبد خرید
-    // ==========================================
-
-    if (form) {
-        form.addEventListener('submit', (event) => {
             syncHiddenInputs();
 
-            const hasItems =
-                normalizeProducts().length > 0 ||
-                normalizePacks().length > 0;
+            // ==========================================
+            // بررسی سبد خرید
+            // ==========================================
 
-            if (!hasItems) {
-                event.preventDefault();
-                alert('سبد خرید شما خالی است.');
-            }
-        });
-    }
+            if (form) {
+                form.addEventListener('submit', (event) => {
+                    syncHiddenInputs();
 
-    // ==========================================
-    // دریافت شهرهای استان
-    // ==========================================
+                    const hasItems =
+                        normalizeProducts().length > 0 ||
+                        normalizePacks().length > 0;
 
-    province.addEventListener('change', () => {
-        window.$.ajax({
-            url: api + 'cities',
-            type: 'POST',
-            dataType: 'json',
-
-            data: {
-                provinceId: province.value
-            },
-
-            success(response) {
-                city.innerHTML = '<option value="">یک شهر انتخاب کنید</option>';
-
-                (Array.isArray(response) ? response : []).forEach((cityModel) => {
-                    const option = document.createElement('option');
-                    option.value = cityModel.id;
-                    option.textContent = cityModel.title;
-                    city.append(option);
+                    if (!hasItems) {
+                        event.preventDefault();
+                        alert('سبد خرید شما خالی است.');
+                    }
                 });
-            },
-
-            error() {
-                console.error('دریافت فهرست شهرها انجام نشد.');
             }
-        });
-    });
+
+            // ==========================================
+            // دریافت شهرهای استان
+            // ==========================================
+
+            province.addEventListener('change', () => {
+                window.$.ajax({
+                    url: api + 'cities',
+                    type: 'POST',
+                    dataType: 'json',
+
+                    data: {
+                        provinceId: province.value
+                    },
+
+                    success(response) {
+                        city.innerHTML = '<option value="">یک شهر انتخاب کنید</option>';
+
+                        (Array.isArray(response) ? response : []).forEach((cityModel) => {
+                            const option = document.createElement('option');
+                            option.value = cityModel.id;
+                            option.textContent = cityModel.title;
+                            city.append(option);
+                        });
+                    },
+
+                    error() {
+                        console.error('دریافت فهرست شهرها انجام نشد.');
+                    }
+                });
+            });
 
 
-    // ==========================================
-    // کپی شماره کارت و شبا
-    // ==========================================
+            // ==========================================
+            // کپی شماره کارت و شبا
+            // ==========================================
 
-    window.copyText = (value) => {
-        if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(value)
-                .then(() => alert('شماره کپی شد'))
-                .catch(() => alert('کپی کردن انجام نشد.'));
-        }
-    };
+            window.copyText = (value) => {
+                if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(value)
+                        .then(() => alert('شماره کپی شد'))
+                        .catch(() => alert('کپی کردن انجام نشد.'));
+                }
+            };
 
-    // ==========================================
-    // نمایش فیلد رمز عبور
-    // ==========================================
+            // ==========================================
+            // نمایش فیلد رمز عبور
+            // ==========================================
 
-    if (setUser) {
-        setUser.addEventListener('change', () => {
-            const password = document.getElementById('password');
-            const parentPass = password?.closest('.parentPass');
+            if (setUser) {
+                setUser.addEventListener('change', () => {
+                    const password = document.getElementById('password');
+                    const parentPass = password?.closest('.parentPass');
 
-            if (!password || !parentPass) return;
+                    if (!password || !parentPass) return;
 
-            parentPass.classList.toggle('hidden', !setUser.checked);
-            password.disabled = !setUser.checked;
-        });
-    }
+                    parentPass.classList.toggle('hidden', !setUser.checked);
+                    password.disabled = !setUser.checked;
+                });
+            }
 
-    // ==========================================
-    // مدیریت کد تخفیف
-    // ==========================================
+            // ==========================================
+            // مدیریت کد تخفیف
+            // ==========================================
 
-    const initialAmount = totalPrice;
-    const initialBenefit = totalDiscount;
+            const initialAmount = totalPrice;
+            const initialBenefit = totalDiscount;
 
-    const initialShipping = shippingElement?.textContent || '0';
+            const initialShipping = shippingElement?.textContent || '0';
 
-    let finalAmount = initialAmount;
-    let benefit = initialBenefit;
+            let finalAmount = initialAmount;
+            let benefit = initialBenefit;
 
-    let isChecking = false;
-    let discountApplied = false;
+            let isChecking = false;
+            let discountApplied = false;
 
-    // نمایش فرم کد تخفیف
-    window.showDiscuntCodeForm = () => {
-        discuntCodeForm.classList.toggle('h-0');
-        discuntCodeForm.classList.toggle('h-11');
-    };
+            // نمایش فرم کد تخفیف
+            window.showDiscuntCodeForm = () => {
+                discuntCodeForm.classList.toggle('h-0');
+                discuntCodeForm.classList.toggle('h-11');
+            };
 
-    // فعال سازی دکمه
-    const enableButton = () => {
-        isChecking = false;
+            // فعال سازی دکمه
+            const enableButton = () => {
+                isChecking = false;
 
-        checkCodeButton.innerHTML = 'اعمال کد تخفیف';
-        checkCodeButton.classList.remove('bg-yellow-300');
-        checkCodeButton.classList.add('bg-green-500');
-    };
+                checkCodeButton.innerHTML = 'اعمال کد تخفیف';
+                checkCodeButton.classList.remove('bg-yellow-300');
+                checkCodeButton.classList.add('bg-green-500');
+            };
 
-    // بازگشت به قیمت اولیه
-    const resetDiscount = () => {
-        finalAmount = initialAmount;
-        benefit = initialBenefit;
-        discountApplied = false;
+            // بازگشت به قیمت اولیه
+            const resetDiscount = () => {
+                finalAmount = initialAmount;
+                benefit = initialBenefit;
+                discountApplied = false;
+
+                setTotal(finalAmount);
+
+                totalDiscountCheckout.textContent =
+                    `${formatPrice(benefit)} تومان`;
+
+                if (shippingElement) {
+                    shippingElement.textContent = initialShipping;
+                }
+
+                if (discuntCodeId) {
+                    discuntCodeId.value = '';
+                }
+
+                enableButton();
+            };
+
+            // نمایش خطا
+            const showError = (message) => {
+                alert(message);
+                enableButton();
+            };
 
         currentShipping = shippingCost;
 
         setTotal(finalAmount);
 
-        totalDiscountCheckout.textContent =
-            `${formatPrice(benefit)} تومان`;
+            // window.checkCode = (el) => {
 
-        if (shippingElement) {
-            shippingElement.textContent = initialShipping;
-        }
-
-        if (discuntCodeId) {
-            discuntCodeId.value = '';
-        }
+            //     if (isChecking) return;
 
         if (shippingCostHidden) {
             shippingCostHidden.value = String(currentShipping);
@@ -1140,15 +1133,12 @@ function submitForm(e) {
         enableButton();
     };
 
-    // نمایش خطا
-    const showError = (message) => {
-        alert(message);
-        enableButton();
-    };
+            //     const code = codeInput.value.trim();
 
-    // ==========================================
-    // بررسی و اعمال کد تخفیف
-    // ==========================================
+            //     if (!code) {
+            //         alert('اول کد تخفیف را وارد کنید.');
+            //         return;
+            //     }
 
     window.checkCode = (el) => {
 

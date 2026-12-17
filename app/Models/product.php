@@ -31,6 +31,7 @@ class product extends Model
     {
         return $this->hasMany(product_attributes::class);
     }
+
     public function carts()
     {
         return $this->hasMany(carts::class);
@@ -63,7 +64,14 @@ class product extends Model
             ->whereNull('parent_value_id')
             ->orderBy('sort_order');
     }
-    public function discunt_code(){
-        return $this->belongsToMany(discunt_code::class,'product_discunt_codes','product_id','discunt_code_id');
+
+    public function discunt_code()
+    {
+        return $this->belongsToMany(discunt_code::class, 'product_discunt_codes', 'product_id', 'discunt_code_id');
+    }
+
+    public function brand()
+    {
+        return $this->belongsTo(brand::class);
     }
 }

@@ -83,7 +83,7 @@
             </div>
             <div>
                 <p class="text-xs text-slate-500">کل پک‌ها</p>
-                <p class="text-lg font-bold text-slate-800">۱۲۸</p>
+                <p class="text-lg font-bold text-slate-800 in-fa">{{ count($packs) }}</p>
             </div>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
@@ -94,18 +94,7 @@
             </div>
             <div>
                 <p class="text-xs text-slate-500">پک‌های فعال</p>
-                <p class="text-lg font-bold text-slate-800">۹۴</p>
-            </div>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
-            <div class="bg-amber-50 p-2.5 rounded-xl text-amber-600">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            </div>
-            <div>
-                <p class="text-xs text-slate-500">در انتظار انتشار</p>
-                <p class="text-lg font-bold text-slate-800">۲۳</p>
+                <p class="text-lg font-bold text-slate-800 in-fa">{{ $packData['activeCount'] }}</p>
             </div>
         </div>
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex items-center gap-3">
@@ -116,7 +105,7 @@
             </div>
             <div>
                 <p class="text-xs text-slate-500">غیرفعال</p>
-                <p class="text-lg font-bold text-slate-800">۱۱</p>
+                <p class="text-lg font-bold text-slate-800 in-fa">{{ $packData['inactiveCount'] }}</p>
             </div>
         </div>
     </div>
@@ -138,7 +127,6 @@
             <select id="statusFilter" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm bg-white cursor-pointer md:w-48">
                 <option value="">همه وضعیت‌ها</option>
                 <option value="active">فعال</option>
-                <option value="pending">در انتظار انتشار</option>
                 <option value="inactive">غیرفعال</option>
             </select>
 
@@ -368,7 +356,7 @@
         </div>
 
         <!-- صفحه‌بندی -->
-        <div class="border-t border-slate-200 px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {{-- <div class="border-t border-slate-200 px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-sm text-slate-500">
                 نمایش <span class="font-medium text-slate-700">۱</span> تا <span class="font-medium text-slate-700">۴</span> از <span class="font-medium text-slate-700">۱۲۸</span> پک
             </div>
@@ -389,7 +377,7 @@
                     </svg>
                 </button>
             </div>
-        </div>
+        </div> --}}
     </div>
 </section>
 
