@@ -1265,7 +1265,7 @@
                         <div id="product-tree" class="product-tree mb-5"></div>
 
                         <button type="button" id="add-root-feature" class="pf-btn pf-btn-primary">
-                            ＋ افزودن اصلی
+                            ＋ افزودن محصول متغیر
                         </button>
 
                         <div class="product-tree-summary">
@@ -1869,6 +1869,35 @@
 
     {{-- <script src="{{ url('js/packageForm.js') }}"></script> --}}
     <script src="{{ url('js/productTree.js') }}"></script>
+
+    {{-- بعد از افزودن محصول متغیر، دکمه افزودن مخفی می‌شود؛ حذف از دکمه خود محصول انجام می‌شود --}}
+    <script>
+        (function () {
+            const tree = document.getElementById('product-tree');
+            const addButton = document.getElementById('add-root-feature');
+
+            if (!tree || !addButton) return;
+
+            // فقط ریشه‌های مستقیم درخت بررسی می‌شوند؛ زیرشاخه‌ها محدودیتی ندارند.
+            function hasRootFeature() {
+                return Array.from(tree.children).some(element =>
+                    element.classList && element.classList.contains('tree-feature')
+                );
+            }
+
+            function updateAddButton() {
+                addButton.style.display = hasRootFeature() ? 'none' : '';
+            }
+
+            // با حذف محصول متغیر از دکمه داخلی خودش، دکمه افزودن دوباره نمایش داده می‌شود.
+            new MutationObserver(updateAddButton).observe(tree, {
+                childList: true,
+                subtree: false
+            });
+
+            updateAddButton();
+        })();
+    </script>
 
     {{-- محدودیت قیمت‌ها به حداکثر BIGINT در MySQL؛ محصول ساده و تمام تنوع‌ها --}}
     <script>

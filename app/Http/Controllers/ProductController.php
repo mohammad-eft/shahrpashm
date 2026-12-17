@@ -48,6 +48,31 @@ class ProductController extends Controller
         return [$category->id];
     }
 
+    /**
+     * بررسی می‌کند آیا درخت ویژگی محصول حداقل یک مقدار واقعی دارد یا خیر.
+     * اگر هیچ مقداری در هیچ سطحی وجود نداشته باشد، محصول ساده محسوب می‌شود.
+     */
+    private function hasProductFeatureValues(array $features): bool
+    {
+        foreach ($features as $feature) {
+            if (!is_array($feature)) {
+                continue;
+            }
+
+            $values = $feature['values'] ?? [];
+
+            if (!is_array($values)) {
+                continue;
+            }
+
+            if (!empty($values)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function buildCategoriesData($categories)
     {
         return $categories->mapWithKeys(function ($category) {
@@ -816,8 +841,10 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        //  dd($request->all());
-        // dd($request->all());
+        // اگر درخت ویژگی هیچ مقداری نداشته باشد، محصول به‌صورت ساده ذخیره می‌شود.
+        $productFeatures = $request->input('product_features', []);
+        $isVariableProduct = is_array($productFeatures)
+            && $this->hasProductFeatureValues($productFeatures);
         // return $request->all();
         // $validated = $this->validateProductRequest($request, false);
         // return $validated;
@@ -893,11 +920,13 @@ class ProductController extends Controller
             $request->packages ?? []
         );
 
-        // درخت ویژگی‌ها
-        $this->saveProductFeatures(
-            $productId,
-            $request->product_features ?? []
-        );
+        // فقط در صورت وجود حداقل یک مقدار، درخت ویژگی محصول ذخیره می‌شود.
+        if ($isVariableProduct) {
+            $this->saveProductFeatures(
+                $productId,
+                $productFeatures
+            );
+        }
 
         return to_route('product.adminIndex')
             ->with(
@@ -1011,6 +1040,11 @@ class ProductController extends Controller
     public function update(Request $request)
     {
         //        $validated = $this->validateProductRequest($request, true);
+
+        // اگر درخت ویژگی هیچ مقداری نداشته باشد، محصول پس از ویرایش ساده محسوب می‌شود.
+        $productFeatures = $request->input('product_features', []);
+        $isVariableProduct = is_array($productFeatures)
+            && $this->hasProductFeatureValues($productFeatures);
 
         $product = product::findOrFail($request->product_id);
 
@@ -1162,13 +1196,17 @@ class ProductController extends Controller
             $request->packages ?? []
         );
 
-        // جایگزینی کامل درخت ویژگی‌ها
+        // ابتدا درخت قبلی حذف می‌شود تا در صورت تبدیل محصول متغیر به ساده،
+        // هیچ ویژگی یا مقدار قدیمی باقی نماند.
         $this->deleteProductFeatureTree($product->id);
 
-        $this->saveProductFeatures(
-            $product->id,
-            $request->product_features ?? []
-        );
+        // فقط اگر حداقل یک مقدار واقعی وجود داشته باشد، درخت جدید ذخیره می‌شود.
+        if ($isVariableProduct) {
+            $this->saveProductFeatures(
+                $product->id,
+                $productFeatures
+            );
+        }
 
         // حذف فایل‌های قدیمی بعد از موفقیت تراکنش
         foreach (array_unique($filesToDelete) as $path) {
