@@ -1,4 +1,4 @@
-let localProducts = JSON.parse(localStorage.getItem('products') || '[]');
+let localProducts = JSON.parse(localStorage.getItem('shahrpashProducts') || '[]');
 let addToCartBtns = document.querySelectorAll('.addToCartBtns');
 
 const hasFeatureSelector = !!document.getElementById('productFeatureSelector');
