@@ -229,6 +229,7 @@
                         $i = 0;
                     @endphp
                     @foreach ($orders as $order)
+                        @if ((int) ($order->state_id ?? $order->state?->id ?? 0) !== 6)
                         @php
                             $i++;
                             $orderTotal = $order->carts->sum(function ($cart) {
@@ -289,6 +290,7 @@
                                 </div>
                             </td>
                         </tr>
+                        @endif
                     @endforeach
                 @endif
 
@@ -302,7 +304,7 @@
                     $i = 0;
                 @endphp
                 @foreach ($orders as $order)
-
+                    @if ((int) ($order->state_id ?? $order->state?->id ?? 0) !== 6)
                     @php
                         $i++;
                         $orderTotal = $order->carts->sum(function ($cart) {
@@ -363,6 +365,7 @@
 
                         </div>
                     </div>
+                    @endif
                 @endforeach
             @endif
         </div>
