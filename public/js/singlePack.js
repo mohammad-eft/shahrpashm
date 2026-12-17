@@ -1,6 +1,6 @@
-localPacks = JSON.parse(localStorage.getItem('packs'))
+localPacks = JSON.parse(localStorage.getItem('shahrpashPacks'))
 addPackToCartBtn = document.querySelector('.addPackToCartBtn')
-if(localStorage.getItem('packs') && localPacks.length){
+if(localStorage.getItem('shahrpashPacks') && localPacks.length){
     localPacks.find(cartItem => {
         if (cartItem.id == packId) {
             addPackToCartBtn.innerHTML = `
