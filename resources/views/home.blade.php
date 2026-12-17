@@ -620,19 +620,33 @@
                             // محصول متغیر: قیمت و موجودی از خود ترکیب پیش‌فرض خوانده می‌شود
                             $featureTree = json_decode(json_encode($product->product_features ?? []), true) ?: [];
                             $defaultLeaf = null;
+                            $defaultSelectedFeatures = [];
 
+                            // مسیر کامل ویژگی‌های ترکیب پیش‌فرض را دقیقاً با ساختار سینگل می‌سازیم.
+                            // cart.js این آرایه را از data-selected-features می‌خواند.
                             if (!empty($featureTree) && $defaultFeatureValueId) {
-                                $findLeaf = function ($features) use (&$findLeaf, $defaultFeatureValueId) {
+                                $findLeafWithPath = function ($features, $selectedPath = []) use (&$findLeafWithPath, $defaultFeatureValueId) {
                                     foreach ($features as $feature) {
                                         foreach (($feature['values'] ?? []) as $value) {
+                                            $currentPath = $selectedPath;
+                                            $currentPath[] = [
+                                                'feature' => $feature['name'] ?? $feature['title'] ?? '',
+                                                'value' => $value['name'] ?? $value['title'] ?? '',
+                                                'id' => $value['id'] ?? null,
+                                            ];
+
                                             $children = $value['children'] ?? [];
 
                                             if (empty($children)) {
                                                 if ((string) ($value['id'] ?? '') === (string) $defaultFeatureValueId) {
-                                                    return $value;
+                                                    return [
+                                                        'leaf' => $value,
+                                                        'path' => $currentPath,
+                                                    ];
                                                 }
-                                            } elseif ($found = $findLeaf($children)) {
-                                                return $found;
+                                            } else {
+                                                $found = $findLeafWithPath($children, $currentPath);
+                                                if ($found) return $found;
                                             }
                                         }
                                     }
@@ -640,7 +654,11 @@
                                     return null;
                                 };
 
-                                $defaultLeaf = $findLeaf($featureTree);
+                                $defaultResult = $findLeafWithPath($featureTree);
+                                if ($defaultResult) {
+                                    $defaultLeaf = $defaultResult['leaf'];
+                                    $defaultSelectedFeatures = $defaultResult['path'];
+                                }
                             }
 
                             if ($defaultLeaf) {
@@ -736,6 +754,7 @@
                             <div class="addToCartBtns mt-auto h-11 shrink-0" data-product-id="{{ $product->id }}"
                                 data-count="{{ $displayCount }}" data-value-ids='@json($defaultValueIds)'
                                 data-feature-value-id="{{ $defaultFeatureValueId }}"
+                                data-selected-features='@json($defaultSelectedFeatures)'
                                 data-original-price="{{ $displayPrimaryPrice }}"
                                 data-special-price="{{ $displaySpecialPrice }}">
 

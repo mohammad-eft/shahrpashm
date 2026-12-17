@@ -127,9 +127,9 @@ function restoreProductAddButton(container) {
     const cartKey = container.dataset.cartKey || ''
     const stock = Number(container.dataset.count || 0)
     const outOfStock = stock < 1
-    const noPrice = !outOfStock && containerHasNoPrice(container)
+    const noPrice = containerHasNoPrice(container)
     const unavailable = outOfStock || noPrice
-    const unavailableText = outOfStock ? 'ناموجود' : 'جهت استعلام قیمت'
+    const unavailableText = 'تماس جهت استعلام'
 
     container.innerHTML = `
         <button type="button"
@@ -206,7 +206,7 @@ function addToCart(btn) {
         btn.disabled = true
         btn.removeAttribute('onclick')
         btn.classList.add('opacity-50', 'cursor-not-allowed')
-        btn.innerHTML = '<span class="text-xs font-bold">ناموجود</span>'
+        btn.innerHTML = '<span class="text-xs font-bold">تماس جهت استعلام</span>'
         return
     }
 
@@ -224,7 +224,7 @@ function addToCart(btn) {
         btn.disabled = true
         btn.removeAttribute('onclick')
         btn.classList.add('opacity-50', 'cursor-not-allowed')
-        btn.innerHTML = '<span class="text-xs font-bold">جهت استعلام قیمت</span>'
+        btn.innerHTML = '<span class="text-xs font-bold">تماس جهت استعلام</span>'
         return
     }
     const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''

@@ -3076,6 +3076,19 @@
 
                 const counts = countTree(productFeatures);
 
+                // دقیقاً مانند فرم ایجاد:
+                // با وجود حداقل یک ویژگی اصلی در درخت، دکمه افزودن ویژگی اصلی مخفی می‌شود.
+                // اگر هیچ ویژگی اصلی‌ای باقی نماند، دکمه دوباره نمایش داده می‌شود.
+                const addRootButton = document.querySelector('#editForm #add-root-feature');
+
+                if (addRootButton) {
+                    const hasRootFeature = Array.from(root.children).some(element =>
+                        element.classList && element.classList.contains('tree-feature')
+                    );
+
+                    addRootButton.style.display = hasRootFeature ? 'none' : '';
+                }
+
                 if (featureCount) {
                     featureCount.textContent = counts.features.toLocaleString('fa-IR');
                 }
