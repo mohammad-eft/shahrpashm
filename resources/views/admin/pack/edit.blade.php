@@ -394,11 +394,24 @@
                         <input id="packWeight" name="weight" value="{{ old('weight', $pack->weight ?? 0) }}" inputmode="decimal"
                             class="w-full px-4 py-2.5 in-fa rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none">
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">وزن (کیلو)</label>
+                        <input id="packQuantity" name="quantity" value="{{ old('quantity', $pack->quantity ?? 0) }}"
+                            class="w-full px-4 py-2.5 in-fa rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none">
+                    </div>
 
                     <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
                         <span class="text-sm font-semibold text-[#465F56]">فعال بودن پکیج</span>
                         <label for="is_active" class="pf-switch mb-0">
                             <input type="checkbox" name="is_active" value="1" id="is_active" @checked($errors->any() ? old('is_active') : $pack->is_active)>
+                            <span></span><span></span>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                        <span class="text-sm font-semibold text-[#465F56]">نمایش در خانه</span>
+                        <label for="show_in_home" class="pf-switch mb-0">
+                            <input type="checkbox" name="show_in_home" value="1" id="show_in_home" @checked($errors->any() ? old('show_in_home') : $pack->show_in_home)>
                             <span></span><span></span>
                         </label>
                     </div>

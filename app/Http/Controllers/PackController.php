@@ -331,8 +331,10 @@ class PackController extends Controller
                         $validated['discount'] ?? 0
                     ),
                     'image' => $mainImagePath,
+                    'quantity' => $request->quantity,
                     'weight' => $validated['weight'] ?? 0,
                     'is_active' => $request->boolean('is_active') ? 1 : 0,
+                    'show_in_home' => $request->boolean('show_in_home') ? 1 : 0,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -374,41 +376,7 @@ class PackController extends Controller
         return to_route('pack.list')->with('success', 'پک با موفقیت ثبت شد.');
     }
 
-    // public function single(pack $pack)
-    // {
-    //     $setting = homeSetting::document();
-    //     foreach ($pack->products as $product) {
-    //         if ($product->media->isNotEmpty()) {
-    //             foreach ($product->media as $media) {
-    //                 if ($media->is_main) {
-    //                     $product->image = $media->media_path;
-    //                     break;
-    //                 } else {
-    //                     $product->image = 'default.png';
-    //                 }
-    //             }
-    //         } else {
-    //             $product->image = 'default.png';
-    //         }
-    //         if ($product->secondary_price) {
-    //             $campare = $product->primary_price - $product->secondary_price;
-    //             $x = $campare / $product->primary_price;
-    //             $product->percent = intval($x * 100);
-    //         }
-    //     }
-    //     if ($pack->secondary_price) {
-    //         $campare = $pack->primary_price - $pack->secondary_price;
-    //         $x = $campare / $pack->primary_price;
-    //         $pack->percent = intval($x * 100);
-    //     }
-    //     $cart = null;
-    //     if (Auth::check()) {
-    //         $cart = carts::where('user_id', Auth::id())->where('pack_id', $pack->id)->whereNull('order_id')->first();
-    //     }
-    //     return view('user.pack.single', ['setting' => $setting, 'pack' => $pack, 'cart' => $cart]);
-    // }
-
-     public function single(pack $pack)
+    public function single(pack $pack)
     {
         $setting = homeSetting::document();
 
@@ -499,6 +467,9 @@ class PackController extends Controller
         $saving = max(0, $itemsTotal - $packPrice);
 
         // وزن پک: اگر ثبت شده همان، وگرنه جمع وزن اقلام
+        // $stock = $this->packStock($pack, $rows);
+        $stock = $pack->is_active ? (int) $pack->quantity : 0;
+
         $weight = (float) ($pack->weight ?: $totalWeight);
         $weightLabel = rtrim(rtrim(number_format($weight, 3, '.', ''), '0'), '.');
 
@@ -520,9 +491,56 @@ class PackController extends Controller
             'totalQuantity' => $totalQuantity,
             'saving' => $saving,
             'weightLabel' => $weightLabel,
+            'stock' => $stock,
+            'packPrice' => $packPrice,
         ]);
     }
 
+    /**
+     * موجودیِ پک = چند «پک کامل» را می‌توان با موجودی فعلی محصولات ساخت.
+     * برای هر قلم: موجودی ÷ تعداد در پک (رو به پایین)، و کمترینِ آن‌ها موجودی پک است.
+     * محصول ثابت از products.count و محصول متغیر از product_feature_values.count خوانده می‌شود.
+     * پک غیرفعال یا بدون قلم، موجودی ۰ دارد.
+     */
+    private function packStock($pack, $rows = null)
+    {
+        if (!$pack->is_active) {
+            return 0;
+        }
+
+        $rows = $rows ?? product_pack::where('pack_id', $pack->id)->get();
+
+        if ($rows->isEmpty()) {
+            return 0;
+        }
+
+        $stock = null;
+
+        foreach ($rows as $row) {
+            $quantity = max(1, (int) $row->quantity);
+
+            if (!empty($row->product_feature_value_id)) {
+                $available = (int) DB::table('product_feature_values')
+                    ->where('id', $row->product_feature_value_id)
+                    ->value('count');
+            } else {
+                $available = (int) DB::table('products')
+                    ->where('id', $row->product_id)
+                    ->value('count');
+            }
+
+            $possible = intdiv(max(0, $available), $quantity);
+
+            $stock = $stock === null ? $possible : min($stock, $possible);
+        }
+
+        return (int) $stock;
+    }
+
+    /**
+     * مسیر کامل یک ترکیب، مثلاً [رنگ: قرمز] → [سایز: L]
+     * از مقدار نهایی به سمت والدها بالا می‌رویم (parent_value_id).
+     */
     private function variantPath($valueId)
     {
         $path = [];
@@ -744,7 +762,9 @@ class PackController extends Controller
                     $validated['discount'] ?? 0
                 );
                 $pack->weight = $validated['weight'] ?? 0;
+                $pack->quantity = $request->quantity;
                 $pack->is_active = $request->boolean('is_active') ? 1 : 0;
+                $pack->show_in_home = $request->boolean('show_in_home') ? 1 : 0;
 
                 // اول حذف تصویر اصلی (اگر درخواست شده)، بعد آپلود جدید
                 if ($request->remove_main_image == 1 && $pack->image) {
@@ -839,10 +859,16 @@ class PackController extends Controller
 
     public function findPack(pack $pack)
     {
-        if (!$pack->image) {
-            $pack->image = 'default.png';
-        }
-        return response()->json($pack);
+        $data = $pack->toArray();
+
+        $data['image'] = $pack->image ?: 'default.png';
+        $data['weight'] = (float) ($pack->weight ?? 0);
+
+        // موجودی واقعی پک (ستون count در جدول packs در فرم ساخت مقداردهی نمی‌شود)
+        // $data['count'] = $this->packStock($pack);
+        $data['count'] = $pack->is_active ? (int) $pack->quantity : 0;
+
+        return response()->json($data);
     }
 
     public function index()

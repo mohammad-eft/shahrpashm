@@ -14,6 +14,8 @@ class pack extends Model
         'secondary_price',
         'iamge',
         'is_active',
+        'quantity',
+        'show_in_home',
     ];
 
     public function gallery()
