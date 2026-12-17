@@ -2,6 +2,20 @@
 @section('title', 'شهر پشم | لیست سفارشات')
 @section('content')
 
+    @php
+        $deleteState = $states->first(function ($state) {
+            return ($state->admin_title ?? null) === 'حذف'
+                || ($state->title ?? null) === 'حذف';
+        });
+
+        $visibleOrders = isset($orders)
+            ? $orders->filter(function ($order) use ($deleteState) {
+                return !$deleteState || (int) ($order->state->id ?? 0) !== (int) $deleteState->id;
+            })
+            : collect();
+    @endphp
+
+
     <style>
         .shadow_box {
             box-shadow: 0px 0px 1px 1px #ebebeb;
@@ -112,6 +126,74 @@
                 width: 100% !important;
                 min-width: 0 !important;
             }
+
+            /* ==========================================
+               چاپ رسید
+               ========================================== */
+
+            body.printing-receipt > *:not(#receiptBlock) {
+                display: none !important;
+            }
+
+            body.printing-receipt > #receiptBlock {
+                display: block !important;
+                position: static !important;
+                inset: auto !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                background: white !important;
+            }
+
+            #receiptBlock,
+            #receiptBlock * {
+                visibility: visible !important;
+            }
+
+            #receiptBlock > div {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            #receiptBlock .receipt-panel {
+                position: relative !important;
+                width: 100% !important;
+                max-width: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+            }
+
+            #receiptBlock .receipt-panel > div {
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            #receiptBlock [class~="print:hidden"] {
+                display: none !important;
+            }
+
+            #receiptBlock img {
+                width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                object-fit: contain !important;
+            }
         }
 
     </style>
@@ -164,7 +246,7 @@
                     @php
                         $i = 0;
                     @endphp
-                    @foreach ($orders as $order)
+                    @foreach ($visibleOrders as $order)
                         @php
                             $i++;
                             $orderTotal = $order->carts->sum(function ($cart) {
@@ -221,14 +303,34 @@
                                                 title="مشاهده رسید">
                                             🧾 رسید
                                         </button>
-                                        <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}")'
-                                                class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-[{{ $order->state->color }}] transition whitespace-nowrap order-accept-btn-desktop"
-                                                title="{{ $order->state->admin_title }}">
-                                            {{ $order->state->admin_title }}
-                                        </button>
+
+                                        {{-- سلکت وضعیت (دسکتاپ) --}}
+                                        <div class="relative">
+                                            <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                                    data-previous="{{ $order->state->id }}"
+                                                    class="appearance-none pr-8 pl-3 py-1.5 cursor-pointer rounded-lg text-xs font-medium border border-gray-200 bg-white text-gray-700 hover:border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition whitespace-nowrap order-state-select"
+                                                    title="تغییر وضعیت سفارش">
+                                                @foreach ($states as $state)
+                                                        @if (!$deleteState || (int) $state->id !== (int) $deleteState->id)
+                                                            <option value="{{ $state->id }}"
+                                                                    @if ($state->id == $order->state->id) selected @endif>
+                                                                {{ $state->admin_title }}
+                                                            </option>
+                                                        @endif
+                                                    @endforeach
+                                            </select>
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                 class="size-3.5 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400"
+                                                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                      d="M19 9l-7 7-7-7"/>
+                                            </svg>
+                                        </div>
+
                                         @can('access',['delete_order'])
                                             <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                                    class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
+                                                    data-delete-state="{{ $deleteState?->id }}"
+                                                     class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
                                                     title="حذف سفارش">
                                                 🗑️ حذف
                                             </button>
@@ -249,7 +351,7 @@
                 @php
                     $i = 0;
                 @endphp
-                @foreach ($orders as $order)
+                @foreach ($visibleOrders as $order)
                     @php
                         $i++;
                         $orderTotal = $order->carts->sum(function ($cart) {
@@ -313,10 +415,32 @@
                                 🧾
                                 رسید
                             </button>
-                            <button onclick='accept("{{ $order->id }}", this, "{{ $order->state->id }}")'
-                                    class="flex items-center justify-center gap-1 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium transition order-accept-btn">{{ $order->state->admin_title }}</button>
+
+                            {{-- سلکت وضعیت (موبایل) --}}
+                            <div class="relative col-span-2">
+                                <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                        data-previous="{{ $order->state->id }}"
+                                        class="appearance-none w-full pr-8 pl-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium transition border border-emerald-100 cursor-pointer focus:ring-2 focus:ring-emerald-200 outline-none order-state-select">
+                                    @foreach ($states as $state)
+                                            @if (!$deleteState || (int) $state->id !== (int) $deleteState->id)
+                                                <option value="{{ $state->id }}"
+                                                        @if ($state->id == $order->state->id) selected @endif>
+                                                    {{ $state->admin_title }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                </select>
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     class="size-3.5 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-600"
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+
                             <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                    class="flex items-center justify-center gap-1 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition">
+                                    data-delete-state="{{ $deleteState?->id }}"
+                                                     class="flex items-center justify-center gap-1 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition col-span-2">
                                 🗑️
                                 حذف
                             </button>
@@ -358,202 +482,23 @@
     <div id="receiptBlock"
          class="fixed w-full h-dvh bg-black/50 top-0 right-0 z-9 invisible opacity-0 transition-all duration-300">
         <div class="w-full lg:w-[calc(100%-265px)] float-end flex justify-center items-center h-full">
-            <div class="w-11/12 lg:w-1/2 p-5 flex justify-center items-center rounded-lg bg-white relative">
-                <span class="absolute top-3 right-6 cursor-pointer" onclick="closeReceipt()">
+            <div class="w-11/12 lg:w-1/2 p-5 flex flex-col justify-center items-center rounded-lg bg-white relative receipt-panel">
+                <span class="absolute top-3 right-6 cursor-pointer print:hidden" onclick="closeReceipt()">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 fill-gray-600" viewBox="0 0 384 512">
                         <path
                                 d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>
                     </svg>
                 </span>
                 <img src="" class="w-full h-100 mt-6" alt="">
+                <div class="mt-4 w-full flex justify-center print:hidden">
+                    <button onclick="printReceipt()"
+                            class="rounded-lg bg-[#1E3F34] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#285344]">
+                        چاپ رسید
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-
-{{--    <div id="invoice"--}}
-{{--         class="fixed w-full h-dvh bg-black/50 top-0 right-0 z-9 invisible opacity-0 transition-all duration-300">--}}
-{{--        <div class="w-full lg:w-[calc(100%-265px)] float-end flex justify-center items-center h-full">--}}
-{{--            <div class="w-11/12 lg:w-3/4 p-5 flex justify-center items-center rounded-lg bg-white relative invoice-panel">--}}
-{{--                <span class="absolute top-3 right-6 cursor-pointer print:hidden" onclick="closeInvoice()">--}}
-{{--                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 fill-gray-600" viewBox="0 0 384 512">--}}
-{{--                        <path--}}
-{{--                                d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>--}}
-{{--                    </svg>--}}
-{{--                </span>--}}
-{{--                <div>--}}
-
-{{--                    <div class="rounded-xl p-5 shadow-sm sm:p-10 print:rounded-none print:p-2 print:shadow-none max-h-[calc(100vh-100px)] overflow-y-auto">--}}
-
-{{--                        <!-- HEADER -->--}}
-{{--                        <header class="flex items-center justify-between border-b-2 border-[#E8EEE9] pb-6">--}}
-
-{{--                            <div class="flex items-center gap-3">--}}
-{{--                                <div--}}
-{{--                                        class="grid h-14 w-14 place-items-center">--}}
-{{--                                    <img src="{{ asset('storage/' . $setting['logo']) }}" alt="" class="w-full">--}}
-{{--                                </div>--}}
-
-{{--                                <div>--}}
-{{--                                    <div class="text-xl font-bold text-[#1E3F34]">طبابوک</div>--}}
-{{--                                    <div class="mt-2 text-xs text-gray-400">فروشگاه کتاب و لوازم تحریر</div>--}}
-{{--                                </div>--}}
-{{--                            </div>--}}
-
-{{--                            <div class="text-left">--}}
-{{--                                <h2 class="mb-2 text-xl font-bold text-[#1E3F34]">فاکتور فروش</h2>--}}
-{{--                                <span class="text-xs text-gray-400">نسخه فروشنده</span>--}}
-{{--                            </div>--}}
-
-{{--                        </header>--}}
-
-{{--                        <!-- INVOICE INFO -->--}}
-{{--                        <div class="my-6 grid grid-cols-2 gap-3 sm:grid-cols-3">--}}
-
-{{--                            <div class="rounded-lg bg-[#F5F8F5] p-3">--}}
-{{--                                <span class="mb-2 block text-xs text-gray-400">شماره فاکتور</span>--}}
-{{--                                <strong id="previewNumber" class="text-sm text-[#1E3F34] in-fa">1001258</strong>--}}
-{{--                            </div>--}}
-
-{{--                            <div class="rounded-lg bg-[#F5F8F5] p-3">--}}
-{{--                                <span class="mb-2 block text-xs text-gray-400">تاریخ صدور</span>--}}
-{{--                                <strong id="previewDate" class="text-sm text-[#1E3F34] in-fa">۱۴۰۵/۰۹/۱۰</strong>--}}
-{{--                            </div>--}}
-
-{{--                            <div class="col-span-2 rounded-lg bg-[#F5F8F5] p-3 sm:col-span-1">--}}
-{{--                                <span class="mb-2 block text-xs text-gray-400">وضعیت سفارش</span>--}}
-{{--                                <strong id="previewStatus" class="text-sm text-[#1E3F34]">در انتظار بررسی</strong>--}}
-{{--                            </div>--}}
-
-{{--                        </div>--}}
-
-{{--                        <!-- CUSTOMER -->--}}
-{{--                        <section class="mb-7">--}}
-{{--                            <div class="mb-4 flex items-center gap-2">--}}
-{{--                                <div class="h-5 w-1 rounded-full bg-[#6AA28D]"></div>--}}
-{{--                                <h3 class="font-bold text-[#1E3F34]">مشخصات خریدار</h3>--}}
-{{--                            </div>--}}
-
-{{--                            <div class="grid grid-cols-1 gap-3 rounded-xl border border-gray-100 p-4 sm:grid-cols-2">--}}
-
-{{--                                <div class="text-sm">--}}
-{{--                                    <span class="text-xs text-gray-400">نام خریدار:</span>--}}
-{{--                                    <strong id="previewCustomerName" class="mr-1">-</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="text-sm">--}}
-{{--                                    <span class="text-xs text-gray-400">شماره تماس:</span>--}}
-{{--                                    <strong id="previewCustomerPhone" class="mr-1 in-fa">-</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="text-sm">--}}
-{{--                                    <span class="text-xs text-gray-400">استان و شهر:</span>--}}
-{{--                                    <strong id="previewCustomerCity" class="mr-1">-</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="text-sm">--}}
-{{--                                    <span class="text-xs text-gray-400">کد پستی:</span>--}}
-{{--                                    <strong id="previewPostalCode" class="mr-1 in-fa">-</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="text-sm sm:col-span-2">--}}
-{{--                                    <span class="text-xs text-gray-400">آدرس:</span>--}}
-{{--                                    <strong id="previewAddress" class="mr-1 font-medium in-fa">-</strong>--}}
-{{--                                </div>--}}
-
-{{--                            </div>--}}
-{{--                        </section>--}}
-
-{{--                        <!-- PRODUCTS TABLE -->--}}
-{{--                        <section class="mb-7">--}}
-{{--                            <div class="mb-4 flex items-center gap-2">--}}
-{{--                                <div class="h-5 w-1 rounded-full bg-[#6AA28D]"></div>--}}
-{{--                                <h3 class="font-bold text-[#1E3F34]">جزئیات سفارش</h3>--}}
-{{--                            </div>--}}
-
-{{--                            <div class="overflow-x-auto">--}}
-{{--                                <table class="w-full min-w-[550px] border-collapse text-right text-xs">--}}
-{{--                                    <thead>--}}
-{{--                                    <tr class="bg-[#1E3F34] text-white">--}}
-{{--                                        <th class="rounded-r-lg p-3 text-center">ردیف</th>--}}
-{{--                                        <th class="p-3">نام محصول</th>--}}
-{{--                                        <th class="p-3">نوع</th>--}}
-{{--                                        <th class="p-3 text-center">تعداد</th>--}}
-{{--                                        <th class="p-3 text-left">قیمت واحد</th>--}}
-{{--                                        <th class="rounded-l-lg p-3 text-left">مبلغ کل</th>--}}
-{{--                                    </tr>--}}
-{{--                                    </thead>--}}
-
-{{--                                    <tbody id="previewProducts">--}}
-{{--                                    <tr class="border-b border-gray-100">--}}
-{{--                                        <td class="p-3 text-center">۱</td>--}}
-{{--                                        <td class="p-3">محصول نمونه</td>--}}
-{{--                                        <td class="p-3">محصول</td>--}}
-{{--                                        <td class="p-3 text-center">۱</td>--}}
-{{--                                        <td class="p-3 text-left">۰</td>--}}
-{{--                                        <td class="p-3 text-left">۰</td>--}}
-{{--                                    </tr>--}}
-{{--                                    </tbody>--}}
-{{--                                </table>--}}
-{{--                            </div>--}}
-{{--                        </section>--}}
-
-{{--                        <!-- TOTALS -->--}}
-{{--                        <section class="mb-7 flex justify-end">--}}
-{{--                            <div class="w-full space-y-3 rounded-xl bg-[#F5F8F5] p-4 sm:max-w-[320px]">--}}
-
-{{--                                <div class="flex justify-between text-sm">--}}
-{{--                                    <span class="text-gray-500">جمع کل محصولات</span>--}}
-{{--                                    <strong id="previewSubtotal" class="in-fa">۰ تومان</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="flex justify-between text-sm">--}}
-{{--                                    <span class="text-gray-500">تخفیف</span>--}}
-{{--                                    <strong id="previewDiscount" class="text-red-600 in-fa">۰ تومان</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="flex justify-between text-sm">--}}
-{{--                                    <span class="text-gray-500">هزینه ارسال</span>--}}
-{{--                                    <strong id="previewShipping" class="in-fa">۰ تومان</strong>--}}
-{{--                                </div>--}}
-
-{{--                                <div class="border-t border-gray-200 pt-3">--}}
-{{--                                    <div class="flex items-center justify-between gap-2">--}}
-{{--                                        <span class="font-bold text-[#1E3F34]">مبلغ قابل پرداخت</span>--}}
-{{--                                        <strong id="previewTotal" class="text-lg font-bold text-[#1E3F34] in-fa">۰--}}
-{{--                                            تومان</strong>--}}
-{{--                                    </div>--}}
-{{--                                </div>--}}
-
-{{--                            </div>--}}
-{{--                        </section>--}}
-
-{{--                        <!-- DESCRIPTION -->--}}
-{{--                        <section id="descriptionSection" class="mb-7 hidden">--}}
-{{--                            <h3 class="mb-2 font-bold text-[#1E3F34]">توضیحات</h3>--}}
-{{--                            <p id="previewDescription" class="whitespace-pre-line text-sm leading-7 text-gray-600"></p>--}}
-{{--                        </section>--}}
-
-{{--                        <!-- FOOTER -->--}}
-{{--                        <footer class="mt-10 border-t border-gray-200 pt-5 text-center">--}}
-{{--                            <p class="text-sm font-bold text-[#1E3F34]">از خرید شما سپاسگزاریم</p>--}}
-{{--                            <p class="mt-2 text-xs text-gray-400">طبابوک | فروشگاه کتاب و لوازم تحریر</p>--}}
-{{--                        </footer>--}}
-
-{{--                    </div>--}}
-
-{{--                    <!-- PRINT BUTTON -->--}}
-{{--                    <div class="mt-5 flex justify-end print:hidden">--}}
-{{--                        <button onclick="window.print()"--}}
-{{--                                class="rounded-lg bg-[#1E3F34] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#285344]">--}}
-{{--                            چاپ فاکتور--}}
-{{--                        </button>--}}
-{{--                    </div>--}}
-
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
-{{--    </div>--}}
-
 
     <div id="invoice"
          class="fixed inset-0 z-[999] invisible opacity-0 transition-all duration-300 bg-black/50 overflow-y-auto">
@@ -750,7 +695,7 @@
                                 </div>
 
                             </div>
-                            
+
                         </section>
 
                         <!-- DESCRIPTION -->
@@ -863,6 +808,68 @@
             }
         }
 
+        // ==========================================
+        // چاپ رسید
+        // ==========================================
+
+        function printReceipt() {
+
+            const receipt = document.getElementById('receiptBlock');
+
+            if (!receipt) return;
+
+            const originalParent = receipt.parentNode;
+            const originalNextSibling = receipt.nextSibling;
+            const originalClass = receipt.className;
+            const originalStyle = receipt.getAttribute('style');
+
+            const bodyWasPrinting = document.body.classList.contains('printing-receipt');
+
+            let restored = false;
+
+            function restoreReceipt() {
+
+                if (restored) return;
+
+                restored = true;
+
+                if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
+                    originalParent.insertBefore(receipt, originalNextSibling);
+                } else {
+                    originalParent.appendChild(receipt);
+                }
+
+                receipt.className = originalClass;
+
+                if (originalStyle === null) {
+                    receipt.removeAttribute('style');
+                } else {
+                    receipt.setAttribute('style', originalStyle);
+                }
+
+                if (!bodyWasPrinting) {
+                    document.body.classList.remove('printing-receipt');
+                }
+
+                window.removeEventListener('afterprint', restoreReceipt);
+            }
+
+            document.body.appendChild(receipt);
+
+            receipt.classList.remove('invisible', 'opacity-0');
+
+            document.body.classList.add('printing-receipt');
+
+            window.addEventListener('afterprint', restoreReceipt);
+
+            try {
+                window.print();
+            } catch (error) {
+                restoreReceipt();
+                console.error('Print error:', error);
+            }
+        }
+
 
         // تبدیل اعداد انگلیسی به فارسی
         function toFaNum(num) {
@@ -960,67 +967,6 @@
                     const carts = Array.isArray(data.carts) ? data.carts : [];
 
                     if (carts.length) {
-
-                        // carts.forEach((item, i) => {
-                        //
-                        //     let type = 'محصول';
-                        //
-                        //     if (item.pack) {
-                        //
-                        //         type = item.pack.title
-                        //             ?? item.pack.name
-                        //             ?? 'پکیج';
-                        //
-                        //     } else if (
-                        //         Array.isArray(item.snapshot_options) &&
-                        //         item.snapshot_options.length
-                        //     ) {
-                        //
-                        //         type = item.snapshot_options.map(option => {
-                        //             return `${option.feature_name}: ${option.value_name}`;
-                        //         }).join('، ');
-                        //
-                        //     } else if (item.featureValue) {
-                        //
-                        //         type = item.featureValue.name ?? 'محصول';
-                        //     }
-                        //
-                        //     const quantity = normalizePrice(item.quantity);
-                        //
-                        //     const unitPrice = normalizePrice(item.unit_price);
-                        //
-                        //     const lineTotal = normalizePrice(
-                        //         item.line_total ?? (unitPrice * quantity)
-                        //     );
-                        //
-                        //     const tr = document.createElement('tr');
-                        //
-                        //     tr.className = 'border-b border-gray-100';
-                        //
-                        //     const values = [
-                        //         [toFaNum(i + 1), 'p-3 text-center'],
-                        //         [
-                        //             item.snapshot_title ?? item.product?.title ?? '-',
-                        //             'p-3'
-                        //         ],
-                        //         [type, 'p-3'],
-                        //         [toFaNum(quantity), 'p-3 text-center'],
-                        //         [formatPrice(unitPrice), 'p-3 text-left'],
-                        //         [formatPrice(lineTotal), 'p-3 text-left']
-                        //     ];
-                        //
-                        //     values.forEach(([value, className]) => {
-                        //
-                        //         const td = document.createElement('td');
-                        //
-                        //         td.className = className;
-                        //         td.textContent = value;
-                        //
-                        //         tr.appendChild(td);
-                        //     });
-                        //
-                        //     tbody.appendChild(tr);
-                        // });
 
                         carts.forEach((item, i) => {
 
@@ -1123,19 +1069,17 @@
                     }
 
                     // محاسبات مالی
-                    const orderTotal = normalizePrice(data.paidAmount);
+                    const cost = normalizePrice(data.cost);
 
                     const productDiscount = normalizePrice(data.totalDiscount);
 
-                    const productsFinalTotal = normalizePrice(data.productsFinalTotal);
+                    const shipping = normalizePrice(data.shipping_cost);
 
-                    const shipping = normalizePrice(data.shippingCost);
-
-                    const payableTotal = productsFinalTotal + shipping;
+                    const payableTotal = cost - productDiscount + shipping;
 
                     // نمایش مبالغ
                     document.getElementById('previewSubtotal').textContent =
-                        formatPrice(orderTotal) + ' تومان';
+                        formatPrice(cost) + ' تومان';
 
                     document.getElementById('previewDiscount').textContent =
                         formatPrice(productDiscount) + ' تومان';
@@ -1191,16 +1135,6 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !invoice.classList.contains('invisible')) {
-                closeInvoice()
-            }
-        })
-
-        function closeInvoice() {
-            invoice.classList.add('invisible', 'opacity-0')
-        }
-
-        invoice.addEventListener('click', (e) => {
-            if (!invoice.children[0].children[0].contains(e.target)) {
                 closeInvoice()
             }
         })
@@ -1292,8 +1226,6 @@
                             return [featureName, valueName].filter(Boolean).join(' : ');
                         }).filter(Boolean);
 
-                        // const mediaPath = product?.media?.[0]?.media_path || product?.mainImg || null;
-                        // const mainMedia = product?.media?.find((m) => Number(m.is_main) === 1) || product?.media?.[0];
                         const mainMedia = (product?.media || []).find((m) => Number(m.is_main) === 1)
                             || product?.media?.[0]
                             || null;
@@ -1382,6 +1314,81 @@
             }
         }
 
+        // ==========================================
+        // تغییر وضعیت سفارش با سلکت (نسخه بهبود یافته)
+        // ==========================================
+
+        function changeOrderState(orderId, selectElement) {
+            const newStateId = selectElement.value;
+            const previousValue = selectElement.dataset.previous;
+
+            if (String(newStateId) === String(previousValue)) {
+                return;
+            }
+
+            // ذخیره مقدار قبلی روی سلکت
+            selectElement.dataset.previous = newStateId;
+            selectElement.disabled = true;
+
+            // نمایش حالت در حال بارگذاری
+            const originalBg = selectElement.className;
+            selectElement.classList.add('opacity-60', 'cursor-wait');
+
+            $.ajax({
+                url: "{{ url('api/order/acceptOrder') }}",
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    status: newStateId,
+                    order_id: orderId,
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function (data) {
+                    const card = selectElement.closest('.orders');
+                    if (!card || !data.state) return;
+
+                    const state = data.state;
+
+                    // به‌روزرسانی بج وضعیت
+                    const statusElements = card.querySelectorAll('.order-status, .order-status-desktop');
+                    statusElements.forEach((element) => {
+                        element.textContent = state.title || '';
+                        element.style.color = state.color || '';
+                        element.style.borderColor = state.color || '';
+                    });
+
+                    // به‌روزرسانی همه سلکت‌های همون سفارش (دسکتاپ + موبایل)
+                    const allSelects = card.querySelectorAll('.order-state-select');
+                    allSelects.forEach((sel) => {
+                        sel.value = state.id;
+                        sel.dataset.previous = state.id;
+                    });
+
+                    // نمایش پیام موفقیت کوتاه
+                    const successNotice = document.createElement('div');
+                    successNotice.className =
+                        'fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999] transition-all duration-300';
+                    successNotice.textContent = 'وضعیت سفارش با موفقیت تغییر کرد';
+                    document.body.appendChild(successNotice);
+                    setTimeout(() => {
+                        successNotice.style.opacity = '0';
+                        setTimeout(() => successNotice.remove(), 300);
+                    }, 2000);
+                },
+                error: function () {
+                    // بازگردانی مقدار قبلی در صورت خطا
+                    selectElement.value = previousValue;
+                    selectElement.dataset.previous = previousValue;
+
+                    alert('تغییر وضعیت سفارش انجام نشد. دوباره تلاش کنید.');
+                },
+                complete: function () {
+                    selectElement.disabled = false;
+                    selectElement.classList.remove('opacity-60', 'cursor-wait');
+                }
+            });
+        }
+
         function accept(orderId, button, status) {
             if (!button) return;
             button.disabled = true;
@@ -1424,25 +1431,67 @@
         }
 
         function deleteOrder(button, orderId) {
-            if (!confirm('از حذف این سفارش مطمئن هستید؟')) return;
-            if (button) button.disabled = true;
+            if (!confirm('از حذف این سفارش مطمئن هستید؟')) {
+                return;
+            }
 
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
-                }
-            });
+            if (!button) return;
+
+            const deleteStateId = button.dataset.deleteState;
+
+            if (!deleteStateId) {
+                alert('وضعیت حذف در سیستم تعریف نشده است.');
+                return;
+            }
+
+            button.disabled = true;
+            button.classList.add('opacity-50', 'cursor-wait');
 
             $.ajax({
-                url: "{{ url('api/order/delete') }}/" + encodeURIComponent(orderId),
-                type: 'GET',
-                success: function () {
-                    const orderElement = button?.closest('.orders');
-                    if (orderElement) orderElement.remove();
+                url: "{{ url('api/order/acceptOrder') }}",
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    status: deleteStateId,
+                    order_id: orderId,
+                    _token: "{{ csrf_token() }}"
                 },
-                error: function () {
-                    alert('حذف سفارش انجام نشد.');
-                    if (button) button.disabled = false;
+                success: function (data) {
+                    if (
+                        !data.state ||
+                        String(data.state.id) !== String(deleteStateId)
+                    ) {
+                        alert('وضعیت سفارش به حذف تغییر نکرد.');
+                        button.disabled = false;
+                        button.classList.remove('opacity-50', 'cursor-wait');
+                        return;
+                    }
+
+                    // حذف هر دو نسخه دسکتاپ و موبایل سفارش از صفحه
+                    document.querySelectorAll('.orders').forEach(function (element) {
+                        if (String(element.dataset.orderId) === String(orderId)) {
+                            element.remove();
+                        }
+                    });
+
+                    const successNotice = document.createElement('div');
+                    successNotice.className =
+                        'fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999]';
+                    successNotice.textContent = 'سفارش با موفقیت حذف شد';
+                    document.body.appendChild(successNotice);
+
+                    setTimeout(function () {
+                        successNotice.style.opacity = '0';
+                        setTimeout(function () {
+                            successNotice.remove();
+                        }, 300);
+                    }, 2000);
+                },
+                error: function (xhr) {
+                    console.error('خطای حذف سفارش:', xhr);
+                    alert('حذف سفارش انجام نشد. دوباره تلاش کنید.');
+                    button.disabled = false;
+                    button.classList.remove('opacity-50', 'cursor-wait');
                 }
             });
         }

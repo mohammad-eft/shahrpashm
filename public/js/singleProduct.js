@@ -31,12 +31,20 @@ if (!hasFeatureSelector) {
             !item.feature_value_id
         );
 
-        if (!cartItem && Number(btn.dataset.count) === 0) {
-            btn.innerHTML = `
-                <button class="w-full px-4 h-full bg-(--pastel-pink) flex gap-2 justify-center items-center rounded-xl relative after:absolute after:w-full after:h-full after:content-[''] after:top-0 after:right-0 after:bg-white/30 after:rounded-xl transition-all duration-300 hover:bg-(--discount-color) cursor-no-drop group">
-                    <span class="lg:text-sm text-[10px] text-white font-bold transition-all duration-300">عدم موجودی</span>
-                </button>
-            `;
+        if (!cartItem) {
+            const stock = Number(btn.dataset.count || 0);
+            const originalPrice = Number(btn.dataset.originalPrice || 0);
+            const specialPrice = Number(btn.dataset.specialPrice || 0);
+            const finalPrice = specialPrice > 0 ? specialPrice : originalPrice;
+
+            if (stock < 1 || finalPrice <= 0) {
+                btn.innerHTML = `
+                    <button type="button" disabled aria-label="تماس جهت استعلام" title="تماس جهت استعلام"
+                        class="w-full px-4 h-full bg-(--pastel-pink) flex gap-2 justify-center items-center rounded-xl relative after:absolute after:w-full after:h-full after:content-[''] after:top-0 after:right-0 after:bg-white/30 after:rounded-xl transition-all duration-300 cursor-not-allowed opacity-50">
+                        <span class="lg:text-sm text-[10px] text-white font-bold transition-all duration-300">تماس جهت استعلام</span>
+                    </button>
+                `;
+            }
         }
     });
 }

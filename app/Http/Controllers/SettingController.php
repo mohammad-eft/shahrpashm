@@ -7,6 +7,7 @@ use App\Models\category;
 use App\Models\pack;
 use App\Models\product;
 use App\Models\setting;
+use App\Models\main_story;
 use App\Models\favorite_product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -437,6 +438,7 @@ class SettingController extends Controller
     public function home()
     {
         $setting = homeSetting::all();
+        // $main_stories = main_story::all();
         $staticUsers = homeSetting::staticUsers();
         $categories = category::where('show_in_home', 1)->get();
         $products = product::where('show_in_home', 1)->get();
@@ -596,6 +598,7 @@ class SettingController extends Controller
             'products' => $products,
             'newProducts' => $newProducts,
             'favoriteProductIds' => $favoriteProductIds,
+            // 'main_stories' => $main_stories,
             'cartProIds' => $cartProIds,
             'staticUsers' => $staticUsers,
             'packs' => $packs

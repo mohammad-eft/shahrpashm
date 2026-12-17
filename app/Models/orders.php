@@ -18,7 +18,8 @@ class orders extends Model
         'cost',
         'discuntCode_id',
         'date',
-        'time'
+        'time',
+        'shipping_cost',
     ];
     public function user(){
         return $this->belongsTo(User::class);

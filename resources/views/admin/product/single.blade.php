@@ -54,13 +54,19 @@
             <div class="lg:ml-4 shrink-0 lg:w-[36%] overflow-hidden">
                 <div class="flex flex-col items-center lg:items-start lg:max-w-[368px] xl:max-w-[580px]">
                     <div class="w-full h-[250px] lg:h-[432px] flex justify-center items-center cursor-pointer">
-                        <img class="gallery_pack_single_primary_img w-full h-full object-cover rounded-lg" id="mainImage"
-                             src="{{ $mainImage ? $mainImage : asset('storage/default.png') }}" alt="{{ $product->title }}">
+                        <img class="gallery_pack_single_primary_img w-full h-full object-cover rounded-lg" id="mainImage" src="{{ $mainImage ? $mainImage : asset('storage/default.png') }}" alt="{{ $product->title }}">
                     </div>
 
                     @if ($galleryMedia->isNotEmpty())
                         <div class="w-full overflow-x-auto touch-pan-x" style="scrollbar-width:none;">
                             <div class="flex flex-row items-center mt-5 mb-3">
+                                <div class="cursor-pointer rounded borderborder-[#D5DFE4] p-1 ml-2 gallery">
+                                    <div class="w-[72px] h-[72px] gallery_pack_single">
+                                        <img class="size-full object-cover" loading="lazy"
+                                             src="{{ $mainImage}}"
+                                             alt="{{ $product->title }}">
+                                    </div>
+                                </div>
                                 @foreach ($galleryMedia as $media)
                                     <div class="cursor-pointer rounded borderborder-[#D5DFE4] p-1 ml-2 gallery">
                                         <div class="w-[72px] h-[72px] gallery_pack_single">
@@ -290,11 +296,11 @@
                                      data-selected-features="[]">
 
                                     <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }}
-                                    onclick="addToCart(this)" aria-label="افزودن به سبد خرید"
-                                            title="افزودن به سبد خرید" data-product-id="{{ $product->id }}"
+                                    onclick="addToCart(this)" aria-label="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}"
+                                            title="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" data-product-id="{{ $product->id }}"
                                             class="grid px-3 py-2 w-full text-xs shrink-0 place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] !text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
 
-                                        افزودن به سبد خرید
+                                        {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}
                                     </button>
                                 </div>
 
@@ -469,10 +475,10 @@
                  data-special-price="{{ $product->secondary_price ?? '' }}" data-selected-features="[]">
 
                 <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }} onclick="addToCart(this)"
-                        aria-label="افزودن به سبد خرید" title="افزودن به سبد خرید" data-product-id="{{ $product->id }}"
+                        aria-label="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" title="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" data-product-id="{{ $product->id }}"
                         class="grid px-3 py-1.5 w-full h-full text-xs shrink-0 place-items-center !text-whtie rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
 
-                    افزودن به سبد خرید
+                    {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}
                 </button>
             </div>
 
@@ -577,19 +583,22 @@
 
 
             // ---------- محصول ساده (بدون ویژگی) ----------
-            const OUT_OF_STOCK_ICON = `<span class="text-xs flex items-center justify-center"><svg class="size-4 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/></svg></span>`;
-
             function applySimpleProductStock() {
                 if (tree.length) return; // محصول متغیر کارش با updateCartControls است
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
-                    if (Number(control.dataset.count || 0) >= 1) return;
+                    const stock = Number(control.dataset.count || 0);
+                    const originalPrice = Number(control.dataset.originalPrice || 0);
+                    const specialPrice = Number(control.dataset.specialPrice || 0);
+                    const finalPrice = specialPrice > 0 ? specialPrice : originalPrice;
+
+                    if (stock >= 1 && finalPrice > 0) return;
 
                     control.innerHTML = `
-            <button type="button" disabled aria-label="ناموجود" title="ناموجود"
-                    class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
-                ${OUT_OF_STOCK_ICON}
-            </button>`;
+                        <button type="button" disabled aria-label="تماس جهت استعلام" title="تماس جهت استعلام"
+                                class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
+                            <span class="text-xs font-bold">تماس جهت استعلام</span>
+                        </button>`;
                 });
             }
 
@@ -681,7 +690,7 @@
                 const leafPrice = isLeaf ?
                     (Number(value.special_price || 0) > 0 ? Number(value.special_price) : Number(value.original_price || 0)) :
                     0;
-                const noPrice = isLeaf && stock >= 1 && leafPrice <= 0;
+                const noPrice = isLeaf && leafPrice <= 0;
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
                     if (isLeaf) {
@@ -761,18 +770,10 @@
                         </span>`;
 
                         button.removeAttribute('onclick');
-                    } else if (stock < 1) {
-                        button.innerHTML = `
-                        <span class="text-xs flex items-center justify-center">
-                            <svg class="size-4 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/>
-                            </svg>
-                        </span>`;
-
-                        button.removeAttribute('onclick');
-                    } else if (noPrice) {
-                        button.innerHTML = `<span class="text-xs font-bold">جهت استعلام قیمت</span>`;
-
+                    } else if (stock < 1 || noPrice) {
+                        button.innerHTML = `<span class="text-xs font-bold">تماس جهت استعلام</span>`;
+                        button.setAttribute('aria-label', 'تماس جهت استعلام');
+                        button.setAttribute('title', 'تماس جهت استعلام');
                         button.removeAttribute('onclick');
                     } else {
                         button.innerHTML = CART_ICON;

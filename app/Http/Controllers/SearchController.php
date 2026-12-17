@@ -14,7 +14,6 @@ class SearchController extends Controller
     public function getFilters(Request $request)
     {
         $filters = $request->input('filters');
-        $writer = $filters['writer'] ?? null;
         $category = $filters['category'] ?? null;
         $exists = $filters['exists'] ?? 1;
         $hasDescount = $filters['hasDescount'] ?? 0;
@@ -32,9 +31,6 @@ class SearchController extends Controller
         // قیمت، موجودی و تخفیف محصول متغیر از ویژگی پیش‌فرض می‌آید و بعد از محاسبه، روی کالکشن فیلتر می‌شود.
         $query = Product::with('media');
 
-        if ($writer) {
-            $query->where('products.writer', 'like', '%' . $writer . '%');
-        }
 
         if ($category && is_array($category) && count($category) > 0) {
             $query->whereHas('categories', function ($q) use ($category) {
@@ -128,8 +124,6 @@ class SearchController extends Controller
                     ->where('title', 'like', '%' . $title . '%')
                     ->orWhere('summary', 'like', '%' . $title . '%')
                     ->orWhere('description', 'like', '%' . $title . '%')
-                    ->orWhere('writer', 'like', '%' . $title . '%')
-                    ->orWhere('publication', 'like', '%' . $title . '%')
                     ->orderBy('created_at', 'desc');
             });
         }
