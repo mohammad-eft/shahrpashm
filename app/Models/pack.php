@@ -16,15 +16,24 @@ class pack extends Model
         'is_active',
     ];
 
-    public function gallery(){
+    public function gallery()
+    {
         return $this->hasMany(packGallery::class);
     }
 
-    public function products(){
-        return $this->belongsToMany(product::class, 'product_packs');
+    // public function products(){
+    //     return $this->belongsToMany(product::class, 'product_packs');
+    // }
+
+    public function products()
+    {
+        return $this
+            ->belongsToMany(product::class, 'product_packs')
+            ->withPivot('product_feature_value_id');
     }
 
-    public function carts(){
+    public function carts()
+    {
         return $this->hasMany(carts::class);
     }
 }

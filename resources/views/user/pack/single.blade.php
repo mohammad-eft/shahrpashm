@@ -21,7 +21,7 @@
     }
 </style>
 
-<div class="w-11/12 mx-auto flex max-lg:flex-col gap-5 justify-start p-3 mt-10 bg-white"
+<div class="w-11/12 mx-auto flex max-lg:flex-col gap-5 justify-start p-3 mt-24 bg-white"
     style="box-shadow: 0 0 3px 2px rgb(239, 238, 238);">
     <div class="lg:w-1/2 w-full lg:h-full flex flex-col gap-4 justify-start items-start max-lg:order-2">
         {{-- <span class="px-2 py-1 text-[#0B2116] rounded-full bg-[#CFECD2] max-lg:text-sm">پک اقتصادی</span> --}}

@@ -7,6 +7,8 @@ use App\Models\carts;
 use App\Models\pack;
 use App\Models\packGallery;
 use App\Models\product;
+use App\Models\category;
+use App\Models\brand;
 use App\Models\product_pack;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,7 +56,8 @@ class PackController extends Controller
         }
 
         $setting = homeSetting::document();
-
+        $categories = category::whereNot('title', 'بدون دسته بندی')->get();
+        $brands = brand::all();
         return view('admin.pack.create', [
             'setting' => $setting,
             'products' => $products,
@@ -322,16 +325,67 @@ class PackController extends Controller
         return view('admin.pack.list', ['setting' => $setting, 'packs' => $packs, 'packData' => $packData]);
     }
 
+    // public function edit(Pack $pack)
+    // {
+    //     $setting = HomeSetting::document();
+
+    //     $pack->load(['products', 'gallery']);
+
+    //     $products = Product::with('media')->get();
+
+    //     $selectedProductIds = $pack->products->pluck('id')->toArray();
+
+    //     foreach ($products as $product) {
+    //         $product->image = 'default.png';
+    //         if ($product->media->isNotEmpty()) {
+    //             foreach ($product->media as $media) {
+    //                 if ($media->is_main) {
+    //                     $product->image = $media->media_path;
+    //                     break;
+    //                 }
+    //             }
+    //         }
+    //         if ($product->secondary_price && $product->primary_price > 0) {
+    //             $compare = $product->primary_price - $product->secondary_price;
+    //             $x = $compare / $product->primary_price;
+    //             $product->percent = intval($x * 100);
+    //         } else {
+    //             $product->percent = 0;
+    //         }
+    //     }
+
+    //     if (!$pack->image) {
+    //         $pack->image = 'default.png';
+    //     }
+    //     if ($pack->secondary_price && $pack->primary_price > 0) {
+    //         $compare = $pack->primary_price - $pack->secondary_price;
+    //         $x = $compare / $pack->primary_price;
+    //         $pack->percent = intval($x * 100);
+    //     } else {
+    //         $pack->percent = 0;
+    //     }
+
+    //     return view('admin.pack.edit', [
+    //         'setting' => $setting,
+    //         'pack' => $pack,
+    //         'products' => $products,
+    //         'selectedProductIds' => $selectedProductIds,
+    //     ]);
+    // }
     public function edit(Pack $pack)
     {
-        $setting = HomeSetting::document();
+        $setting = homeSetting::document();
 
-        $pack->load(['products', 'gallery']);
+        // دریافت محصولات و اطلاعات جدول واسط + گالری پک
+        $pack->load([
+            'products',
+            'gallery'
+        ]);
 
-        $products = Product::with('media')->get();
+        // دریافت تمام محصولات
+        $products = product::with('media')->get();
 
-        $selectedProductIds = $pack->products->pluck('id')->toArray();
-
+        // آماده‌سازی اطلاعات محصولات برای نمایش
         foreach ($products as $product) {
             $product->image = 'default.png';
             if ($product->media->isNotEmpty()) {
@@ -350,10 +404,62 @@ class PackController extends Controller
                 $product->percent = 0;
             }
         }
+        // محصولات ثابت انتخاب‌شده در پک
+        $selectedProductIds = $pack
+            ->products
+            ->filter(function ($product) {
+                return empty($product->pivot->product_feature_value_id);
+            })
+            ->pluck('id')
+            ->unique()
+            ->values()
+            ->toArray();
+        // محصولات متغیر و ترکیب‌های انتخاب‌شده
+        $selectedVariantIds = $pack
+            ->products
+            ->filter(function ($product) {
+                return !empty($product->pivot->product_feature_value_id);
+            })
+            ->map(function ($product) {
+                return [
+                    'product_id' => $product->id,
+                    'product_feature_value_id' => $product->pivot->product_feature_value_id,
+                ];
+            })
+            ->values()
+            ->toArray();
 
-        if (!$pack->image) {
-            $pack->image = 'default.png';
+        // ساخت اطلاعات محصولات متغیر
+        $variableProducts = [];
+
+        foreach ($products as $product) {
+            $features = DB::table('product_features')
+                ->where('product_id', $product->id)
+                ->orderBy('sort_order')
+                ->get();
+
+            if ($features->isEmpty()) {
+                continue;
+            }
+
+            $featureIds = $features->pluck('id')->toArray();
+
+            $values = DB::table('product_feature_values')
+                ->whereIn('product_feature_id', $featureIds)
+                ->orderBy('sort_order')
+                ->get();
+
+            $variableProducts[$product->id] = [
+                'title' => $product->title,
+                'weight' => (float) ($product->weight ?? 0),
+                'features' => $this->buildPackFeatureNodes(
+                    $features,
+                    $values,
+                    null
+                ),
+            ];
         }
+        // محاسبه درصد تخفیف پک
         if ($pack->secondary_price && $pack->primary_price > 0) {
             $compare = $pack->primary_price - $pack->secondary_price;
             $x = $compare / $pack->primary_price;
@@ -361,75 +467,233 @@ class PackController extends Controller
         } else {
             $pack->percent = 0;
         }
-
         return view('admin.pack.edit', [
             'setting' => $setting,
             'pack' => $pack,
             'products' => $products,
             'selectedProductIds' => $selectedProductIds,
+            'selectedVariantIds' => $selectedVariantIds,
+            'variableProducts' => $variableProducts,
         ]);
     }
 
     public function update(Request $request, pack $pack)
     {
-        $pack->title = $request->title;
-        $pack->summary = $request->summary;
-        $pack->description = $request->description;
-        if (isset($request->product)) {
-            product_pack::where('pack_id', $pack->id)->delete();
-            foreach ($request->product as $productId) {
-                product_pack::create([
-                    'product_id' => $productId,
-                    'pack_id' => $pack->id
+        // 1. اعتبارسنجی اطلاعات فرم
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['nullable', 'string'],
+            'description' => ['nullable', 'string'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'weight' => ['nullable', 'numeric', 'min:0'],
+            'main_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:5120'
+            ],
+            'remove_main_image' => ['nullable', 'boolean'],
+            'gallery' => ['nullable', 'array'],
+            'gallery.*' => [
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:5120'
+            ],
+            'product_items' => ['required', 'array', 'min:1'],
+            'product_items.*.product_id' => [
+                'required',
+                'integer',
+                'exists:products,id'
+            ],
+            'product_items.*.product_feature_value_id' => [
+                'nullable',
+                'integer'
+            ],
+        ]);
+
+        // dd($request->all(), $validated);
+
+        $items = $validated['product_items'];
+
+        // 2. بررسی محصولات و ترکیب‌های انتخاب‌شده
+        $usedCombinations = [];
+
+        foreach ($items as $index => $item) {
+            $productId = (int) $item['product_id'];
+            $valueId = $item['product_feature_value_id'] ?? null;
+
+            // بررسی متغیر بودن محصول
+            $hasFeatures = DB::table('product_features')
+                ->where('product_id', $productId)
+                ->exists();
+
+            // محصول ثابت نباید ترکیب داشته باشد
+            if (!$hasFeatures && $valueId !== null) {
+                return back()->withInput()->withErrors([
+                    "product_items.$index.product_feature_value_id" =>
+                        'برای محصول ساده امکان انتخاب ترکیب وجود ندارد.'
                 ]);
             }
-        }
-        if (isset($request->main_image)) {
-            if ($pack->image) {
-                Storage::disk('public')->delete($pack->image);
+
+            // محصول متغیر حتماً باید ترکیب داشته باشد
+            if ($hasFeatures && $valueId === null) {
+                return back()->withInput()->withErrors([
+                    "product_items.$index.product_feature_value_id" =>
+                        'برای محصول متغیر باید یک ترکیب انتخاب کنید.'
+                ]);
             }
-            $name = $request->main_image->getClientOriginalName();
-            $fullName = time() . '_' . $name;
-            $path = $request->main_image->storeAs('productPack', $fullName, 'public');
-            $pack->image = $path;
-        }
-        $pack->primary_price = $request->price;
-        $pack->secondary_price = $request->discount;
-        $pack->is_active = isset($request->is_active) ? 1 : 0;
-        if (isset($request->gallery)) {
-            if (count($pack->gallery)) {
-                foreach ($pack->gallery as $g) {
-                    Storage::disk('public')->delete($g->image);
+
+            if ($valueId !== null) {
+                $valueId = (int) $valueId;
+
+                // بررسی تعلق ترکیب به محصول انتخاب‌شده
+                $validValue = DB::table('product_feature_values')
+                    ->join(
+                        'product_features',
+                        'product_features.id',
+                        '=',
+                        'product_feature_values.product_feature_id'
+                    )
+                    ->where('product_feature_values.id', $valueId)
+                    ->where('product_features.product_id', $productId)
+                    ->exists();
+
+                // بررسی نداشتن زیرشاخه
+                $hasChildren = DB::table('product_features')
+                    ->where('parent_value_id', $valueId)
+                    ->exists();
+
+                if (!$validValue || $hasChildren) {
+                    return back()->withInput()->withErrors([
+                        "product_items.$index.product_feature_value_id" =>
+                            'ترکیب انتخاب‌شده معتبر نیست.'
+                    ]);
                 }
-                packGallery::where('pack_id', $pack->id)->delete();
-            }
-            foreach ($request->gallery as $gallery) {
-                $gName = $gallery->getClientOriginalName();
-                $fullGName = time() . '_' . $gName;
-                $gPath = $gallery->storeAs('productPack', $fullGName, 'public');
-                packGallery::create([
-                    'image' => $gPath,
-                    'pack_id' => $pack->id
-                ]);
+
+                // جلوگیری از انتخاب ترکیب تکراری
+                $combinationKey = $productId . '-' . $valueId;
+
+                if (isset($usedCombinations[$combinationKey])) {
+                    return back()->withInput()->withErrors([
+                        "product_items.$index.product_feature_value_id" =>
+                            'این ترکیب قبلاً انتخاب شده است.'
+                    ]);
+                }
+
+                $usedCombinations[$combinationKey] = true;
             }
         }
-        $pack->save();
+
+        // 3. نگهداری مسیر تصاویر قبلی برای حذف پس از ذخیره موفق
+        $oldMainImage = $pack->image;
+        $oldGalleryImages = [];
+
+        // 4. ذخیره تصویر اصلی جدید
+        $mainImagePath = null;
+
+        if ($request->hasFile('main_image')) {
+            $mainImagePath = $request
+                ->file('main_image')
+                ->store('productPack', 'public');
+        }
+
+        // 5. ذخیره اطلاعات پک و محصولات داخل تراکنش
+        DB::transaction(function () use (
+            $request,
+            $validated,
+            $items,
+            $pack,
+            $mainImagePath,
+            &$oldGalleryImages
+        ) {
+            // به‌روزرسانی اطلاعات پک
+            $pack->title = $validated['title'];
+            $pack->summary = $validated['summary'] ?? null;
+            $pack->description = $validated['description'] ?? null;
+            $pack->primary_price = $validated['price'] ?? null;
+            $pack->secondary_price = $validated['discount'] ?? null;
+            $pack->weight = $validated['weight'] ?? 0;
+            $pack->is_active = $request->has('is_active') ? 1 : 0;
+
+            // اگر تصویر جدید ارسال شده باشد، جایگزین تصویر قبلی می‌شود
+            if ($mainImagePath) {
+                $pack->image = $mainImagePath;
+            }
+            // اگر کاربر درخواست حذف تصویر داده باشد
+            elseif ($request->boolean('remove_main_image')) {
+                $pack->image = null;
+            }
+
+            $pack->save();
+
+            // حذف محصولات قبلی از جدول واسط
+            product_pack::where('pack_id', $pack->id)->delete();
+
+            // ثبت مجدد تمام محصولات و ترکیب‌های انتخاب‌شده
+            foreach ($items as $item) {
+                $valueId = $item['product_feature_value_id'] ?? null;
+
+                product_pack::create([
+                    'pack_id' => $pack->id,
+                    'product_id' => (int) $item['product_id'],
+                    'product_feature_value_id' => $valueId ?: null,
+                ]);
+            }
+
+            // اگر تصاویر گالری جدید ارسال شده باشند،
+            // گالری قبلی جایگزین می‌شود
+            if ($request->hasFile('gallery')) {
+                $oldGalleryImages = packGallery::where('pack_id', $pack->id)
+                    ->pluck('image')
+                    ->toArray();
+
+                packGallery::where('pack_id', $pack->id)->delete();
+
+                foreach ($request->file('gallery') as $image) {
+                    $imagePath = $image->store('productPack', 'public');
+
+                    packGallery::create([
+                        'pack_id' => $pack->id,
+                        'image' => $imagePath,
+                    ]);
+                }
+            }
+        });
+
+        // 6. حذف تصویر اصلی قبلی، در صورت جایگزینی یا حذف
+        if (
+            $oldMainImage &&
+            ($mainImagePath || $request->boolean('remove_main_image'))
+        ) {
+            Storage::disk('public')->delete($oldMainImage);
+        }
+
+        // 7. حذف تصاویر گالری قبلی
+        foreach ($oldGalleryImages as $image) {
+            Storage::disk('public')->delete($image);
+        }
+
         return to_route('pack.list');
     }
 
-    public function delete(pack $pack)
+    public function delete(Pack $pack)
     {
-        if (count($pack->gallery)) {
-            foreach ($pack->gallery as $g) {
-                Storage::disk('public')->delete($g->image);
+        if(count($pack->gallery)){
+            foreach ($pack->gallery as $gallery) {
+                Storage::disk('public')->delete($gallery->image);
             }
-            packGallery::where('pack_id', $pack->id)->delete();
+            $pack->gallery()->delete();
         }
+        $pack->products()->detach();
+
+
         if ($pack->image) {
             Storage::disk('public')->delete($pack->image);
         }
-        $pack->products()->detach();
+
         $pack->delete();
+
         return to_route('pack.list');
     }
 
