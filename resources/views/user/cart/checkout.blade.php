@@ -22,6 +22,42 @@
             color: #0a0a0a;
         }
     </style>
+
+
+
+    <div id="message"
+        class="fixed z-[9999] top-6 left-1/2 -translate-x-1/2
+           w-[calc(100%-2rem)] sm:w-auto sm:min-w-[320px]
+           flex items-center gap-3 px-4 py-3
+           rounded-2xl bg-white border border-red-100
+           shadow-[0_10px_40px_rgba(0,0,0,0.10)]
+           transition-all duration-500
+           invisible opacity-0 -translate-y-4">
+
+        <div
+            class="w-10 h-10 shrink-0 rounded-xl bg-red-50
+                flex items-center justify-center text-red-600">
+            !
+        </div>
+
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-gray-800" id="messageTitle">
+                سفارش با موفقیت ثبت شد
+            </p>
+        </div>
+
+        <button type="button"
+            onclick="this.closest('#message').classList.add('invisible','opacity-0','-translate-y-4')"
+            class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center
+               text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+    
+
     <form action="{{ route('order.store') }}" method="POST" enctype="multipart/form-data"
         id="checkoutForm" class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8 lg:mt-40">
 
@@ -70,7 +106,8 @@
                         <div class="relative">
                             <select id="province"
                                 class="w-full bg-gray-100 border-none rounded-lg p-3 appearance-none focus:ring-2 focus:ring-(--bg-dark-green) focus:ring-(--bg-dark-green) outline-none cursor-pointer
-               [&>option]:bg-(--bg-dark-green) [&>option]:text-white">
+               [&>option]:bg-(--bg-dark-green) [&>option]:text-white" required>
+                                <option value="" selected disabled>انتخاب کنید</option>
                                 @foreach ($provinces as $province)
                                     <option value="{{ $province->id }}" @if (Auth::check() &&
                                             (count(Auth::user()->addresses) && Auth::user()->addresses[0]->city->province->id == $province->id)) selected @endif>
@@ -91,8 +128,8 @@
                         <div class="relative">
                             <select name="cityId" id="city"
                                 class="w-full bg-gray-100 border-none rounded-lg p-3 appearance-none focus:ring-2 focus:ring-(--bg-dark-green) focus:ring-(--bg-dark-green) outline-none cursor-pointer
-               [&>option]:bg-(--bg-dark-green) [&>option]:text-white">
-                                <option disabled>یک شهر انتخاب کنید</option>
+               [&>option]:bg-(--bg-dark-green) [&>option]:text-white" required>
+                                <option value selected disabled>یک شهر انتخاب کنید</option>
                                 @foreach ($cities as $city)
                                     <option value="{{ $city->id }}" @if (Auth::check() && (count(Auth::user()->addresses) && Auth::user()->addresses[0]->city->id == $city->id)) selected @endif>
                                         {{ $city->title }}</option>
@@ -112,6 +149,7 @@
                 @error('cityId')
                     <p class="text-xs text-red-500">{{ $message }}</p>
                 @enderror
+
 
                 <div>
                     <label class="block text-sm font-medium mb-2">جزئیات آدرس <span class="text-red-500">*</span></label>
@@ -510,34 +548,95 @@
     //         document.querySelector('#checkoutForm').submit()
     //     }
     // }
-    function submitForm(e) {
+    // function submitForm(e) {
 
-        e.preventDefault();
+    //     e.preventDefault();
 
-        if (document.getElementById('name').value.trim() === '') {
-            alert('لطفاً نام خود را وارد کنید');
-            return;
-        }
+    //     if (document.getElementById('name').value.trim() === '') {
+    //         alert('لطفاً نام خود را وارد کنید');
+    //         return;
+    //     }
 
-        if (document.getElementById('family').value.trim() === '') {
-            alert('لطفاً نام خانوادگی خود را وارد کنید');
-            return;
-        }
+    //     if (document.getElementById('family').value.trim() === '') {
+    //         alert('لطفاً نام خانوادگی خود را وارد کنید');
+    //         return;
+    //     }
 
-        if (document.getElementById('address').value.trim() === '') {
-            alert('لطفاً آدرس خود را وارد کنید');
-            return;
-        }
+    //     if (document.getElementById('address').value.trim() === '') {
+    //         alert('لطفاً آدرس خود را وارد کنید');
+    //         return;
+    //     }
 
-        if (document.getElementById('receipt').value === '') {
-            alert('لطفاً تصویر رسید پرداخت را انتخاب کنید');
-            return;
-        }
+    //     if (document.getElementById('receipt').value === '') {
+    //         alert('لطفاً تصویر رسید پرداخت را انتخاب کنید');
+    //         return;
+    //     }
 
-        loader('open');
+    //     loader('open');
 
-        document.querySelector('#checkoutForm').submit();
+    //     document.querySelector('#checkoutForm').submit();
+    // }
+
+function submitForm(e) {
+
+    e.preventDefault();
+
+    if (document.getElementById('name').value.trim() === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا نام خود را وارد کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+        return;
     }
+    if (document.getElementById('province').value.trim() === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا استان را انتخاب کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+        return;
+    }
+    if (document.getElementById('city').value.trim() === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا شهر را انتخاب کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+              
+        return;
+    }
+    if (document.getElementById('family').value.trim() === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا نام خانوادگی خود را وارد کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+        return;
+    }
+
+    if (document.getElementById('address').value.trim() === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا آدرس خود را وارد کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+        return;
+    }
+
+    if (document.getElementById('receipt').value === '') {
+        message.classList.remove('invisible', 'opacity-0', '-translate-y-4')
+        messageTitle.innerText = 'لطفا رسید خود را آپلود کنید'
+        setTimeout(() => {
+            message.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+        return;
+    }
+
+    loader('open');
+
+    document.querySelector('#checkoutForm').submit();
+}
 (() => {
     'use strict';
 
