@@ -1,3 +1,5 @@
+
+const itemQuantities = {};
 const selectedItems = [];
 
 
@@ -11,7 +13,18 @@ const variantPrice = document.getElementById('variantPrice');
 const confirmVariant = document.getElementById('confirmVariant');
 
 function formatPrice(price) {
-    return Number(price || 0).toLocaleString('en-US');
+    return Math.round(Number(price || 0))
+        .toString()
+        .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
 function openVariantModal(productId) {
@@ -124,7 +137,7 @@ function showVariantPrice(value) {
     confirmVariant.disabled = false;
 }
 
-confirmVariant.addEventListener('click', function () {
+confirmVariant?.addEventListener('click', function () {
     if (!currentVariantValue || !currentProductId) return;
 
     const product = variableProducts[currentProductId];
@@ -140,18 +153,6 @@ confirmVariant.addEventListener('click', function () {
         return;
     }
 
-    // selectedItems.push({
-    //     product_id: currentProductId,
-    //     product_feature_value_id: currentVariantValue.id,
-    //     title: product.title,
-    //     attributes: [...currentVariantPath],
-    //     price: Number(
-    //         currentVariantValue.special_price ||
-    //         currentVariantValue.original_price ||
-    //         0
-    //     ),
-    // });
-
     selectedItems.push({
         product_id: currentProductId,
         product_feature_value_id: currentVariantValue.id,
@@ -162,64 +163,78 @@ confirmVariant.addEventListener('click', function () {
             currentVariantValue.original_price ||
             0
         ),
-        weight: Number(currentVariantValue.weight ?? product.weight ?? 0)
-    }); 
+        weight: Number(currentVariantValue.weight ?? product.weight ?? 0) || 0,
+        quantity: 1
+    });
 
     renderSelectedItems();
     closeVariantModal();
 });
 
 document.getElementById('closeVariantModal')
-    .addEventListener('click', closeVariantModal);
+    ?.addEventListener('click', closeVariantModal);
 
 document.getElementById('cancelVariant')
-    .addEventListener('click', closeVariantModal);
+    ?.addEventListener('click', closeVariantModal);
+
 
 function renderSelectedItems() {
     const selectedValues = booksMultiSelect
         ? booksMultiSelect.selectedValues.map(String)
         : [];
 
-    // const fixedItems = selectedValues.map(productId => {
-    //     const product = booksData[productId];
+    // محصولات ثابت
+    // (محصول متغیر هرگز به‌عنوان «ثابت» ارسال نمی‌شود؛ سرور آن را رد می‌کند)
+    const fixedItems = selectedValues
+        .filter(productId => booksData[productId] && !variableProducts[productId])
+        .map(productId => {
+            const product = booksData[productId];
+            const key = `${productId}-fixed`;
 
-    //     return {
-    //         product_id: productId,
-    //         product_feature_value_id: null,
-    //         title: product.title,
-    //         attributes: [],
-    //         price: Number(product.price || 0),
-    //     };
-    // });
+            return {
+                key,
+                product_id: productId,
+                product_feature_value_id: null,
+                title: product.title,
+                attributes: [],
+                price: Number(product.price || 0),
+                weight: Number(product.weight || 0),
+                quantity: Math.max(1, Number(itemQuantities[key] || 1))
+            };
+        });
 
-    const fixedItems = selectedValues.map(productId => {
-        const product = booksData[productId];
-
-        return {
-            product_id: productId,
-            product_feature_value_id: null,
-            title: product.title,
-            attributes: [],
-            price: Number(product.price || 0),
-            weight: Number(product.weight || 0)
-        };
-    });
+    // محصولات متغیر
+    const variableItems = selectedItems.map(item => ({
+        ...item,
+        key: `${item.product_id}-${item.product_feature_value_id}`,
+        quantity: Number(item.quantity || 1)
+    }));
 
     const allItems = [
         ...fixedItems,
-        ...selectedItems,
+        ...variableItems
     ];
+
+    // تعدادِ محصولاتی که دیگر انتخاب نیستند پاک شود
+    const activeKeys = new Set(fixedItems.map(item => item.key));
+    Object.keys(itemQuantities).forEach(key => {
+        if (!activeKeys.has(key)) delete itemQuantities[key];
+    });
 
     const inputsContainer = document.getElementById('productItemsInputs');
 
     inputsContainer.innerHTML = allItems.map((item, index) => `
         <input type="hidden"
             name="product_items[${index}][product_id]"
-            value="${item.product_id}">
+            value="${escapeHtml(item.product_id)}">
 
         <input type="hidden"
             name="product_items[${index}][product_feature_value_id]"
-            value="${item.product_feature_value_id ?? ''}">
+            value="${escapeHtml(item.product_feature_value_id ?? '')}">
+
+        <input type="hidden"
+            name="product_items[${index}][quantity]"
+            value="${item.quantity}">
     `).join('');
 
     selectedCountSpan.textContent = allItems.length;
@@ -229,15 +244,18 @@ function renderSelectedItems() {
             '<p class="text-slate-400 italic text-center py-4">هنوز محصولی انتخاب نشده است</p>';
     } else {
         selectedItemsList.innerHTML = allItems.map(item => {
-            const attributes = item.attributes
-                .map(attr => attr.value)
+            const attributes = (item.attributes || [])
+                .map(attr => escapeHtml(attr.value))
                 .join(' / ');
 
+            const itemTotal = item.price * item.quantity;
+
             return `
-                <div class="flex justify-between items-center gap-3 py-2 border-b border-slate-100 last:border-0">
-                    <div class="min-w-0">
+                <div class="flex justify-between items-center gap-3 py-3 border-b border-slate-100 last:border-0">
+
+                    <div class="min-w-0 flex-1">
                         <div class="font-medium text-slate-700">
-                            ${item.title}
+                            ${escapeHtml(item.title)}
                         </div>
 
                         ${attributes ? `
@@ -245,75 +263,154 @@ function renderSelectedItems() {
                                 ${attributes}
                             </div>
                         ` : ''}
+
+                        <div class="mt-2 text-xs text-slate-500">
+                            قیمت واحد: ${formatPrice(item.price)} تومان
+                        </div>
                     </div>
 
-                    <span class="shrink-0 font-medium text-indigo-600">
-                        ${formatPrice(item.price)} تومان
-                    </span>
+                    <div class="shrink-0 flex flex-col items-end gap-2">
+                        <div class="flex items-center gap-2" dir="ltr">
+                            <button
+                                type="button"
+                                data-item-action="decrease"
+                                data-item-key="${escapeHtml(item.key)}"
+                                class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-lg font-bold text-slate-600 transition hover:bg-slate-100"
+                                aria-label="کاهش تعداد"
+                            >−</button>
+
+                            <span class="min-w-[28px] text-center text-sm font-bold text-slate-700">
+                                ${item.quantity}
+                            </span>
+
+                            <button
+                                type="button"
+                                data-item-action="increase"
+                                data-item-key="${escapeHtml(item.key)}"
+                                class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-lg font-bold text-slate-600 transition hover:bg-slate-100"
+                                aria-label="افزایش تعداد"
+                            >+</button>
+                        </div>
+
+                        <span class="font-medium text-indigo-600 text-sm">
+                            ${formatPrice(itemTotal)} تومان
+                        </span>
+
+                        <button
+                            type="button"
+                            data-item-action="remove"
+                            data-item-key="${escapeHtml(item.key)}"
+                            class="text-xs font-medium text-rose-500 transition hover:text-rose-700"
+                        >حذف از پک</button>
+                    </div>
+
                 </div>
             `;
         }).join('');
     }
 
-    // محاسبه مجموع قیمت محصولات
+    // مجموع قیمت با احتساب تعداد
     const total = allItems.reduce(
-        (sum, item) => sum + Number(item.price || 0),
+        (sum, item) =>
+            sum + (Number(item.price || 0) * Number(item.quantity || 1)),
         0
     );
 
-    // محاسبه مجموع وزن محصولات
-   
-    calculateTotalWeight();
-    // نمایش مجموع قیمت
+    // مجموع وزن با احتساب تعداد
+    calculateTotalWeight(allItems);
+
     totalPriceSpan.textContent = formatPrice(total) + ' تومان';
 
-    // قرار دادن قیمت نهایی در فیلد قیمت پک
     document.getElementById('packPrice').value = total;
-
-
-    
 }
 
-function calculateTotalWeight() {
-    const initialFixedWeight = initialSelectedProductIds.reduce(
-        (sum, productId) => {
-            return sum + Number(booksData[String(productId)]?.weight || 0);
-        },
-        0
+
+// مدیریت تعداد و حذف محصولات از پک
+// باگ قبلی: این listener هنگام لود فایل روی selectedItemsList ثبت می‌شد، در حالی که
+// آن متغیر بعداً در بلید تعریف می‌شود → ReferenceError و دکمه‌های + / − کار نمی‌کردند.
+function handleSelectedItemsClick(e) {
+    const button = e.target.closest('[data-item-action][data-item-key]');
+    if (!button) return;
+
+    const key = button.dataset.itemKey;
+    const action = button.dataset.itemAction;
+
+    // محصول متغیر
+    const variableIndex = selectedItems.findIndex(item =>
+        `${item.product_id}-${item.product_feature_value_id}` === key
     );
 
-    const currentFixedWeight = booksMultiSelect.data
-        .filter(item => item.selected)
-        .reduce((sum, item) => {
-            return sum + Number(booksData[String(item.value)]?.weight || 0);
-        }, 0);
+    if (variableIndex !== -1) {
+        const item = selectedItems[variableIndex];
 
-    const initialVariableWeight = initialSelectedVariants.reduce(
-        (sum, item) => {
-            const product = variableProducts[String(item.product_id)];
-            if (!product) return sum;
+        if (action === 'increase') {
+            item.quantity = Number(item.quantity || 1) + 1;
+        } else if (action === 'decrease') {
+            item.quantity = Number(item.quantity || 1) - 1;
+        }
 
-            const details = findVariantDetails(
-                product.features || [],
-                String(item.product_feature_value_id)
+        if (action === 'remove' || item.quantity <= 0) {
+            const productId = String(item.product_id);
+            const valueId = String(item.product_feature_value_id);
+
+            selectedItems.splice(variableIndex, 1);
+
+            // تیک ترکیب حذف‌شده را از لیست انتخاب محصولات هم بردار
+            const variantOption = document.querySelector(
+                `#ms-booksMultiSelect .multi-select-variant-option[data-product-id="${CSS.escape(productId)}"][data-value-id="${CSS.escape(valueId)}"]`
             );
 
-            return sum + Number(
-                details?.value?.weight ?? product.weight ?? 0
-            );
-        },
-        0
-    );
+            if (variantOption) {
+                variantOption.classList.remove('is-selected');
+                const checkbox = variantOption.querySelector('.multi-select-variant-checkbox');
+                if (checkbox) checkbox.checked = false;
+            }
+        }
 
-    const currentVariableWeight = selectedItems.reduce(
-        (sum, item) => sum + Number(item.weight || 0),
-        0
-    );
+        renderSelectedItems();
+        return;
+    }
 
-    const addedWeight =
-        (currentFixedWeight - initialFixedWeight) +
-        (currentVariableWeight - initialVariableWeight);
+    // محصول ثابت
+    const fixedProductId = key.replace(/-fixed$/, '');
+    const isFixedItem = key.endsWith('-fixed');
 
-    document.getElementById('packWeight').value =
-        Math.max(0, initialPackWeight + addedWeight);
+    if (!isFixedItem || !booksMultiSelect) return;
+
+    const currentQuantity = Number(itemQuantities[key] || 1);
+
+    if (action === 'increase') {
+        itemQuantities[key] = currentQuantity + 1;
+        renderSelectedItems();
+    } else if (action === 'decrease') {
+        const nextQuantity = currentQuantity - 1;
+
+        if (nextQuantity <= 0) {
+            delete itemQuantities[key];
+            booksMultiSelect.unselect(fixedProductId);
+        } else {
+            itemQuantities[key] = nextQuantity;
+            renderSelectedItems();
+        }
+    } else if (action === 'remove') {
+        delete itemQuantities[key];
+        booksMultiSelect.unselect(fixedProductId);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const list = document.getElementById('selectedItemsList');
+
+    if (list) {
+        list.addEventListener('click', handleSelectedItemsClick);
+    }
+});
+
+function calculateTotalWeight(allItems = []) {
+    const totalWeight = allItems.reduce((sum, item) => {
+        return sum +
+            (Number(item.weight || 0) * Number(item.quantity || 1));
+    }, 0);
+
+    document.getElementById('packWeight').value = Math.round(totalWeight * 1000) / 1000;
 }

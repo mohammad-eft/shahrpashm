@@ -10,5 +10,6 @@ class product_pack extends Model
         'product_id',
         'pack_id',
         'product_feature_value_id',
+        'qunatity',
     ];
 }

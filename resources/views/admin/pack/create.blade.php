@@ -307,6 +307,9 @@
             font-size: 13px;
             font-style: italic;
         }
+        .multi-select-filter-hidden {
+            display: none !important;
+        }
     </style>
 
     <!-- هدر -->
@@ -357,11 +360,24 @@
 
                 <div class="space-y-5">
                     @csrf
+
+                    {{-- نمایش خطاهای اعتبارسنجی (قبلاً هیچ خطایی نشان داده نمی‌شد و ذخیره بی‌صدا شکست می‌خورد) --}}
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+                            <p class="mb-1 font-bold">پک ذخیره نشد:</p>
+                            <ul class="list-disc space-y-1 pr-5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <!-- عنوان -->
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1.5">عنوان پک <span
                                 class="text-rose-500">*</span></label>
-                        <input type="text" id="packTitle" name="title" required
+                        <input type="text" id="packTitle" name="title" value="{{ old('title') }}" required
                             placeholder="مثلا پک لباسهای زمستانی"
                             class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm">
                     </div>
@@ -370,19 +386,19 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1.5">خلاصه</label>
                         <textarea id="packSummary" name="summary" rows="2" placeholder="توضیح کوتاه درباره پک..."
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none"></textarea>
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none">{{ old('summary') }}</textarea>
                     </div>
                     <!-- وزن -->
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1.5">وزن (کیلو)</label>
-                        <input id="packWeight" name="weight" value="1"
+                        <input id="packWeight" name="weight" value="{{ old('weight', 1) }}" inputmode="decimal"
                             class="w-full px-4 py-2.5 in-fa rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none">
                     </div>
 
                     <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
                         <span class="text-sm font-semibold text-[#465F56]">فعال بودن پکیج</span>
                         <label for="is_active" class="pf-switch mb-0">
-                            <input type="checkbox" name="is_active" value="1" id="is_active" checked @checked(old('is_active'))>
+                            <input type="checkbox" name="is_active" value="1" id="is_active" @checked($errors->any() ? old('is_active') : true)>
                             <span></span><span></span>
                         </label>
                     </div>
@@ -393,11 +409,11 @@
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1.5">قیمت (تومان)</label>
                             <input type="number" id="packPrice" name="price" placeholder="۰"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm">
+                                class="w-full px-4 py-2.5 rounded-xl in-fa border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1.5">تخفیف (٪)</label>
-                            <input type="number" id="packDiscount" name="discount" placeholder="۰"
+                            <input type="number" id="packDiscount" name="discount" value="{{ old('discount') }}" min="0" max="100" step="any" placeholder="۰"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm">
                         </div>
                     </div>
@@ -463,7 +479,7 @@
                 </div>
                 <div class="mt-4 pt-4 border-t border-indigo-100 flex justify-between items-center">
                     <span class="text-sm font-medium text-slate-700">مجموع قیمت محصولات:</span>
-                    <span id="totalPrice" class="font-bold text-indigo-700">۰ تومان</span>
+                    <span id="totalPrice" class="font-bold text-indigo-700 in-fa">۰ تومان</span>
                 </div>
             </div>
         </div>
@@ -482,6 +498,48 @@
                     </h2>
                     <span class="text-xs text-slate-400">با کلیک روی محصولات، آن‌ها را به پک اضافه کنید</span>
                 </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+
+                    <!-- فیلتر دسته‌بندی -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            فیلتر دسته‌بندی
+                        </label>
+
+                        <details class="relative">
+                            <summary class="cursor-pointer list-none w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-600 flex justify-between items-center">
+                                <span id="categoryFilterLabel">انتخاب دسته‌بندی‌ها</span>
+                                <span>⌄</span>
+                            </summary>
+
+                            <div id="categoryFilterList"
+                                class="absolute top-full right-0 left-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- فیلتر برند -->
+                    <div>
+                        <label for="brandFilter"
+                            class="block text-sm font-medium text-slate-700 mb-2">
+                            فیلتر برند
+                        </label>
+
+                        <select id="brandFilter"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-500">
+                            <option value="">همه برندها</option>
+
+                            @foreach ($brands as $brand)
+                                <option value="{{ $brand->id }}">
+                                    {{ $brand->title }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                </div>
+
                 {{-- name="product[]" --}}
                 <select id="booksMultiSelect" class="w-full" data-placeholder="جستجو و انتخاب محصولات..." multiple
                     data-multi-select>
@@ -578,7 +636,7 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1.5">توضیحات کامل</label>
                     <textarea id="editor" name="description" rows="4" placeholder="توضیحات مفصل درباره محتوا، ویژگی‌ها و..."
-                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none"></textarea>
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm resize-none">{{ old('description') }}</textarea>
                 </div>
             </div>
         </div>
@@ -953,13 +1011,6 @@
                             selectedItems.splice(existingIndex, 1);
                         } else {
                             const path = JSON.parse(variantOption.dataset.path || '[]');
-                            // selectedItems.push({
-                            //     product_id: productId,
-                            //     product_feature_value_id: valueId,
-                            //     title: variableProducts[productId].title,
-                            //     attributes: path,
-                            //     price: Number(variantOption.dataset.price || 0)
-                            // });
                             selectedItems.push({
                                 product_id: productId,
                                 product_feature_value_id: valueId,
@@ -967,8 +1018,10 @@
                                 attributes: path,
                                 price: Number(variantOption.dataset.price || 0),
                                 weight: Number(
-                                    findVariantWeight(variableProducts[productId].features, valueId) || 0
-                                )
+                                    findVariantWeight(variableProducts[productId].features, valueId) ??
+                                    variableProducts[productId].weight ?? 0
+                                ) || 0,
+                                quantity: 1
                             });
                         }
 
@@ -977,6 +1030,7 @@
                         const checkbox = variantOption.querySelector('.multi-select-variant-checkbox');
                         if (checkbox) checkbox.checked = isSelected;
                         renderSelectedItems();
+                        this._updateSelectAll();
                     });
                 });
 
@@ -1114,35 +1168,102 @@
 
                 if (this.options.selectAll) {
                     let selectAllButton = this.element.querySelector('.multi-select-all');
+                    // selectAllButton.onclick = (e) => {
+                    //     e.stopPropagation();
+                    //     if (this.element.classList.contains('disabled')) return;
+                    //     let isSelected = selectAllButton.classList.contains('multi-select-selected');
+                    //     let hitMax = false;
+                    //     this._isBatching = true;
+                    //     this.element.querySelectorAll('.multi-select-option').forEach(option => {
+                    //         if (
+                    //             !option.classList.contains('multi-select-hidden') &&
+                    //             !option.classList.contains('multi-select-filter-hidden')
+                    //         ) {
+                    //             let dataItem = this.data.find(d => String(d.value) === String(option
+                    //                 .dataset.value));
+                    //             if (dataItem && !dataItem.disabled && !variableProducts[String(dataItem.value)] && ((!isSelected && !dataItem
+                    //                     .selected) || (isSelected && dataItem.selected))) {
+                    //                 if (this.options.max && this.selectedValues.length >= this
+                    //                     .options.max && !isSelected) {
+                    //                     hitMax = true;
+                    //                     return;
+                    //                 }
+                    //                 option.click();
+                    //             }
+                    //         }
+                    //     });
+                    //     this._isBatching = false;
+                    //     this._updateSelected();
+                    //     this._syncOriginalSelect();
+                    //     if (this.options.closeListOnItemSelect) {
+                    //         toggleDropdown(true);
+                    //     }
+                    //     if (hitMax) this.options.onMaxReached(this.options.max);
+                    // };
+
                     selectAllButton.onclick = (e) => {
                         e.stopPropagation();
+
                         if (this.element.classList.contains('disabled')) return;
-                        let isSelected = selectAllButton.classList.contains('multi-select-selected');
-                        let hitMax = false;
+
+                        const isSelected = selectAllButton.classList.contains('multi-select-selected');
+
                         this._isBatching = true;
+
+                        // انتخاب یا لغو انتخاب محصولات ثابت
                         this.element.querySelectorAll('.multi-select-option').forEach(option => {
-                            if (!option.classList.contains('multi-select-hidden')) {
-                                let dataItem = this.data.find(d => String(d.value) === String(option
-                                    .dataset.value));
-                                if (dataItem && !dataItem.disabled && !variableProducts[String(dataItem.value)] && ((!isSelected && !dataItem
-                                        .selected) || (isSelected && dataItem.selected))) {
-                                    if (this.options.max && this.selectedValues.length >= this
-                                        .options.max && !isSelected) {
-                                        hitMax = true;
-                                        return;
-                                    }
-                                    option.click();
-                                }
+
+                            if (
+                                option.classList.contains('multi-select-hidden') ||
+                                option.classList.contains('multi-select-filter-hidden')
+                            ) return;
+
+                            const productId = String(option.dataset.value);
+
+                            const dataItem = this.data.find(
+                                d => String(d.value) === productId
+                            );
+
+                            if (
+                                !dataItem ||
+                                dataItem.disabled ||
+                                variableProducts[productId]
+                            ) return;
+
+                            if (!isSelected && !dataItem.selected) {
+                                option.click();
+                            } else if (isSelected && dataItem.selected) {
+                                option.click();
                             }
                         });
+
+                        // انتخاب یا لغو انتخاب تمام ترکیب‌های محصولات متغیر
+                        this.element.querySelectorAll('.multi-select-variant-option').forEach(option => {
+
+                            if (
+                                option.classList.contains('multi-select-hidden') ||
+                                option.classList.contains('multi-select-filter-hidden')
+                            ) return;
+
+                            const variantSelected = option.classList.contains('is-selected');
+
+                            if (!isSelected && !variantSelected) {
+                                option.click();
+                            } else if (isSelected && variantSelected) {
+                                option.click();
+                            }
+                        });
+
                         this._isBatching = false;
+
                         this._updateSelected();
                         this._syncOriginalSelect();
+
                         if (this.options.closeListOnItemSelect) {
                             toggleDropdown(true);
                         }
-                        if (hitMax) this.options.onMaxReached(this.options.max);
                     };
+
                 }
                 if (this.selectElement.id) {
                     if (this.labelClickHandler) {
@@ -1264,16 +1385,64 @@
                 }
             }
 
+            // _updateSelectAll() {
+            //     if (!this.options.selectAll) return;
+            //     const selectAllBtn = this.element.querySelector('.multi-select-all');
+            //     if (selectAllBtn) {
+            //         const enabledData = this.data.filter(d => !d.disabled && !variableProducts[String(d.value)]);
+            //         const allSelected = enabledData.length > 0 && enabledData.every(d => d.selected);
+            //         if (allSelected) selectAllBtn.classList.add('multi-select-selected');
+            //         else selectAllBtn.classList.remove('multi-select-selected');
+            //     }
+            // }
+
             _updateSelectAll() {
                 if (!this.options.selectAll) return;
+
                 const selectAllBtn = this.element.querySelector('.multi-select-all');
-                if (selectAllBtn) {
-                    const enabledData = this.data.filter(d => !d.disabled && !variableProducts[String(d.value)]);
-                    const allSelected = enabledData.length > 0 && enabledData.every(d => d.selected);
-                    if (allSelected) selectAllBtn.classList.add('multi-select-selected');
-                    else selectAllBtn.classList.remove('multi-select-selected');
-                }
+
+                if (!selectAllBtn) return;
+
+                // محصولات ثابت قابل مشاهده
+                const staticOptions = Array.from(
+                    this.element.querySelectorAll('.multi-select-option')
+                ).filter(option => {
+                    const productId = String(option.dataset.value);
+
+                    return (
+                        !variableProducts[productId] &&
+                        !option.classList.contains('multi-select-hidden') &&
+                        !option.classList.contains('multi-select-filter-hidden')
+                    );
+                });
+
+                const staticSelected = staticOptions.every(option => {
+                    const dataItem = this.data.find(
+                        d => String(d.value) === String(option.dataset.value)
+                    );
+
+                    return dataItem && dataItem.selected;
+                });
+
+                // ترکیب‌های محصولات متغیر قابل مشاهده
+                const variantOptions = Array.from(
+                    this.element.querySelectorAll('.multi-select-variant-option')
+                ).filter(option => (
+                    !option.classList.contains('multi-select-hidden') &&
+                    !option.classList.contains('multi-select-filter-hidden')
+                ));
+
+                const variantsSelected = variantOptions.every(option =>
+                    option.classList.contains('is-selected')
+                );
+
+                const hasOptions = staticOptions.length > 0 || variantOptions.length > 0;
+
+                const allSelected = hasOptions && staticSelected && variantsSelected;
+
+                selectAllBtn.classList.toggle('multi-select-selected', allSelected);
             }
+
 
             _updateGroups() {
                 this.element.querySelectorAll('.multi-select-group').forEach(groupEl => {
@@ -1611,13 +1780,20 @@
             @endforeach
         };
 
+        const productsFilterData = {
+            @foreach ($products as $product)
+                '{{ $product->id }}': {
+                    categories: @json($product->categories->pluck('id')->map(fn($id) => (string) $id)->values()),
+                    brand_id: @json((string) ($product->brand_id ?? ''))
+                },
+            @endforeach
+        };
+
+    const categoriesData = @json($categories);
+
         const selectedCountSpan = document.getElementById('selectedCount');
         const selectedItemsList = document.getElementById('selectedItemsList');
         const totalPriceSpan = document.getElementById('totalPrice');
-
-        function formatPrice(price) {
-            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        }
 
         function updateSummary(selectedValues = []) {
             selectedValues = Array.isArray(selectedValues) ? selectedValues : [];
@@ -1677,6 +1853,133 @@
 
             updateSummary(booksMultiSelect.selectedValues);
         }
+
+        const categoryFilterList = document.getElementById('categoryFilterList');
+        const categoryFilterLabel = document.getElementById('categoryFilterLabel');
+        const brandFilter = document.getElementById('brandFilter');
+
+        const selectedCategoryIds = new Set();
+
+
+        // ساخت درخت دسته‌بندی‌ها
+        function renderCategoryFilters(categories, level = 0) {
+
+            categories.forEach(category => {
+
+                const wrapper = document.createElement('div');
+
+                wrapper.style.paddingRight = `${level * 18}px`;
+
+                const label = document.createElement('label');
+
+                label.className = 'flex items-center gap-2 py-2 text-sm text-slate-700 cursor-pointer';
+
+                const checkbox = document.createElement('input');
+
+                checkbox.type = 'checkbox';
+                checkbox.value = category.id;
+                checkbox.className = 'category-filter-checkbox accent-indigo-600';
+
+                checkbox.addEventListener('change', function () {
+
+                    if (this.checked) {
+                        selectedCategoryIds.add(String(this.value));
+                    } else {
+                        selectedCategoryIds.delete(String(this.value));
+                    }
+
+                    updateCategoryFilterLabel();
+                    applyProductFilters();
+
+                });
+
+                const title = document.createElement('span');
+                title.textContent = category.title;
+
+                label.appendChild(checkbox);
+                label.appendChild(title);
+
+                wrapper.appendChild(label);
+                categoryFilterList.appendChild(wrapper);
+
+                if (category.children && category.children.length) {
+                    renderCategoryFilters(category.children, level + 1);
+                }
+
+            });
+
+        }
+
+
+        // نمایش تعداد دسته‌های انتخاب‌شده
+        function updateCategoryFilterLabel() {
+
+            if (selectedCategoryIds.size === 0) {
+                categoryFilterLabel.textContent = 'انتخاب دسته‌بندی‌ها';
+            } else {
+                categoryFilterLabel.textContent =
+                    `${selectedCategoryIds.size} دسته انتخاب شده`;
+            }
+
+        }
+
+
+        // اعمال فیلترها
+        function applyProductFilters() {
+
+            const selectedBrandId = String(brandFilter.value || '');
+
+            // محصولات
+            document.querySelectorAll(
+                '#ms-booksMultiSelect .multi-select-option'
+            ).forEach(option => {
+
+                const productId = String(option.dataset.value);
+
+                const product = productsFilterData[productId];
+
+                if (!product) return;
+
+                const categoryMatch =
+                    selectedCategoryIds.size === 0 ||
+                    product.categories.some(id => selectedCategoryIds.has(String(id)));
+
+                const brandMatch =
+                    selectedBrandId === '' ||
+                    String(product.brand_id) === selectedBrandId;
+
+                const visible = categoryMatch && brandMatch;
+
+                option.classList.toggle(
+                    'multi-select-filter-hidden',
+                    !visible
+                );
+
+                // ترکیب‌های محصول متغیر نیز همراه محصول نمایش داده شوند
+                document.querySelectorAll(
+                    `.multi-select-variant-option[data-product-id="${CSS.escape(productId)}"]`
+                ).forEach(variant => {
+
+                    variant.classList.toggle(
+                        'multi-select-filter-hidden',
+                        !visible
+                    );
+
+                });
+
+            });
+
+           
+
+        }
+
+
+        // تغییر برند
+        brandFilter.addEventListener('change', applyProductFilters);
+
+
+        // راه‌اندازی دسته‌بندی‌ها
+        renderCategoryFilters(categoriesData);
 
         // document.getElementById('clearSelectionBtn')?.addEventListener('click', () => {
         //     if (booksMultiSelect) {
@@ -1862,9 +2165,14 @@
                 return;
             }
 
-            // دیباگ: نمایش تعداد فایل‌های گالری
-            console.log('تعداد فایل‌های گالری:', galleryInput.files.length);
-            console.log('فایل‌های گالری:', galleryInput.files);
+            // با form.submit() رویداد submit اجرا نمی‌شود؛ پس ادیتور متنی باید دستی sync شود
+            syncRichEditors();
+
+            // اعداد فارسی/عربی در وزن، قیمت و تخفیف به لاتین تبدیل شوند
+            ['packWeight', 'packPrice', 'packDiscount'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = toLatinDigits(el.value);
+            });
 
             document.getElementById('packForm').submit();
         }
@@ -1878,6 +2186,32 @@
             e.preventDefault();
             submitPackForm();
         });
+
+        function toLatinDigits(str) {
+            return String(str ?? '')
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/[٫]/g, '.')
+                .replace(/[٬،,]/g, '');
+        }
+
+        function syncRichEditors() {
+            try {
+                // CKEditor 4
+                if (window.CKEDITOR && CKEDITOR.instances) {
+                    Object.values(CKEDITOR.instances).forEach(i => i.updateElement());
+                }
+                // TinyMCE
+                if (window.tinymce) tinymce.triggerSave();
+                // CKEditor 5 (اگر instance در window.editor نگه داشته شده باشد)
+                if (window.editor && typeof window.editor.getData === 'function') {
+                    const ta = document.getElementById('editor');
+                    if (ta) ta.value = window.editor.getData();
+                }
+            } catch (err) {
+                console.error('sync editor failed', err);
+            }
+        }
 
         function findVariantWeight(features, valueId) {
 
