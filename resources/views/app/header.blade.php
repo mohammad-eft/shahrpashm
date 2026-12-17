@@ -106,7 +106,7 @@
                         </button>
                     </form>
                     <button type="button" class="flex size-9 items-center justify-center rounded-full transition hover:bg-white/50 md:hidden" onclick="search_pupup('open')" aria-label="جستجو">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="md:size-5 size-4 fill-current"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-4 fill-black"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"/></svg>
                     </button>
 
                     <div class="group relative block cursor-pointer" onclick="account_pupup('open')">
@@ -170,7 +170,7 @@
         <div id="search_pupup_item" class="fixed right-0 top-0 z-[90] flex h-0 w-full items-start justify-center overflow-y-hidden bg-white transition-all duration-300">
             <div class="flex w-11/12 items-center justify-between pt-6 max-sm:flex-col max-sm:items-start max-sm:gap-4">
                 <button type="button" onclick="search_pupup('close')" class="cursor-pointer text-2xl text-gray-700" aria-label="بستن جستجو">×</button>
-                <form action="{{ route('search.page') }}" method="POST" class="flex w-10/12 items-center justify-center max-sm:w-full">
+                <form action="{{ route('search.page') }}" method="GET" class="flex w-10/12 items-center justify-center max-sm:w-full">
                     @csrf
                     <div class="flex w-full items-center justify-between rounded-lg bg-white px-4 py-2 shadow-md">
                         <input type="text" name="title" class="h-full w-full text-sm outline-none" placeholder="جستجو">
