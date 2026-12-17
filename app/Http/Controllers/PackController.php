@@ -374,38 +374,182 @@ class PackController extends Controller
         return to_route('pack.list')->with('success', 'پک با موفقیت ثبت شد.');
     }
 
-    public function single(pack $pack)
+    // public function single(pack $pack)
+    // {
+    //     $setting = homeSetting::document();
+    //     foreach ($pack->products as $product) {
+    //         if ($product->media->isNotEmpty()) {
+    //             foreach ($product->media as $media) {
+    //                 if ($media->is_main) {
+    //                     $product->image = $media->media_path;
+    //                     break;
+    //                 } else {
+    //                     $product->image = 'default.png';
+    //                 }
+    //             }
+    //         } else {
+    //             $product->image = 'default.png';
+    //         }
+    //         if ($product->secondary_price) {
+    //             $campare = $product->primary_price - $product->secondary_price;
+    //             $x = $campare / $product->primary_price;
+    //             $product->percent = intval($x * 100);
+    //         }
+    //     }
+    //     if ($pack->secondary_price) {
+    //         $campare = $pack->primary_price - $pack->secondary_price;
+    //         $x = $campare / $pack->primary_price;
+    //         $pack->percent = intval($x * 100);
+    //     }
+    //     $cart = null;
+    //     if (Auth::check()) {
+    //         $cart = carts::where('user_id', Auth::id())->where('pack_id', $pack->id)->whereNull('order_id')->first();
+    //     }
+    //     return view('user.pack.single', ['setting' => $setting, 'pack' => $pack, 'cart' => $cart]);
+    // }
+
+     public function single(pack $pack)
     {
         $setting = homeSetting::document();
-        foreach ($pack->products as $product) {
-            if ($product->media->isNotEmpty()) {
-                foreach ($product->media as $media) {
-                    if ($media->is_main) {
-                        $product->image = $media->media_path;
-                        break;
-                    } else {
-                        $product->image = 'default.png';
-                    }
+
+        $pack->load('gallery');
+
+        // محصولات داخل پک را مستقیم از جدول product_packs می‌خوانیم
+        $rows = product_pack::where('pack_id', $pack->id)->get();
+
+        $products = product::with('media')
+            ->whereIn('id', $rows->pluck('product_id')->unique())
+            ->get()
+            ->keyBy('id');
+
+        $items = [];
+        $itemsTotal = 0;     // مجموع قیمت اقلام اگر جداگانه خریده شوند
+        $totalQuantity = 0;  // مجموع تعداد همه‌ی اقلام
+        $totalWeight = 0;    // مجموع وزن اقلام
+
+        foreach ($rows as $row) {
+            $product = $products->get($row->product_id);
+
+            if (!$product) {
+                continue;
+            }
+
+            $quantity = max(1, (int) $row->quantity);
+
+            // تصویر اصلی محصول
+            $image = 'default.png';
+
+            foreach ($product->media as $media) {
+                if ($media->is_main) {
+                    $image = $media->media_path;
+                    break;
                 }
-            } else {
-                $product->image = 'default.png';
             }
-            if ($product->secondary_price) {
-                $campare = $product->primary_price - $product->secondary_price;
-                $x = $campare / $product->primary_price;
-                $product->percent = intval($x * 100);
+
+            $attributes = [];
+            $unitPrice = (float) ($product->secondary_price ?: $product->primary_price ?: 0);
+            $unitOriginalPrice = (float) ($product->primary_price ?: 0);
+            $unitWeight = (float) ($product->weight ?? 0);
+
+            // محصول متغیر: ترکیب انتخاب‌شده، قیمت و وزن همان ترکیب
+            if (!empty($row->product_feature_value_id)) {
+                $value = DB::table('product_feature_values')
+                    ->where('id', $row->product_feature_value_id)
+                    ->first();
+
+                if ($value) {
+                    $attributes = $this->variantPath($value->id);
+                    $unitOriginalPrice = (float) ($value->original_price ?? 0);
+                    $unitPrice = (float) ($value->special_price ?: $value->original_price ?: 0);
+                    $unitWeight = (float) ($value->weight ?? $product->weight ?? 0);
+                }
             }
+
+            $items[] = [
+                'id' => $product->id,
+                'title' => $product->title,
+                'image' => $image,
+                'attributes' => $attributes,
+                'quantity' => $quantity,
+                'unit_price' => $unitPrice,
+                'unit_original_price' => $unitOriginalPrice,
+                'line_total' => $unitPrice * $quantity,
+                'unit_weight' => $unitWeight,
+            ];
+
+            $itemsTotal += $unitPrice * $quantity;
+            $totalQuantity += $quantity;
+            $totalWeight += $unitWeight * $quantity;
         }
-        if ($pack->secondary_price) {
-            $campare = $pack->primary_price - $pack->secondary_price;
-            $x = $campare / $pack->primary_price;
-            $pack->percent = intval($x * 100);
+
+        // درصد تخفیف پک
+        if ($pack->secondary_price && $pack->primary_price > 0) {
+            $compare = $pack->primary_price - $pack->secondary_price;
+            $pack->percent = intval(($compare / $pack->primary_price) * 100);
+        } else {
+            $pack->percent = 0;
         }
+
+        if (!$pack->image) {
+            $pack->image = 'default.png';
+        }
+
+        // قیمت نهایی پک و میزان صرفه‌جویی نسبت به خرید جداگانه
+        $packPrice = (float) ($pack->secondary_price ?: $pack->primary_price ?: 0);
+        $saving = max(0, $itemsTotal - $packPrice);
+
+        // وزن پک: اگر ثبت شده همان، وگرنه جمع وزن اقلام
+        $weight = (float) ($pack->weight ?: $totalWeight);
+        $weightLabel = rtrim(rtrim(number_format($weight, 3, '.', ''), '0'), '.');
+
         $cart = null;
+
         if (Auth::check()) {
-            $cart = carts::where('user_id', Auth::id())->where('pack_id', $pack->id)->whereNull('order_id')->first();
+            $cart = carts::where('user_id', Auth::id())
+                ->where('pack_id', $pack->id)
+                ->whereNull('order_id')
+                ->first();
         }
-        return view('user.pack.single', ['setting' => $setting, 'pack' => $pack, 'cart' => $cart]);
+
+        return view('user.pack.single', [
+            'setting' => $setting,
+            'pack' => $pack,
+            'cart' => $cart,
+            'items' => $items,
+            'itemsTotal' => $itemsTotal,
+            'totalQuantity' => $totalQuantity,
+            'saving' => $saving,
+            'weightLabel' => $weightLabel,
+        ]);
+    }
+
+    private function variantPath($valueId)
+    {
+        $path = [];
+        $guard = 0;
+
+        while ($valueId && $guard++ < 10) {
+            $value = DB::table('product_feature_values')->where('id', $valueId)->first();
+
+            if (!$value) {
+                break;
+            }
+
+            $feature = DB::table('product_features')->where('id', $value->product_feature_id)->first();
+
+            if (!$feature) {
+                break;
+            }
+
+            array_unshift($path, [
+                'feature' => $feature->name,
+                'value' => $value->name,
+            ]);
+
+            $valueId = $feature->parent_value_id;
+        }
+
+        return $path;
     }
 
     public function list()
