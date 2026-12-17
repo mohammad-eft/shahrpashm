@@ -2,13 +2,13 @@
 @section('title', 'جست و جو')
 @section('content')
     <script src="{{ asset('js/filters.js') }}"></script>
-    <main class="max-w-[1280px] mx-auto  md:my-6 px-3 md:px-5">
+    <main class="max-w-[1280px] mx-auto md:my-6 px-3 md:px-5" id="searchPage" data-pagination-url="{{ route('search.paginatedFilters') }}" data-csrf-token="{{ csrf_token() }}">
         <div class="text-[#71717a] text-xs mb-[18px]">خانه / <b class="text-[#333]">جستجو</b></div>
 
         <div class="flex items-end justify-between gap-2.5 mb-[10px]">
             <div>
                 <h1 id="title" class="hidden m-0 text-[18px] md:text-[22px]">نتایج جستجو برای "{{ $title }}"</h1>
-                <div id="resultCount" class="text-[#71717a] text-[13px]"></div>
+                <div id="resultCount" class="text-[#71717a] text-[13px]">{{ number_format($products->total()) }} محصول پیدا شد</div>
             </div>
         </div>
 
@@ -86,6 +86,24 @@
                     </div>
                 </section>
 
+                @if(isset($brands) && $brands->isNotEmpty())
+                    <section class="p-[18px] border-b border-[#e4e4e7]">
+                        <div class="font-bold text-sm mb-[15px]">برند</div>
+                        <div id="brandList" class="w-full max-h-[220px] overflow-y-auto">
+                            @foreach ($brands as $brand)
+                                <label class="flex items-center gap-2 my-2 text-[12px] text-[#71717a] cursor-pointer">
+                                    <input
+                                        class="accent-[#ef394e] w-[15px] h-[15px] brands"
+                                        type="checkbox"
+                                        data-filter="{{ $brand->id }}"
+                                        aria-label="فیلتر بر اساس برند {{ $brand->title }}">
+                                    {{ $brand->title }}
+                                </label>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 <section class="p-[18px] border-b border-[#e4e4e7]">
                     <div class="font-bold text-sm mb-[15px]">محدوده قیمت</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -142,8 +160,7 @@
                         <span class="text-sm text-gray-800">فیلتر </span>
                     </button>
                 </div>
-                @if(count($products)>0)
-                    <div id="products"
+                <div id="products"
                         class="grid grid-cols-2 min-[431px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 bg-white border border-[#e4e4e7] rounded-xl overflow-hidden">
                         
                         @foreach ($products as $product)
@@ -183,13 +200,39 @@
                                 @endif
                             </a>
                         @endforeach
-                    </div>
-                @else
-                    <div class=" bg-white border border-[#e4e4e7] rounded-xl text-center p-[70px_20px] col-span-2 min-[431px]:col-span-2 md:col-span-3 lg:col-span-4">
-                        <div class="text-[45px]">🔎</div>
-                        <h2 class="text-lg">محصولی پیدا نشد</h2>
-                    </div>
-                @endif
+                </div>
+
+                <nav
+                    id="pagination"
+                    aria-label="صفحه‌بندی محصولات"
+                    class="mt-7 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#f0dfe2] bg-gradient-to-l from-white via-[#fffafa] to-[#fff1f3] px-3 py-4 shadow-[0_8px_28px_rgba(190,24,56,.07)] {{ $products->hasPages() ? '' : 'hidden' }}"
+                    data-current-page="{{ $products->currentPage() }}"
+                    data-last-page="{{ $products->lastPage() }}"
+                    data-per-page="{{ $products->perPage() }}"
+                    data-total="{{ $products->total() }}">
+                    @if ($products->hasPages())
+                        @if ($products->onFirstPage())
+                            <span class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl border border-[#f1d5da] bg-white text-[#a1a1aa] opacity-50 cursor-not-allowed">قبلی</span>
+                        @else
+                            <a href="{{ $products->previousPageUrl() }}" data-page="{{ $products->currentPage() - 1 }}" class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl border border-[#f1d5da] bg-white text-[#52525b] hover:bg-[#fff0f2]">قبلی</a>
+                        @endif
+
+                        @for ($page = 1; $page <= $products->lastPage(); $page++)
+                            @if ($page == $products->currentPage())
+                                <span aria-current="page" class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl bg-[#ef394e] text-white font-bold shadow-md">{{ number_format($page, 0, '.', ',') }}</span>
+                            @else
+                                <a href="{{ $products->url($page) }}" data-page="{{ $page }}" class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl border border-[#f1d5da] bg-white text-[#52525b] hover:bg-[#fff0f2]">{{ number_format($page, 0, '.', ',') }}</a>
+                            @endif
+                        @endfor
+
+                        @if ($products->hasMorePages())
+                            <a href="{{ $products->nextPageUrl() }}" data-page="{{ $products->currentPage() + 1 }}" class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl border border-[#f1d5da] bg-white text-[#52525b] hover:bg-[#fff0f2]">بعدی</a>
+                        @else
+                            <span class="min-w-10 h-10 px-3 inline-flex items-center justify-center rounded-xl border border-[#f1d5da] bg-white text-[#a1a1aa] opacity-50 cursor-not-allowed">بعدی</span>
+                        @endif
+                    @endif
+                    <span class="w-full pt-1 text-center text-[11px] text-[#888]">نمایش {{ number_format($products->firstItem() ?? 0, 0, '.', ',') }} تا {{ number_format($products->lastItem() ?? 0, 0, '.', ',') }} از {{ number_format($products->total(), 0, '.', ',') }} محصول</span>
+                </nav>
 
                 <div id="empty"
                      class="hidden bg-white border border-[#e4e4e7] rounded-xl text-center p-[70px_20px] col-span-2 min-[431px]:col-span-2 md:col-span-3 lg:col-span-4">

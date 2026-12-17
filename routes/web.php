@@ -170,6 +170,7 @@ Route::group([
 ], function(){
     // Route::post('/', 'search')->name('search');
     Route::get('/', 'page')->name('page');
+    Route::post('/getPaginatedFilters', 'getPaginatedFilters')->name('paginatedFilters');
 });
 
 Route::group([

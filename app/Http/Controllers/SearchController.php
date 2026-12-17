@@ -6,42 +6,101 @@ use App\classes\homeSetting;
 use App\Models\category;
 use App\Models\product;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use DB;
 use Log;
 
 class SearchController extends Controller
 {
+    /**
+     * دریافت تمام محصولات فیلترشده؛ برای سازگاری با درخواست‌های فعلی حفظ شده است.
+     */
     public function getFilters(Request $request)
     {
-        $filters = $request->input('filters');
-        $category = $filters['category'] ?? null;
-        $exists = $filters['exists'] ?? 1;
-        $hasDescount = $filters['hasDescount'] ?? 0;
+        $products = $this->getFilteredProducts((array) $request->input('filters', []));
+
+        return response()->json($products->values());
+    }
+
+    /**
+     * دریافت محصولات فیلترشده به‌صورت صفحه‌بندی‌شده.
+     * صفحه‌بندی بعد از محاسبه ویژگی پیش‌فرض و فیلتر قیمت/موجودی/تخفیف انجام می‌شود.
+     */
+    public function getPaginatedFilters(Request $request)
+    {
+        $filters = (array) $request->input('filters', []);
+        $perPage = 12;
+        $currentPage = max(1, (int) ($filters['page'] ?? $request->input('page', 1)));
+
+        $products = $this->getFilteredProducts($filters);
+        $total = $products->count();
+        $items = $products->forPage($currentPage, $perPage)->values();
+
+        $paginator = new LengthAwarePaginator(
+            $items,
+            $total,
+            $perPage,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'pageName' => 'page',
+                'query' => $request->query(),
+            ]
+        );
+
+        return response()->json($paginator);
+    }
+
+    /**
+     * ساخت کالکشن نهایی محصولات با تمام فیلترها و مرتب‌سازی.
+     * فیلترهای وابسته به قیمت و موجودی پس از اعمال ویژگی پیش‌فرض اجرا می‌شوند.
+     */
+    private function getFilteredProducts(array $filters): Collection
+    {
+        $categoryIds = $filters['category'] ?? [];
+        $brand = $filters['brand'] ?? [];
+        $exists = (int) ($filters['exists'] ?? 1);
+        $hasDescount = (int) ($filters['hasDescount'] ?? 0);
         $fromPrice = $filters['fromPrice'] ?? 0;
         $toPrice = $filters['toPrice'] ?? null;
         $sortType = ($filters['sortType'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $sortBy = $filters['sortBy'] ?? 'created_at';
-        $keyword = $filters['keyword'] ?? null;
+        $keyword = trim((string) ($filters['keyword'] ?? ''));
 
         if (!in_array($sortBy, ['created_at', 'updated_at', 'primary_price', 'title'], true)) {
             $sortBy = 'created_at';
         }
 
-        // فقط فیلترهایی که به قیمت و موجودی وابسته نیستند در SQL اعمال می‌شوند؛
-        // قیمت، موجودی و تخفیف محصول متغیر از ویژگی پیش‌فرض می‌آید و بعد از محاسبه، روی کالکشن فیلتر می‌شود.
         $query = Product::with('media');
 
+        if (!empty($categoryIds)) {
+            $categoryIds = is_array($categoryIds) ? $categoryIds : [$categoryIds];
+            $categoryIds = array_values(array_filter($categoryIds, fn ($id) => filter_var($id, FILTER_VALIDATE_INT) !== false));
 
-        if ($category && is_array($category) && count($category) > 0) {
-            $query->whereHas('categories', function ($q) use ($category) {
-                $q->whereIn('categories.id', $category);
-            });
+            if (!empty($categoryIds)) {
+                $query->whereHas('categories', function ($q) use ($categoryIds) {
+                    $q->whereIn('categories.id', $categoryIds);
+                });
+            }
         }
 
-        if ($keyword) {
+        // فیلتر برند؛ هم انتخاب یک برند و هم انتخاب چند برند پشتیبانی می‌شود.
+        if (!empty($brand)) {
+            $brandIds = is_array($brand) ? $brand : [$brand];
+            $brandIds = array_values(array_unique(array_filter(
+                $brandIds,
+                fn ($id) => filter_var($id, FILTER_VALIDATE_INT) !== false && (int) $id > 0
+            )));
+
+            if (!empty($brandIds)) {
+                $query->whereIn('products.brand_id', $brandIds);
+            }
+        }
+
+        if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
-                $q
-                    ->where('products.title', 'like', '%' . $keyword . '%')
+                $q->where('products.title', 'like', '%' . $keyword . '%')
                     ->orWhere('products.summary', 'like', '%' . $keyword . '%')
                     ->orWhere('products.description', 'like', '%' . $keyword . '%');
             });
@@ -50,56 +109,46 @@ class SearchController extends Controller
         $products = $query->get();
 
         foreach ($products as $product) {
-            if ($product->media->isNotEmpty()) {
-                foreach ($product->media as $media) {
-                    if ($media->is_main) {
-                        $product->image = $media->media_path;
-                        break;
-                    } else {
-                        $product->image = 'default.jpg';
-                    }
-                }
-            } else {
-                $product->image = 'default.jpg';
-            }
-
-            $this->applyDefaultFeature($product);
-
-            if ($product->secondary_price && $product->primary_price > 0) {
-                $campare = $product->primary_price - $product->secondary_price;
-                $x = $campare / $product->primary_price;
-                $product->percent = intval($x * 100);
-            }
+            $this->prepareProductForSearch($product);
         }
 
-        // فیلتر قیمت، موجودی و تخفیف روی مقادیر نهایی (برای محصول متغیر: ویژگی پیش‌فرض)
-        $products = $products->filter(function ($product) use ($exists, $hasDescount, $fromPrice, $toPrice) {
+        return $products->filter(function ($product) use ($exists, $hasDescount, $fromPrice, $toPrice) {
             $price = (float) ($product->primary_price ?? 0);
 
-            if ($fromPrice && $price < (float) $fromPrice) {
+            if ($fromPrice !== null && $fromPrice !== '' && $price < (float) $fromPrice) {
                 return false;
             }
 
-            if ($toPrice && $price > (float) $toPrice) {
+            if ($toPrice !== null && $toPrice !== '' && $price > (float) $toPrice) {
                 return false;
             }
 
-            if ($exists == 1 && !$product->has_stock) {
+            if ($exists === 1 && !$product->has_stock) {
                 return false;
             }
 
-            if ($hasDescount == 1 && empty($product->secondary_price)) {
+            if ($hasDescount === 1 && empty($product->secondary_price)) {
                 return false;
             }
 
             return true;
-        });
+        })->sortBy($sortBy, SORT_REGULAR, $sortType === 'desc')->values();
+    }
 
-        $products = $products
-            ->sortBy($sortBy, SORT_REGULAR, $sortType === 'desc')
-            ->values();
+    /** آماده‌سازی تصویر، قیمت و موجودی برای نمایش در کارت محصول. */
+    private function prepareProductForSearch($product): void
+    {
+        $mainMedia = $product->media->first(fn ($media) => (bool) $media->is_main);
+        $product->image = $mainMedia?->media_path ?? 'default.jpg';
 
-        return response()->json($products);
+        $this->applyDefaultFeature($product);
+
+        $product->percent = 0;
+        if (!empty($product->secondary_price) && (float) $product->primary_price > 0) {
+            $discount = ((float) $product->primary_price - (float) $product->secondary_price)
+                / (float) $product->primary_price;
+            $product->percent = (int) ($discount * 100);
+        }
     }
 
     public function page(Request $request)
@@ -107,54 +156,57 @@ class SearchController extends Controller
         $title = $request->input('title');
         $categoryId = $request->input('categoryId');
 
-        // $products = product::with('media')->with('categories')->get();
-        $query = product::with('media')->with('categories');
+        $query = product::with(['media', 'categories']);
 
         if (!empty($categoryId)) {
             $query->whereHas('categories', function ($q) use ($categoryId) {
                 $q->where('categories.id', $categoryId);
             });
+
             $cat = category::find($categoryId);
             $title = $cat?->title ?? $title;
         }
 
         if (!empty($title)) {
             $query->where(function ($q) use ($title) {
-                $q
-                    ->where('title', 'like', '%' . $title . '%')
+                $q->where('title', 'like', '%' . $title . '%')
                     ->orWhere('summary', 'like', '%' . $title . '%')
-                    ->orWhere('description', 'like', '%' . $title . '%')
-                    ->orderBy('created_at', 'desc');
+                    ->orWhere('description', 'like', '%' . $title . '%');
             });
         }
 
-        $products = $query->orderBy('created_at', 'desc')->get();
+        // برای صفحه اول نیز فقط ۱۲ محصول آماده و نمایش داده می‌شود.
+        $allProducts = $query->orderBy('created_at', 'desc')->get();
+        foreach ($allProducts as $product) {
+            $this->prepareProductForSearch($product);
+        }
+
+        $perPage = 12;
+        $currentPage = max(1, (int) ($filters['page'] ?? $request->input('page', 1)));
+        $products = new LengthAwarePaginator(
+            $allProducts->forPage($currentPage, $perPage)->values(),
+            $allProducts->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'pageName' => 'page',
+                'query' => $request->query(),
+            ]
+        );
 
         $categories = category::whereNot('title', 'بدون دسته بندی')->get();
-        foreach ($products as $product) {
-            if ($product->media->isNotEmpty()) {
-                foreach ($product->media as $media) {
-                    if ($media->is_main) {
-                        $product->image = $media->media_path;
-                        break;
-                    } else {
-                        $product->image = 'default.jpg';
-                    }
-                }
-            } else {
-                $product->image = 'default.jpg';
-            }
-            // محصول متغیر: قیمت و موجودی از ویژگی پیش‌فرض
-            $this->applyDefaultFeature($product);
-
-            if ($product->secondary_price && $product->primary_price > 0) {
-                $campare = $product->primary_price - $product->secondary_price;
-                $x = $campare / $product->primary_price;
-                $product->percent = intval($x * 100);
-            }
-        }
+        // داده‌های برند برای نمایش فیلتر برند در صفحه جستجو
+        $brands = DB::table('brands')->select('id', 'title')->orderBy('title')->get();
         $setting = homeSetting::document();
-        return view('search', ['products' => $products, 'categories' => $categories, 'title' => $title, 'setting' => $setting]);
+
+        return view('search', [
+            'products' => $products,
+            'categories' => $categories,
+            'brands' => $brands,
+            'title' => $title,
+            'setting' => $setting,
+        ]);
     }
 
     /**
