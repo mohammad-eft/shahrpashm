@@ -19,7 +19,7 @@
     // پک‌هایی که قبلاً بدون قیمت وارد سبد شده‌اند حذف می‌شوند
     ; (function purgeZeroPricePacks() {
         try {
-            const list = JSON.parse(localStorage.getItem('shahrpashPacks') || '[]')
+            const list = JSON.parse(localStorage.getItem('packs') || '[]')
             if (!Array.isArray(list)) return
 
             const clean = list.filter(item => {
@@ -29,7 +29,7 @@
             })
 
             if (clean.length !== list.length) {
-                localStorage.setItem('shahrpashPacks', JSON.stringify(clean))
+                localStorage.setItem('packs', JSON.stringify(clean))
             }
         } catch (error) { }
     })()
@@ -41,7 +41,7 @@ let cartItemsBlock = document.getElementById('cartItemsBlock')
 let cartLink = document.getElementById('cartLink')
 orderBasket = document.getElementById('orderBasket')
 localProducts = JSON.parse(localStorage.getItem('shahrpashProducts'))
-localPacks = JSON.parse(localStorage.getItem('shahrpashPacks'))
+localPacks = JSON.parse(localStorage.getItem('packs'))
 let popupFlag = false
 
 function readCartProducts() {
@@ -67,7 +67,7 @@ function updateBasketQuantity(change) {
     if (typeof totalCartQuantity === 'undefined') {
         let packs = []
         try {
-            packs = JSON.parse(localStorage.getItem('shahrpashPacks') || '[]') || []
+            packs = JSON.parse(localStorage.getItem('packs') || '[]') || []
         } catch (error) {
             packs = []
         }
@@ -438,7 +438,7 @@ function setCount(btn) {
             })
 
             // اگر هیچ محصول و پکیجی در سبد باقی نمانده، انتقال به صفحه هوم
-            const packs = JSON.parse(localStorage.getItem('shahrpashPacks') || '[]')
+            const packs = JSON.parse(localStorage.getItem('packs') || '[]')
 
             if (localProducts.length === 0 && packs.length === 0) {
                 localStorage.setItem('shahrpashProducts', JSON.stringify(localProducts))
@@ -479,7 +479,7 @@ function setCount(btn) {
 
 function readCartPacks() {
     try {
-        const value = JSON.parse(localStorage.getItem('shahrpashPacks') || '[]')
+        const value = JSON.parse(localStorage.getItem('packs') || '[]')
         return Array.isArray(value) ? value : []
     } catch (error) {
         return []
@@ -487,7 +487,7 @@ function readCartPacks() {
 }
 
 function saveCartPacks(packs) {
-    localStorage.setItem('shahrpashPacks', JSON.stringify(packs))
+    localStorage.setItem('packs', JSON.stringify(packs))
     localPacks = packs
 }
 
@@ -816,7 +816,7 @@ if (orderBasket) {
 
         let hasPacks = (() => {
             try {
-                let p = JSON.parse(localStorage.getItem('shahrpashPacks'))
+                let p = JSON.parse(localStorage.getItem('packs'))
                 return p && p.length > 0
             } catch (e) { return false }
         })()
@@ -938,7 +938,7 @@ if (orderBasket) {
     //     }
 
     //     const products = readCartProducts()
-    //     const packs = JSON.parse(localStorage.getItem('shahrpashPacks') || '[]')
+    //     const packs = JSON.parse(localStorage.getItem('packs') || '[]')
 
     //     if (products.length === 0 && packs.length === 0) {
     //         popupFlag = false
