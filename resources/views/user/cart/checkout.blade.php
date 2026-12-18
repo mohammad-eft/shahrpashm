@@ -727,7 +727,7 @@
             const SHIPPING_BASE = Number(@json((float) ($setting['initialPrice'] ?? 0)));
             const SHIPPING_PER_KG = Number(@json((float) ($setting['pricePerWeight'] ?? 0)));
             const PRODUCT_STORAGE_KEY = 'shahrpashProducts';
-            const PACK_STORAGE_KEY = 'shahrpashPacks';
+            const PACK_STORAGE_KEY = 'packs';
 
             const number = (value) => {
                 if (typeof value === 'string') {

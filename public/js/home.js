@@ -1,6 +1,6 @@
 let addToCartBtns = document.querySelectorAll('.addToCartBtns')
 localProducts = JSON.parse(localStorage.getItem('shahrpashProducts'))
-localPacks = JSON.parse(localStorage.getItem('shahrpashPacks'))
+localPacks = JSON.parse(localStorage.getItem('packs'))
 orderBasket = document.getElementById('orderBasket')
 let totalCartQuantity = 0
 cartLink = document.getElementById('cartLink')
