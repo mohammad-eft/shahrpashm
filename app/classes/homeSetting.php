@@ -84,7 +84,18 @@ class homeSetting{
         $packSubtitle = setting::where('meta_key', 'packSubtitle')->first();
         $packLinkTitle = setting::where('meta_key', 'packLinkTitle')->first();
         $packLinkUrl = setting::where('meta_key', 'packLinkUrl')->first();
+        
+        $loginTitle = setting::where('meta_key', 'loginTitle')->first();
+        $loginSubTitle = setting::where('meta_key', 'loginSubTitle')->first();
+        $loginImage = setting::where('meta_key', 'loginImage')->first();
+        $loginPhoneNumber = setting::where('meta_key', 'loginPhoneNumber')->first();
+        $signUpTitle = setting::where('meta_key', 'signUpTitle')->first();
+        $SignUpSubTitle = setting::where('meta_key', 'SignUpSubTitle')->first();
+        $signUpImage = setting::where('meta_key', 'signUpImage')->first();
+        $SignUpPhoneNumber = setting::where('meta_key', 'SignUpPhoneNumber')->first();
+        $rulesAndRegulations = setting::where('meta_key', 'rulesAndRegulations')->first();
 
+        
         $setting['logo'] = $logo ? $logo->meta_value : null;
         $setting['heroBanner'] = $heroBanner ? $heroBanner->meta_value : null;
         $setting['heroTitle'] = $heroTitle ? $heroTitle->meta_value : null;
@@ -162,7 +173,16 @@ class homeSetting{
         $setting['packSubtitle'] = $packSubtitle ? $packSubtitle->meta_value : null;
         $setting['packLinkTitle'] = $packLinkTitle ? $packLinkTitle->meta_value : null;
         $setting['packLinkUrl'] = $packLinkUrl ? $packLinkUrl->meta_value : null;
-
+        
+        $setting['loginTitle'] = $loginTitle ? $loginTitle->meta_value : null;
+        $setting['loginSubTitle'] = $loginSubTitle ? $loginSubTitle->meta_value : null;
+        $setting['loginImage'] = $loginImage ? $loginImage->meta_value : null;
+        $setting['loginPhoneNumber'] = $loginPhoneNumber ? $loginPhoneNumber->meta_value : null;
+        $setting['signUpTitle'] = $signUpTitle ? $signUpTitle->meta_value : null;
+        $setting['SignUpSubTitle'] = $SignUpSubTitle ? $SignUpSubTitle->meta_value : null;
+        $setting['signUpImage'] = $signUpImage ? $signUpImage->meta_value : null;
+        $setting['SignUpPhoneNumber'] = $SignUpPhoneNumber ? $SignUpPhoneNumber->meta_value : null;
+        $setting['rulesAndRegulations'] = $rulesAndRegulations ? $rulesAndRegulations->meta_value : null;
         return $setting;
     }
     public static function document(){
@@ -195,6 +215,16 @@ class homeSetting{
         $initialPrice = setting::where('meta_key', 'initialPrice')->first();
         $pricePerWeight = setting::where('meta_key', 'pricePerWeight')->first();
 
+        $loginTitle = setting::where('meta_key', 'loginTitle')->first();
+        $loginSubTitle = setting::where('meta_key', 'loginSubTitle')->first();
+        $loginImage = setting::where('meta_key', 'loginImage')->first();
+        $loginPhoneNumber = setting::where('meta_key', 'loginPhoneNumber')->first();
+        $signUpTitle = setting::where('meta_key', 'signUpTitle')->first();
+        $SignUpSubTitle = setting::where('meta_key', 'SignUpSubTitle')->first();
+        $signUpImage = setting::where('meta_key', 'signUpImage')->first();
+        $SignUpPhoneNumber = setting::where('meta_key', 'SignUpPhoneNumber')->first();
+        $rulesAndRegulations = setting::where('meta_key', 'rulesAndRegulations')->first();
+
         $setting['logo'] = $logo ? $logo->meta_value : null;
         $setting['topBanner']=$topBanner ? $topBanner->meta_value : null;
         $setting['topBannerLink']=$topBannerLink ? $topBannerLink->meta_value : null;
@@ -222,6 +252,16 @@ class homeSetting{
 
         $setting['initialPrice'] = $initialPrice ? $initialPrice->meta_value : null;
         $setting['pricePerWeight'] = $pricePerWeight ? $pricePerWeight->meta_value : null;
+
+        $setting['loginTitle'] = $loginTitle ? $loginTitle->meta_value : null;
+        $setting['loginSubTitle'] = $loginSubTitle ? $loginSubTitle->meta_value : null;
+        $setting['loginImage'] = $loginImage ? $loginImage->meta_value : null;
+        $setting['loginPhoneNumber'] = $loginPhoneNumber ? $loginPhoneNumber->meta_value : null;
+        $setting['signUpTitle'] = $signUpTitle ? $signUpTitle->meta_value : null;
+        $setting['SignUpSubTitle'] = $SignUpSubTitle ? $SignUpSubTitle->meta_value : null;
+        $setting['signUpImage'] = $signUpImage ? $signUpImage->meta_value : null;
+        $setting['SignUpPhoneNumber'] = $SignUpPhoneNumber ? $SignUpPhoneNumber->meta_value : null;
+        $setting['rulesAndRegulations'] = $rulesAndRegulations ? $rulesAndRegulations->meta_value : null;
         return $setting;
     }
     public static function staticUsers(){

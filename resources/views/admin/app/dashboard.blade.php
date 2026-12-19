@@ -131,6 +131,11 @@
                             </li>
                             <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                 <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('setting.login_singupPageSetting') }}"
+                                    class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
+                            </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
                                 <a href="{{ route('setting.packSetting') }}"
                                     class="py-1 @if (Route::is('setting.packSetting')) text-[#FF0000] @endif">تنظیمات پک
                                     ها</a>
@@ -705,6 +710,11 @@ story_media_list -->
                                 <a href="{{ route('setting.headerSettings') }}"
                                     class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
                                     هدر و هیرو</a>
+                            </li>
+                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                <span class="size-1 bg-white rounded-sm"></span>
+                                <a href="{{ route('setting.login_singupPageSetting') }}"
+                                    class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
                             </li>
                             <!--<li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
                             <!--    <span class="size-1 bg-white rounded-sm"></span>-->

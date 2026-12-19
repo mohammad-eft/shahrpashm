@@ -93,16 +93,20 @@
 <div class="absolute -top-5 invisible opacity-0 right-1/2 translate-x-1/2 w-2/3 z-999999 transition-all duration-500 ease-in-out"
      id="message"></div>
 
-<div class="w-full flex  justify-center items-center flex-row-reverse">
-    <div class="md:w-6/12">
-        <img class="hidden md:block" src="{{ asset('img/login.png') }}" alt="">
+<div class="w-full min-h-screen flex justify-center items-center flex-row-reverse">
+    <div class="hidden md:flex md:w-6/12 md:h-screen items-center justify-center overflow-hidden">
+        @if(!empty($setting['loginImage']))
+            <img class="hidden md:block w-full h-full max-h-screen object-contain object-center" src="{{ asset('storage/'.$setting['loginImage']) }}" alt="تصویر صفحه ورود">
+        @else
+            <img class="hidden md:block w-full h-full max-h-screen object-contain object-center" src="{{ asset('img/login.png') }}" alt="تصویر صفحه ورود">
+        @endif
     </div>
 
     <!-- بخش فرم ورود -->
     <div class="w-full md:w-6/12 bg-white h-full flex flex-col max-md:justify-center justify-center mt-5 items-center px-4 lg:w-1/2">
         <div class="w-full flex flex-col items-center justify-center md:justify-center lg:w-115 md:w-10/12 px-4 animate-fadeIn">
-            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">ورود به حساب کاربری</h1>
-            <p class="text-gray-500 text-sm mb-8">برای ورود اطلاعات خود را وارد کنید</p>
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">{{ $setting['loginTitle'] ?? 'ورود به حساب کاربری' }}</h1>
+            <p class="text-gray-500 text-sm mb-8">{{ $setting['loginSubTitle'] ?? 'برای ورود اطلاعات خود را وارد کنید' }}</p>
 
             <div class="flex flex-col w-full">
                 <form action="{{ route('user.check') }}" class="flex flex-col items-center my-2 gap-4 w-full"
@@ -230,19 +234,32 @@
 
 <!-- فوتر موبایل -->
 <footer class="md:hidden">
-    <div class="bg-[#1E3F34] w-full h-12 absolute bottom-0 flex flex-row gap-4 justify-center items-center text-white shadow-lg">
-        <div class="flex items-center gap-2">
-            <span class="text-sm">آکادمی فائوس</span>
-        </div>
-        <a href="tel:09147794595" class="text-sm hover:underline flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-            </svg>
-            <b>09147794595</b>
+    <div class="bg-[#1E3F34] w-full min-h-12 fixed bottom-0 right-0 flex flex-row gap-4 justify-center items-center text-white shadow-lg px-3 py-2 z-40">
+        <div class="flex items-center gap-2"><span class="text-sm">آکادمی فائوس</span></div>
+        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['loginPhoneNumber'] ?? '09147794595') }}" class="text-sm hover:underline flex items-center gap-1" dir="ltr">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 19 3 14.284 3 6V5z"></path></svg>
+            <b>{{ $setting['loginPhoneNumber'] ?? '09147794595' }}</b>
         </a>
     </div>
 </footer>
+
+<!-- شماره تماس دسکتاپ -->
+<div class="hidden md:block fixed bottom-4 left-4 z-40">
+    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['loginPhoneNumber'] ?? '09147794595') }}" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-shadow border border-purple-100">
+        <div class="w-8 h-8 bg-[#1E3F34]/10 rounded-full flex items-center justify-center">
+            <svg class="w-4 h-4 text-[#1E3F34]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+            </svg>
+        </div>
+        <span class="text-gray-700 font-medium">{{ $setting['loginPhoneNumber'] ?? '09147794595' }}</span>
+    </a>
+</div>
+
+<!-- دکمه بازگشت به خانه -->
+<a href="{{ route('home') }}" class="fixed top-5 right-5 z-40 flex items-center gap-2 bg-[#1E3F34]/10 hover:bg-[#1E3F34]/30 text-[#1E3F34]/90 hover:text-[#1E3F34] px-4 py-2.5 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md border border-[#1E3F34]/60 backdrop-blur-sm font-medium text-sm group">
+    <svg class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"></path></svg>
+    <span>خانه</span>
+</a>
 
 <script>
     let message = document.getElementById('message')
