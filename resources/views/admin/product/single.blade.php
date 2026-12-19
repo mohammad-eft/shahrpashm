@@ -5,6 +5,16 @@
 @endsection
 
 @section('content')
+    @php
+        $primaryPrice = (float) ($product->primary_price ?? 0);
+        $secondaryPrice = (float) ($product->secondary_price ?? 0);
+        $thirdPrice = (float) ($product->third_price ?? 0);
+        $hasThirdPrice = $product->third_price !== null && $product->third_price !== '';
+        $isFreeByThirdPrice = $hasThirdPrice && $thirdPrice == 0;
+        $finalProductPrice = $hasThirdPrice ? $thirdPrice : ($secondaryPrice > 0 ? $secondaryPrice : $primaryPrice);
+        $needsPriceInquiry = !$hasThirdPrice && $finalProductPrice <= 0;
+        $hasDisplayedDiscount = !$isFreeByThirdPrice && $finalProductPrice > 0 && $primaryPrice > $finalProductPrice;
+    @endphp
     <!-- breadcrumb -->
     <section
             class="w-11/12 mx-auto lg:mb-5 py-5 flex flex-row justify-between items-center text-[#B4A0D4] text-xs lg:text-sm mt-5">
@@ -271,10 +281,10 @@
                             <div class="py-4 products" data-product-id="{{ $product->id }}">
                                 <div class="flex flex-row justify-end mb-3" id="priceBox">
                                     <div class="text-left">
-                                        <div class="hidden flex-row items-end gap-3 secondary-price"
+                                        <div class="{{ $hasDisplayedDiscount ? 'flex' : 'hidden' }} flex-row items-end gap-3 secondary-price"
                                              id="featureOldPriceWrap">
                                             <span class="text-xs text-[#B4A0D4] line-through in-fa abolished"
-                                                  id="featureOldPrice"></span>
+                                                  id="featureOldPrice">{{ $hasDisplayedDiscount ? number_format($primaryPrice) : '' }}</span>
                                             <span
                                                     class="hidden px-2 leading-[1.9] bg-[var(--color-discount-bg)] text-(--discount-color-text) text-xs font-medium rounded-full percent in-fa"
                                                     id="featureDiscount"></span>
@@ -282,8 +292,8 @@
 
                                         <div class="flex flex-row gap-1 mt-1 items-end">
                                             <span class="text-lg font-bold in-fa mainPrice"
-                                                  id="featureMainPrice">{{ number_format($product->secondary_price ?: $product->primary_price) }}</span>
-                                            <span class="text-xs pb-1.5">تومان</span>
+                                                  id="featureMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? 'جهت استعلام قیمت ' . ($setting['footerPhone'] ?? '') : number_format($finalProductPrice)) }}</span>
+                                            <span class="text-xs pb-1.5" id="featurePriceUnit">{{ (!$isFreeByThirdPrice && !$needsPriceInquiry) ? 'تومان' : '' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -293,15 +303,20 @@
                                      data-cart-key="product:{{ $product->id }}"
                                      data-original-price="{{ $product->primary_price ?? 0 }}"
                                      data-special-price="{{ $product->secondary_price ?? '' }}"
+                                     data-third-price="{{ $product->third_price ?? '' }}"
                                      data-selected-features="[]">
 
-                                    <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }}
-                                    onclick="addToCart(this)" aria-label="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}"
-                                            title="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" data-product-id="{{ $product->id }}"
+                                    @if ($needsPriceInquiry)
+                                        <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-2 w-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
+                                            جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+                                        </a>
+                                    @else
+                                        <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }}
+                                            onclick="addToCart(this)" data-product-id="{{ $product->id }}"
                                             class="grid px-3 py-2 w-full text-xs shrink-0 place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] !text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
-
-                                        {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}
-                                    </button>
+                                            افزودن به سبد خرید
+                                        </button>
+                                    @endif
                                 </div>
 
                                 <p class="text-xs text-[#ed8a9c] mt-2 hidden" data-feature-stock-message></p>
@@ -472,22 +487,26 @@
             <div class="w-1/2 h-12 addToCartBtns pr-5" data-product-id="{{ $product->id }}" data-weight="{{ $product->weight ?? 0 }}"
                  data-count="{{ $product->count ?? 0 }}" data-value-ids="[]" data-feature-value-id=""
                  data-cart-key="product:{{ $product->id }}" data-original-price="{{ $product->primary_price ?? 0 }}"
-                 data-special-price="{{ $product->secondary_price ?? '' }}" data-selected-features="[]">
+                 data-special-price="{{ $product->secondary_price ?? '' }}" data-third-price="{{ $product->third_price ?? '' }}" data-selected-features="[]">
 
-                <button type="button" {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'disabled' : '' }} onclick="addToCart(this)"
-                        aria-label="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" title="{{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}" data-product-id="{{ $product->id }}"
-                        class="grid px-3 py-1.5 w-full h-full text-xs shrink-0 place-items-center !text-whtie rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
-
-                    {{ (($product->count ?? 0) < 1 || (($product->secondary_price ?? 0) > 0 ? $product->secondary_price : ($product->primary_price ?? 0)) <= 0) ? 'تماس جهت استعلام' : 'افزودن به سبد خرید' }}
-                </button>
+                @if ($needsPriceInquiry)
+                    <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-1.5 w-full h-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
+                        جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+                    </a>
+                @else
+                    <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }} onclick="addToCart(this)" data-product-id="{{ $product->id }}"
+                        class="grid px-3 py-1.5 w-full h-full text-xs shrink-0 place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
+                        افزودن به سبد خرید
+                    </button>
+                @endif
             </div>
 
             <div class="flex flex-row items-center gap-2 text-sm" id="footer-price">
-                <span class="hidden font-bold text-xs text-[#8c908e] in-fa line-through abolished"
-                      id="mobileOldPrice"></span>
+                <span class="{{ $hasDisplayedDiscount ? '' : 'hidden' }} font-bold text-xs text-[#8c908e] in-fa line-through abolished"
+                      id="mobileOldPrice">{{ $hasDisplayedDiscount ? number_format($primaryPrice) : '' }}</span>
                 <span class="font-bold in-fa mainPrice"
-                      id="mobileMainPrice">{{ number_format($product->secondary_price ?: $product->primary_price) }}</span>
-                <span class="font-medium text-xs">تومان</span>
+                      id="mobileMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? 'جهت استعلام قیمت ' . ($setting['footerPhone'] ?? '') : number_format($finalProductPrice)) }}</span>
+                <span class="font-medium text-xs" id="mobilePriceUnit">{{ (!$isFreeByThirdPrice && !$needsPriceInquiry) ? 'تومان' : '' }}</span>
             </div>
         </div>
     </div>
@@ -495,6 +514,7 @@
     <script>
         window.productId = @json((string) $product->id);
         window.productFeatureTree = @json($product->product_features ?? []);
+        const inquiryPhone = @json($setting['footerPhone'] ?? '');
 
         // ---------- گالری ----------
         document.querySelectorAll('.gallery').forEach(item => {
@@ -537,7 +557,7 @@
             // ---------- ابزارهای سبد خرید ----------
             function getCartProducts() {
                 try {
-                    const products = JSON.parse(localStorage.getItem('products') || '[]');
+                    const products = JSON.parse(localStorage.getItem('shahrpashProducts') || '[]');
                     return Array.isArray(products) ? products : [];
                 } catch (error) {
                     return [];
@@ -590,15 +610,18 @@
                     const stock = Number(control.dataset.count || 0);
                     const originalPrice = Number(control.dataset.originalPrice || 0);
                     const specialPrice = Number(control.dataset.specialPrice || 0);
-                    const finalPrice = specialPrice > 0 ? specialPrice : originalPrice;
+                    const hasThird = control.dataset.thirdPrice !== undefined && control.dataset.thirdPrice !== '';
+                    const thirdPrice = Number(control.dataset.thirdPrice || 0);
+                    const freeByThird = hasThird && thirdPrice === 0;
+                    const finalPrice = hasThird ? thirdPrice : (specialPrice > 0 ? specialPrice : originalPrice);
 
-                    if (stock >= 1 && finalPrice > 0) return;
+                    if (stock >= 1 && (freeByThird || originalPrice > 0)) return;
 
                     control.innerHTML = `
-                        <button type="button" disabled aria-label="تماس جهت استعلام" title="تماس جهت استعلام"
-                                class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
-                            <span class="text-xs font-bold">تماس جهت استعلام</span>
-                        </button>`;
+                        <a href="tel:${inquiryPhone}" aria-label="جهت استعلام قیمت ${inquiryPhone}" title="جهت استعلام قیمت ${inquiryPhone}"
+                           class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
+                            <span class="text-xs font-bold">جهت استعلام قیمت ${inquiryPhone}</span>
+                        </a>`;
                 });
             }
 
@@ -644,8 +667,13 @@
             function updatePrice(value) {
                 const primary = Number(value?.original_price || 0);
                 const special = Number(value?.special_price || 0);
-                const hasDiscount = special > 0 && primary > special;
-                const finalPrice = hasDiscount ? special : primary;
+                const hasThird = value?.third_price !== null && value?.third_price !== undefined && value?.third_price !== '';
+                const third = Number(value?.third_price || 0);
+                const freeByThird = hasThird && third === 0;
+                const finalPrice = hasThird ? third : (special > 0 ? special : primary);
+                const needsInquiry = !hasThird && finalPrice <= 0;
+                const showOldPrice = !freeByThird && !needsInquiry && finalPrice > 0 && primary > 0;
+                const hasDiscount = showOldPrice && primary > finalPrice;
 
                 const oldWrap = document.getElementById('featureOldPriceWrap');
                 const oldPrice = document.getElementById('featureOldPrice');
@@ -654,12 +682,16 @@
                 const mobileOld = document.getElementById('mobileOldPrice');
                 const mobileMain = document.getElementById('mobileMainPrice');
 
-                if (main) main.textContent = money(finalPrice);
-                if (mobileMain) mobileMain.textContent = money(finalPrice);
+                if (main) main.textContent = freeByThird ? 'رایگان' : (needsInquiry ? `جهت استعلام قیمت ${inquiryPhone}` : money(finalPrice));
+                if (mobileMain) mobileMain.textContent = freeByThird ? 'رایگان' : (needsInquiry ? `جهت استعلام قیمت ${inquiryPhone}` : money(finalPrice));
+                const unit = document.getElementById('featurePriceUnit');
+                const mobileUnit = document.getElementById('mobilePriceUnit');
+                if (unit) unit.textContent = (!freeByThird && !needsInquiry) ? 'تومان' : '';
+                if (mobileUnit) mobileUnit.textContent = (!freeByThird && !needsInquiry) ? 'تومان' : '';
 
                 if (oldWrap) {
-                    oldWrap.classList.toggle('hidden', !hasDiscount);
-                    oldWrap.classList.toggle('flex', hasDiscount);
+                    oldWrap.classList.toggle('hidden', !showOldPrice);
+                    oldWrap.classList.toggle('flex', showOldPrice);
                 }
 
                 if (oldPrice) oldPrice.textContent = money(primary);
@@ -671,7 +703,7 @@
 
                 if (discount) {
                     discount.textContent = hasDiscount ?
-                        Math.round((1 - special / primary) * 100).toLocaleString('fa-IR') + '٪' :
+                        Math.round((1 - finalPrice / primary) * 100).toLocaleString('fa-IR') + '٪' :
                         '';
 
                     discount.classList.toggle('hidden', !hasDiscount);
@@ -687,10 +719,14 @@
                 const cartKey = isLeaf ? `${window.productId}:${valueId}` : '';
                 const selectedFeatures = isLeaf ? path : [];
                 // قیمت نهایی ترکیب؛ صفر یعنی غیرقابل خرید
-                const leafPrice = isLeaf ?
-                    (Number(value.special_price || 0) > 0 ? Number(value.special_price) : Number(value.original_price || 0)) :
-                    0;
-                const noPrice = isLeaf && leafPrice <= 0;
+                const hasThird = isLeaf && value.third_price !== null && value.third_price !== undefined && value.third_price !== '';
+                const thirdPrice = hasThird ? Number(value.third_price) : null;
+                const freeByThird = hasThird && thirdPrice === 0;
+                const primaryPrice = isLeaf ? Number(value.original_price || 0) : 0;
+                const leafPrice = isLeaf
+                    ? (hasThird ? thirdPrice : (Number(value.special_price || 0) > 0 ? Number(value.special_price) : primaryPrice))
+                    : 0;
+                const noPrice = isLeaf && leafPrice <= 0 && !hasThird;
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
                     if (isLeaf) {
@@ -726,6 +762,10 @@
 
                     control.dataset.specialPrice = isLeaf && value.special_price != null ?
                         String(value.special_price) :
+                        '';
+
+                    control.dataset.thirdPrice = isLeaf && value.third_price != null ?
+                        String(value.third_price) :
                         '';
                         
                     control.dataset.weight = isLeaf && value.weight != null
@@ -771,10 +811,7 @@
 
                         button.removeAttribute('onclick');
                     } else if (stock < 1 || noPrice) {
-                        button.innerHTML = `<span class="text-xs font-bold">تماس جهت استعلام</span>`;
-                        button.setAttribute('aria-label', 'تماس جهت استعلام');
-                        button.setAttribute('title', 'تماس جهت استعلام');
-                        button.removeAttribute('onclick');
+                        button.outerHTML = `<a href="tel:${inquiryPhone}" aria-label="جهت استعلام قیمت ${inquiryPhone}" title="جهت استعلام قیمت ${inquiryPhone}" class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed"><span class="text-xs font-bold">جهت استعلام قیمت ${inquiryPhone}</span></a>`;
                     } else {
                         button.innerHTML = CART_ICON;
                         button.setAttribute('onclick', 'addToCart(this)');

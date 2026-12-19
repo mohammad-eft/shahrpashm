@@ -1,14 +1,10 @@
-// آیتم‌هایی که قبلاً با قیمت صفر وارد سبد شده‌اند حذف می‌شوند
+// آیتم‌هایی که بدون قیمت (و بدون قیمت سوم) وارد سبد شده‌اند حذف می‌شوند؛ آیتم رایگان (قیمت سوم = ۰) می‌ماند
 ; (function purgeZeroPriceItems() {
     try {
         const list = JSON.parse(localStorage.getItem('shahrpashProducts') || '[]')
         if (!Array.isArray(list)) return
 
-        const clean = list.filter(item => {
-            const special = Number(item.secondary_price || 0)
-            const price = special > 0 ? special : Number(item.primary_price || 0)
-            return price > 0
-        })
+        const clean = list.filter(item => hasThirdPrice(item) || getProductPrice(item) > 0)
 
         if (clean.length !== list.length) {
             localStorage.setItem('shahrpashProducts', JSON.stringify(clean))
@@ -16,17 +12,13 @@
     } catch (error) { }
 })()
 
-    // پک‌هایی که قبلاً بدون قیمت وارد سبد شده‌اند حذف می‌شوند
+    // پک‌های بدون قیمت هم همین‌طور
     ; (function purgeZeroPricePacks() {
         try {
             const list = JSON.parse(localStorage.getItem('packs') || '[]')
             if (!Array.isArray(list)) return
 
-            const clean = list.filter(item => {
-                const special = Number(item.secondary_price || 0)
-                const price = special > 0 ? special : Number(item.primary_price || 0)
-                return price > 0
-            })
+            const clean = list.filter(item => hasThirdPrice(item) || getProductPrice(item) > 0)
 
             if (clean.length !== list.length) {
                 localStorage.setItem('packs', JSON.stringify(clean))
@@ -81,10 +73,86 @@ function updateBasketQuantity(change) {
     }
 }
 
+
+// شماره تماس استعلام قیمت؛ مقدار از صفحه‌ی لاراول به صورت داینامیک ارسال می‌شود.
+function getPriceInquiryText() {
+    const phone = window.footerPhone
+        ?? window.settingFooterPhone
+        ?? document.querySelector('[data-footer-phone]')?.dataset.footerPhone
+        ?? '';
+    const cleanPhone = String(phone || '').trim();
+    return cleanPhone ? `جهت استعلام قیمت ${cleanPhone}` : 'جهت استعلام قیمت';
+}
+
+/* ======================================================================
+ *  قوانین قیمت (مشترک بین محصول و پک)
+ *   - third_price خالی/null  = قیمت سوم ندارد
+ *   - third_price = 0        = رایگان (قیمت ۰ حساب می‌شود و جمع سبد را خراب نمی‌کند)
+ *   - بدون قیمت سوم: قیمت دوم (اگر > 0) وگرنه قیمت اصلی
+ *   - قیمت نهایی ۰ و بدون قیمت سوم = «جهت استعلام قیمت + شماره»
+ * ====================================================================== */
+function hasPriceValue(value) {
+    return value !== undefined && value !== null && value !== ''
+}
+
+function isTruthyFlag(value) {
+    return value === true || value === 1 || value === '1' || value === 'true'
+}
+
+function hasThirdPrice(item) {
+    if (!item) return false
+
+    // وجود خود فیلد قیمت سوم ملاک اصلی است؛ مقدار 0 نیز قیمت معتبر و رایگان است.
+    const raw = item.third_price ?? item.thirdPrice
+    if (hasPriceValue(raw)) return true
+
+    // فقط وقتی مقدار قیمت سوم واقعاً ارسال نشده، به فلگ تکیه می‌کنیم.
+    return isTruthyFlag(item.has_third_price)
+}
+
+// پاسخ تازه‌ی API را استاندارد می‌کند (قبل از ذخیره در سبد)
+function normalizePriceFields(item) {
+    const raw = item.third_price ?? item.thirdPrice
+    // third_price = 0 باید از null/undefined تفکیک شود.
+    const has = hasPriceValue(raw) || isTruthyFlag(item.has_third_price)
+
+    item.has_third_price = has
+    item.third_price = has ? Number(raw ?? 0) : null
+    item.primary_price = Number(item.primary_price ?? item.primaryPrice ?? item.original_price ?? item.price ?? 0)
+    item.secondary_price = Number(item.secondary_price ?? item.secondaryPrice ?? item.special_price ?? 0)
+    return item
+}
+
 function getProductPrice(product) {
-    const special = Number(product.secondary_price || 0)
-    const primary = Number(product.primary_price || 0)
+    const special = Number(product.secondary_price ?? product.special_price ?? product.secondaryPrice ?? 0)
+    const primary = Number(product.primary_price ?? product.original_price ?? product.primaryPrice ?? product.price ?? 0)
+
+    // اولویت قطعی: قیمت سوم (حتی صفر)، سپس دوم، سپس اصلی
+    if (hasThirdPrice(product)) return Number(product.third_price ?? product.thirdPrice ?? 0)
     return special > 0 ? special : primary
+}
+
+function isFreeItem(item) {
+    return hasThirdPrice(item) && getProductPrice(item) === 0
+}
+
+function isInquiryItem(item) {
+    return !hasThirdPrice(item) && getProductPrice(item) <= 0
+}
+
+// متن قیمت برای نمایش در سبد: رایگان / استعلام قیمت / عدد
+function getCartPriceLabel(item) {
+    if (isFreeItem(item)) return 'رایگان'
+    if (isInquiryItem(item)) return getPriceInquiryText()
+    return getProductPrice(item).toLocaleString('fa-IR')
+}
+
+// دکمه‌ی غیرفعال با متن دلخواه (استعلام قیمت / ناموجود)
+function setUnavailableButton(btn, text) {
+    btn.disabled = true
+    btn.removeAttribute('onclick')
+    btn.classList.add('opacity-50', 'cursor-not-allowed')
+    btn.innerHTML = `<span class="text-xs font-bold">${escapeCartHtml(text)}</span>`
 }
 
 function renderProductQuantityControl(container, product) {
@@ -134,7 +202,9 @@ function containerHasNoPrice(container) {
 
     const original = container.dataset.originalPrice
     const special = container.dataset.specialPrice
-    const hasPriceData = (original !== undefined && original !== '') || (special !== undefined && special !== '')
+    const third = container.dataset.thirdPrice
+    const hasPriceData = [original, special, third].some(value => value !== undefined && value !== '')
+    if (third !== undefined && third !== '') return false // قیمت سوم صفر هم قیمت معتبر و رایگان است
 
     return hasPriceData && !(Number(special || 0) > 0 || Number(original || 0) > 0)
 }
@@ -147,16 +217,17 @@ function restoreProductAddButton(container) {
     const outOfStock = stock < 1
     const noPrice = containerHasNoPrice(container)
     const unavailable = outOfStock || noPrice
-    const unavailableText = 'تماس جهت استعلام'
+    const unavailableText = getPriceInquiryText()
+    const buttonText = noPrice ? unavailableText : (outOfStock ? 'ناموجود' : 'افزودن به سبد خرید')
 
     container.innerHTML = `
         <button type="button"
             ${unavailable ? 'disabled' : 'onclick="addToCart(this)"'}
-            aria-label="${unavailable ? unavailableText : 'افزودن به سبد خرید'}"
-            title="${unavailable ? unavailableText : 'افزودن به سبد خرید'}"
+            aria-label="${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}"
+            title="${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}"
             class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer ${unavailable ? 'opacity-50 !cursor-not-allowed' : ''}">
 
-           <span class="font-bold">${unavailable ? unavailableText : 'افزودن به سبد خرید'}</span>
+           <span class="font-bold">${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}</span>
 
                                        <!-- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
                                             viewBox="0 0 24 24">
@@ -226,29 +297,33 @@ function addToCart(btn) {
         ? Number(container.dataset.count)
         : null
 
-    if (selectedStock !== null && selectedStock < 1) {
-        btn.disabled = true
-        btn.removeAttribute('onclick')
-        btn.classList.add('opacity-50', 'cursor-not-allowed')
-        btn.innerHTML = '<span class="text-xs font-bold">تماس جهت استعلام</span>'
+    const originalRaw = container.dataset.originalPrice ?? container.dataset.primaryPrice
+    const specialRaw = container.dataset.specialPrice ?? container.dataset.secondaryPrice
+    const thirdRaw = container.dataset.thirdPrice
+
+    const originalPrice = originalRaw !== undefined && originalRaw !== ''
+        ? Number(originalRaw)
+        : null
+
+    const specialPrice = specialRaw !== undefined && specialRaw !== ''
+        ? Number(specialRaw)
+        : null
+
+    const thirdPrice = thirdRaw !== undefined && thirdRaw !== ''
+        ? Number(thirdRaw)
+        : null
+    const hasThirdPriceData = thirdPrice !== null
+
+    // قیمت صفر (و بدون قیمت سوم): افزودن ممنوع است و به جای «ناموجود» عبارت «جهت استعلام قیمت + شماره» نمایش داده می‌شود
+    // محصول متغیر باید قیمت ترکیب را داشته باشد؛ قیمت خود محصول معتبر نیست
+    if ((containerHasNoPrice(container) && !hasThirdPriceData) || (featureValueId && originalPrice === null && specialPrice === null && thirdPrice === null)) {
+        setUnavailableButton(btn, getPriceInquiryText())
         return
     }
 
-    const originalPrice = container.dataset.originalPrice !== undefined && container.dataset.originalPrice !== ''
-        ? Number(container.dataset.originalPrice)
-        : null
-
-    const specialPrice = container.dataset.specialPrice !== undefined && container.dataset.specialPrice !== ''
-        ? Number(container.dataset.specialPrice)
-        : null
-
-    // قیمت صفر: افزودن به سبد ممنوع است
-    // محصول متغیر باید قیمت ترکیب را داشته باشد؛ قیمت خود محصول معتبر نیست
-    if (containerHasNoPrice(container) || (featureValueId && originalPrice === null && specialPrice === null)) {
-        btn.disabled = true
-        btn.removeAttribute('onclick')
-        btn.classList.add('opacity-50', 'cursor-not-allowed')
-        btn.innerHTML = '<span class="text-xs font-bold">تماس جهت استعلام</span>'
+    // قیمت معتبر است ولی موجودی تمام شده
+    if (selectedStock !== null && selectedStock < 1) {
+        setUnavailableButton(btn, 'ناموجود')
         return
     }
     const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''
@@ -273,6 +348,9 @@ function addToCart(btn) {
 
                 const products = readCartProducts()
 
+                // یکسان‌سازی فیلدهای قیمت پاسخ API؛ third_price خالی (null) یعنی «قیمت سوم ندارد» و صفر یعنی «رایگان»
+                normalizePriceFields(response)
+
                 const existing = products.find(product =>
                     getProductCartKey(product) === cartKey
                 )
@@ -283,18 +361,31 @@ function addToCart(btn) {
                     response.selected_features = selectedFeatures
 
                     if (selectedStock !== null) response.count = selectedStock
+
+                    // قیمت محصول متغیر فقط از خود ترکیب می‌آید؛ قیمت‌های محصول اصلی نباید با آن قاطی شود
+                    // اگر داده‌ی قیمت ترکیب روی دکمه وجود دارد، همان اولویت دارد؛
+                    // در غیر این صورت قیمت‌های خود پاسخ API حفظ می‌شوند.
+                    // برای محصول متغیر، تمام قیمت‌ها فقط متعلق به برگ انتخاب‌شده هستند؛
+                    // قیمت‌های محصول مادر نباید به ترکیب انتخاب‌شده نشت کنند.
                     if (originalPrice !== null) response.primary_price = originalPrice
                     if (specialPrice !== null) response.secondary_price = specialPrice
+                    response.third_price = thirdPrice !== null ? Number(thirdPrice) : null
+                    response.has_third_price = thirdPrice !== null
                 } else {
                     response.cart_key = cartKey
+                    if (originalPrice !== null) response.primary_price = originalPrice
+                    if (specialPrice !== null) response.secondary_price = specialPrice
+                    if (thirdPrice !== null) { response.third_price = thirdPrice; response.has_third_price = true }
                 }
+
+                response.price = getProductPrice(response)
 
                 // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
                 if (selectedWeight !== null) response.weight = selectedWeight
                 response.weight = Number(response.weight || 0)
 
                 // قیمت نهایی صفر یا نامشخص: به سبد اضافه نشود
-                if (getProductPrice(response) <= 0) {
+                if (getProductPrice(response) <= 0 && !hasThirdPrice(response)) {
                     container.dataset.noPrice = '1'
                     restoreProductAddButton(container)
                     return
@@ -321,6 +412,9 @@ function addToCart(btn) {
                         count: response.count,
                         primary_price: response.primary_price,
                         secondary_price: response.secondary_price,
+                        third_price: response.third_price,
+                    has_third_price: hasThirdPrice(response),
+                        price: getProductPrice(response),
                         feature_value_id: response.feature_value_id || null,
                         cart_key: cartKey,
                         selected_features: response.selected_features || existing.selected_features || [],
@@ -491,10 +585,13 @@ function saveCartPacks(packs) {
     localPacks = packs
 }
 
+// قوانین قیمت پک دقیقاً همان قوانین محصول است
+function hasPackThirdPrice(pack) {
+    return hasThirdPrice(pack)
+}
+
 function getPackPrice(pack) {
-    const special = Number(pack.secondary_price || 0)
-    const primary = Number(pack.primary_price || 0)
-    return special > 0 ? special : primary
+    return getProductPrice(pack)
 }
 
 function escapeCartHtml(value) {
@@ -517,6 +614,18 @@ function getPackContainerStock(container, pack) {
 
 function packContainerHasNoPrice(container) {
     if (container.dataset.noPrice === '1') return true
+
+    const primary = Number(container.dataset.originalPrice || 0)
+    const secondary = Number(container.dataset.specialPrice || 0)
+    const third = Number(container.dataset.thirdPrice || 0)
+    const hasThirdPriceData = container.dataset.thirdPrice !== undefined && container.dataset.thirdPrice !== ''
+    const hasTierData = ['originalPrice', 'specialPrice', 'thirdPrice']
+        .some(key => container.dataset[key] !== undefined && container.dataset[key] !== '')
+
+    if (hasTierData) {
+        return !(hasThirdPriceData || secondary > 0 || primary > 0)
+    }
+
     return container.dataset.price !== undefined
         && container.dataset.price !== ''
         && Number(container.dataset.price) <= 0
@@ -529,9 +638,9 @@ function restorePackButton(container) {
     const stock = getPackContainerStock(container, null)
     const hasStockData = container.dataset.count !== undefined && container.dataset.count !== ''
     const outOfStock = hasStockData && stock < 1
-    const noPrice = !outOfStock && packContainerHasNoPrice(container)
+    const noPrice = packContainerHasNoPrice(container)
     const unavailable = outOfStock || noPrice
-    const text = outOfStock ? 'ناموجود' : (noPrice ? 'جهت استعلام قیمت' : 'افزودن به سبد خرید')
+    const text = noPrice ? getPriceInquiryText() : (outOfStock ? 'ناموجود' : 'افزودن به سبد خرید')
 
     container.innerHTML = `
         <button type="button"
@@ -544,7 +653,7 @@ function restorePackButton(container) {
                     <path d="M16 0H0V32H16 67.2l77.2 339.5 2.8 12.5H160 496h16V352H496 172.8l-14.5-64H496L566 64l10-32H542.5 100L95.6 12.5 92.8 0H80 16zm91.3 64H532.5l-60 192H151L107.3 64zM184 432a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm0 80a56 56 0 1 0 0-112 56 56 0 1 0 0 112zm248-56a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm80 0a56 56 0 1 0 -112 0 56 56 0 1 0 112 0z"></path>
                 </svg>
             </div>`}
-            <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 ${unavailable ? '' : 'group-hover:text-white'}">${text}</span>
+            <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 ${unavailable ? '' : 'group-hover:text-white'}">${escapeCartHtml(text)}</span>
         </button>`
 }
 
@@ -666,6 +775,9 @@ function addPackToCart(btn) {
         success: function (response) {
             try {
                 const packs = readCartPacks()
+                normalizePriceFields(response)
+                response.price = getPackPrice(response)
+
                 const existing = packs.find(pck => String(pck.id) === String(response.id))
 
                 const stock = Number(response.count || 0)
@@ -675,7 +787,7 @@ function addPackToCart(btn) {
                     .filter(el => String(el.dataset.packId) === String(packId))
 
                 // قیمت صفر یا نامشخص
-                if (getPackPrice(response) <= 0) {
+                if (getPackPrice(response) <= 0 && !hasPackThirdPrice(response)) {
                     samePackContainers.forEach(el => {
                         el.dataset.noPrice = '1'
                         restorePackButton(el)
@@ -860,8 +972,10 @@ if (orderBasket) {
                                 </div>
                             </div>
                             <div class="text-left shrink-0">
-                                <p class="text-gray-600 text-sm sm:text-base in-fa price">${prod.secondary_price ? prod.secondary_price : prod.primary_price}</p>
-                                <p class="text-xs text-gray-400">تومان</p>
+                                ${Number(prod.primary_price || 0) > 0 && (hasThirdPrice(prod) || Number(prod.secondary_price || 0) > 0)
+                                    ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(prod.primary_price).toLocaleString('fa-IR')}</p>` : ''}
+                                <p class="text-gray-600 text-sm sm:text-base in-fa price">${escapeCartHtml(getCartPriceLabel(prod))}</p>
+                                <p class="text-xs text-gray-400">${isFreeItem(prod) || isInquiryItem(prod) ? '' : 'تومان'}</p>
                             </div>
                         `
                         if (parentCart) parentCart.append(element)
@@ -882,8 +996,10 @@ if (orderBasket) {
                                 <div class="w-full addPackToCartBtn" data-pack-id="${escapeCartHtml(pack.id)}" data-count="${Number(pack.count || 0)}"></div>
                             </div>
                             <div class="text-left shrink-0">
-                                <p class="text-gray-600 text-sm sm:text-base in-fa price">${getPackPrice(pack).toLocaleString('en-US')}</p>
-                                <p class="text-xs text-gray-400">تومان</p>
+                                ${Number(pack.primary_price || 0) > 0 && (hasPackThirdPrice(pack) || Number(pack.secondary_price || 0) > 0)
+                                    ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(pack.primary_price).toLocaleString('fa-IR')}</p>` : ''}
+                                <p class="text-gray-600 text-sm sm:text-base in-fa price">${escapeCartHtml(getCartPriceLabel(pack))}</p>
+                                <p class="text-xs text-gray-400">${isFreeItem(pack) || isInquiryItem(pack) ? '' : 'تومان'}</p>
                             </div>
                         `
                         if (parentCart) parentCart.append(element)

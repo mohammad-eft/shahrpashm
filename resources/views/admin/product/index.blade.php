@@ -140,6 +140,7 @@
                             <th scope="col" class="w-[22%] px-4 py-4">عنوان محصول</th>
                             <th scope="col" class="w-28 px-4 py-4 text-center">تصویر</th>
                             <th scope="col" class="w-[25%] px-4 py-4">خلاصه</th>
+                            <th scope="col" class="w-[22%] px-4 py-4">قیمت‌ها</th>
                             <th scope="col" class="w-[22%] px-4 py-4">دسته‌بندی‌ها</th>
                             <th scope="col" class="w-36 px-4 py-4 text-center">عملیات</th>
                         </tr>
@@ -183,6 +184,33 @@
                                             {{ $product->summary ?: 'خلاصه‌ای برای این محصول ثبت نشده است.' }}
                                         </p>
                                     </a>
+                                </td>
+
+                                <td class="px-4 py-4">
+                                    @php
+                                        $hasVariablePrice = !empty($product->product_features) && count($product->product_features) > 0;
+                                        $listPrimaryPrice = $product->primary_price;
+                                        $listSecondaryPrice = $product->secondary_price;
+                                        $listThirdPrice = $product->third_price;
+                                    @endphp
+                                    @if ($hasVariablePrice)
+                                        <span class="inline-flex rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-700">دارای قیمت ویژه</span>
+                                    @else
+                                        <div class="space-y-1 text-xs">
+                                            @if ($listPrimaryPrice !== null && $listPrimaryPrice !== '')
+                                                <div class="text-slate-500">اصلی: <span class="tabular-nums">{{ number_format((float) $listPrimaryPrice) }}</span> تومان</div>
+                                            @endif
+                                            @if ($listSecondaryPrice !== null && $listSecondaryPrice !== '')
+                                                <div class="text-slate-500">دوم: <span class="tabular-nums">{{ number_format((float) $listSecondaryPrice) }}</span> تومان</div>
+                                            @endif
+                                            @if ($listThirdPrice !== null && $listThirdPrice !== '')
+                                                <div class="font-bold text-emerald-700">ویژه: <span class="tabular-nums">{{ number_format((float) $listThirdPrice) }}</span> تومان</div>
+                                            @endif
+                                            @if (($listPrimaryPrice === null || $listPrimaryPrice === '') && ($listSecondaryPrice === null || $listSecondaryPrice === '') && ($listThirdPrice === null || $listThirdPrice === ''))
+                                                <span class="text-slate-400">استعلام قیمت</span>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
 
                                 <td class="px-4 py-4">
@@ -239,7 +267,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-16 text-center">
+                                <td colspan="7" class="px-6 py-16 text-center">
                                     <div class="mx-auto flex max-w-sm flex-col items-center">
                                         <span
                                             class="mb-3 flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
@@ -1736,6 +1764,18 @@
                                             <span class="pf-error">{{ $message }}</span>
                                         @enderror
                                     </div>
+                                    <div class="rounded-xl border border-[#E9E2D9] bg-[#F8FAF9] p-4">
+                                        <label class="mb-2 block">قیمت ویژه</label>
+                                        <div class="flex flex-wrap items-center justify-between gap-3">
+                                            <span class="text-sm font-medium text-[#4C6B62]">مدیریت قیمت ویژه از بخش تخفیف محصولات انجام می‌شود.</span>
+                                            <a id="edit-special-price-link"
+                                                href="{{ route('discuntCode.add_discunt_to_products_editForm', ['product' => '__PRODUCT_ID__']) }}"
+                                                target="_self"
+                                                class="inline-flex items-center justify-center rounded-lg bg-[#4C6B62] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#344B43]">
+                                                ویرایش قیمت ویژه
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
                             </section>
                         </aside>
@@ -1951,7 +1991,7 @@
             let syncing = false;
 
             const isNumberInput = el => el && el.tagName === 'INPUT' && el.type === 'number';
-            const isSpecial = el => isNumberInput(el) && (el.name === 'secondary_price' || /\[special_price\]$/.test(el.name));
+            const isSpecial = el => isNumberInput(el) && (el.name === 'secondary_price' || el.name === 'third_price' || /\[(special_price|third_price)\]$/.test(el.name));
             const isOriginal = el => isNumberInput(el) && (el.name === 'primary_price' || /\[original_price\]$/.test(el.name));
 
             function findInput(scope, name) {
@@ -1960,16 +2000,16 @@
 
             function getOriginal(special) {
                 const scope = special.form || document;
-                if (special.name === 'secondary_price') return findInput(scope, 'primary_price');
+                if (special.name === 'secondary_price' || special.name === 'third_price') return findInput(scope, 'primary_price');
 
-                return findInput(scope, special.name.replace(/\[special_price\]$/, '[original_price]'));
+                return findInput(scope, special.name.replace(/\[(?:special_price|third_price)\]$/, '[original_price]'));
             }
 
             function getSpecial(original) {
                 const scope = original.form || document;
-                if (original.name === 'primary_price') return findInput(scope, 'secondary_price');
+                if (original.name === 'primary_price') return findInput(scope, 'third_price') || findInput(scope, 'secondary_price');
 
-                return findInput(scope, original.name.replace(/\[original_price\]$/, '[special_price]'));
+                return findInput(scope, original.name.replace(/\[original_price\]$/, '[third_price]')) || findInput(scope, original.name.replace(/\[original_price\]$/, '[special_price]'));
             }
 
             function getOriginalValue(special) {
@@ -2224,6 +2264,10 @@
 
                             specialPrice: value.special_price ??
                                 value.specialPrice ??
+                                '',
+
+                            thirdPrice: value.third_price ??
+                                value.thirdPrice ??
                                 '',
 
                             count: value.count ?? 0,
@@ -2613,10 +2657,12 @@
             function renderPriceInputs(value, valuePath) {
                 const originalName = `${valuePath}[original_price]`;
                 const specialName = `${valuePath}[special_price]`;
+                const thirdName = `${valuePath}[third_price]`;
                 const countName = `${valuePath}[count]`;
 
                 const originalValue = escapeHTML(value.originalPrice);
                 const specialValue = escapeHTML(value.specialPrice);
+                const thirdValue = escapeHTML(value.thirdPrice ?? '');
                 const countValue = escapeHTML(value.count ?? 0);
                 const weightName = `${valuePath}[weight]`;
                 const weightValue = escapeHTML(value.weight ?? '');
@@ -2634,6 +2680,7 @@
                     name="${specialName}"
                     value="${specialValue}"
                 >
+                <input type="hidden" name="${thirdName}" value="${thirdValue}">
 
                 <input
                     type="hidden"
@@ -2662,7 +2709,7 @@
                 </div>
 
                 <div>
-                    <label>قیمت ویژه (تومان)</label>
+                    <label>قیمت دوم (تومان)</label>
 
                     <input
                         type="number"
@@ -2670,6 +2717,19 @@
                         name="${specialName}"
                         value="${specialValue}"
                         data-price-field="specialPrice"
+                        data-value-id="${value.id}"
+                        placeholder="قیمت دوم"
+                    >
+                </div>
+
+                <div>
+                    <label>قیمت ویژه / سوم (تومان)</label>
+                    <input
+                        type="number"
+                        min="0"
+                        name="${thirdName}"
+                        value="${thirdValue}"
+                        data-price-field="thirdPrice"
                         data-value-id="${value.id}"
                         placeholder="قیمت ویژه"
                     >
@@ -3218,6 +3278,7 @@
 
                     originalPrice: '',
                     specialPrice: '',
+                    thirdPrice: '',
                     count: 0,
 
                     open: true,
@@ -3430,7 +3491,8 @@
 
                     if (
                         field !== 'originalPrice' &&
-                        field !== 'specialPrice'
+                        field !== 'specialPrice' &&
+                        field !== 'thirdPrice'
                     ) {
                         return;
                     }
@@ -3788,6 +3850,10 @@
             if (window.AttributeCombo && typeof AttributeCombo.reset === 'function') AttributeCombo.reset();
             if (window.ProductTreeEdit && typeof ProductTreeEdit.reset === 'function') ProductTreeEdit.reset();
             document.getElementById('product_id').value = id;
+            const specialPriceLink = document.getElementById('edit-special-price-link');
+            if (specialPriceLink) {
+                specialPriceLink.href = "{{ route('discuntCode.add_discunt_to_products_editForm', ['product' => '__PRODUCT_ID__']) }}".replace('__PRODUCT_ID__', encodeURIComponent(id));
+            }
             popup.classList.remove('invisible', 'opacity-0');
             popup.setAttribute('aria-hidden', 'false');
 
@@ -3960,7 +4026,8 @@
 
                 return input.name === 'primary_price' ||
                     input.name === 'secondary_price' ||
-                    /\[(original_price|special_price)\]$/.test(input.name) ||
+                    input.name === 'third_price' ||
+                    /\[(original_price|special_price|third_price)\]$/.test(input.name) ||
                     input.classList.contains('package-primary-price') ||
                     input.classList.contains('package-secondary-price');
             }

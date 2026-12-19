@@ -1,6 +1,19 @@
 @extends('admin.app.dashboard')
 @section('content')
 
+@php
+    $isEdit = $isEdit ?? false;
+    $selectedProducts = $selectedProducts ?? [];
+    $selectedVariants = $selectedVariants ?? [];
+    $selectedPacks    = $selectedPacks ?? [];
+
+    // موارد تیک‌خورده: اول old() (بعد از خطای اعتبارسنجی)، بعد موارد دارای قیمت ویژه (حالت ویرایش)
+    $checkedProducts = old('products', $selectedProducts);
+    $checkedPacks    = old('packs', $selectedPacks);
+    $oldVariants     = old('product_variants');
+    $checkedVariants = $oldVariants !== null ? \Illuminate\Support\Arr::flatten($oldVariants) : $selectedVariants;
+@endphp
+
 
 <style>
     :root {
@@ -277,7 +290,7 @@
     }
 
     .picker-list {
-        max-height: 190px;
+        max-height: 380px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
@@ -609,6 +622,131 @@
         margin-right: 26px;
     }
 }
+/* ===== پیام موفقیت / خطا ===== */
+.vafadar-alert {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.vafadar-alert.success { background: #E8F8EF; border: 1px solid #BFE8D0; color: #1B7F4B; }
+.vafadar-alert.error   { background: #FEECEC; border: 1px solid #F8C9C9; color: #B42318; }
+
+.vafadar-btn-danger {
+    background: #fff;
+    color: var(--metronic-danger);
+    border: 1.5px solid #F3B8B8;
+    box-shadow: none;
+}
+.vafadar-btn-danger:hover {
+    background: #FEECEC;
+    box-shadow: 0 6px 18px rgba(220, 38, 38, .12);
+}
+
+/* ===== محصول متغیر و زیرمجموعه‌ها ===== */
+.discount-product-group { display: flex; flex-direction: column; }
+.discount-product-group + .discount-product-group,
+.discount-product-group + .picker-option,
+.picker-option + .discount-product-group { margin-top: 4px; }
+
+.discount-variable-parent {
+    background: #F3F8FF;
+    border: 1px solid #CDE4FF;
+    border-right: 4px solid var(--metronic-primary);
+    cursor: default;
+}
+.discount-variable-parent:hover { background: #F3F8FF; border-color: #CDE4FF; border-right-color: var(--metronic-primary); }
+
+.discount-variant-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 22px 0 0;
+    padding: 2px 16px 2px 0;
+    border-right: 2px solid #CDE4FF;
+}
+.discount-variant-option {
+    position: relative;
+    background: #FAFCFF;
+    padding: 8px 12px;
+}
+.discount-variant-option::before {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    width: 16px;
+    border-top: 2px solid #CDE4FF;
+}
+
+.variant-parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+.variant-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    background: #fff;
+    border: 1px solid var(--metronic-border);
+    border-radius: 7px;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--metronic-text-dark);
+    line-height: 1.6;
+}
+.variant-part em {
+    font-style: normal;
+    color: var(--metronic-text);
+    font-weight: 500;
+}
+.variant-part b { font-weight: 700; }
+
+.color-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .22);
+    box-shadow: inset 0 0 0 2px #fff;
+    vertical-align: middle;
+}
+
+.picker-special-badge {
+    color: #B54708;
+    background: #FFF4E5;
+    border: 1px solid #FFD8A8;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.variant-select-all {
+    border: 1px solid #CDE4FF;
+    background: #fff;
+    color: var(--metronic-primary);
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.variant-select-all:hover { background: var(--metronic-primary); color: #fff; }
+
+.picker-chip .chip-body { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.picker-chip .variant-part { padding: 1px 7px; font-size: 10px; }
+.picker-chip .color-swatch { width: 14px; height: 14px; min-width: 14px; }
+
 </style>
 
 <div class="w-full flex justify-center py-6">
@@ -623,14 +761,22 @@
                         <rect x="2" y="3" width="20" height="18" rx="2"/>
                     </svg>
                 </span>
-                ایجاد کد تخفیف جدید
+                {{ $isEdit ? 'ویرایش قیمت ویژه محصولات' : 'ایجاد قیمت ویژه برای محصولات' }}
             </h2>
-            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">اطلاعات کد تخفیف را وارد کنید</p>
+            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">{{ $isEdit ? 'موارد دارای قیمت ویژه از قبل انتخاب شده‌اند؛ مقدار جدید را وارد کنید یا تیک موارد را بردارید' : 'مقدار تخفیف را تعیین و موارد مشمول را انتخاب کنید' }}</p>
         </div>
 
         <!-- ===== فرم ===== -->
-        <form action="{{route('discuntCode.add_discunt_to_products_store')}}" method="POST" id="form" class="vafadar-form-body p-6">
+        <form action="{{ $isEdit ? route('discuntCode.add_discunt_to_products_update') : route('discuntCode.add_discunt_to_products_store') }}" method="POST" id="form" class="vafadar-form-body p-6">
             @csrf
+            <input type="hidden" name="_method" id="methodField" value="{{ $isEdit ? 'PUT' : 'POST' }}">
+
+            @if(session('success'))
+                <div class="vafadar-alert success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="vafadar-alert error">{{ session('error') }}</div>
+            @endif
 
             <!-- ===== مقدار و نوع تخفیف ===== -->
             <div class="vafadar-form-grid grid grid-cols-1 gap-6">
@@ -664,26 +810,25 @@
 
                 <input type="hidden" name="discunt_type" id="discunt_type"
                     value="{{ old('discunt_type', 'percent') }}">
+                @error('discunt_type')
+                    <span class="vafadar-error">{{ $message }}</span>
+                @enderror
             </div>
 
-            {{-- ===== انتخاب محصول با فیلتر دسته‌بندی و برند ===== --}}
+            {{-- ===== انتخاب محصول، ترکیب‌های متغیر و پک ===== --}}
             <div class="mt-6" id="discountProductPicker">
-                <label class="vafadar-label mb-2">انتخاب محصولات مشمول تخفیف</label>
-
+                <label class="vafadar-label mb-2">انتخاب محصولات و پک‌های مشمول تخفیف</label>
                 <div class="picker-box">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label class="vafadar-label" for="discountCategoryFilter">فیلتر دسته‌بندی</label>
-                            <select id="discountCategoryFilter" class="vafadar-select">
-                                <option value="">همه دسته‌بندی‌ها</option>
-                                @foreach($categories as $category)
-                                    @if($category->id != 1)
-                                        <option value="{{ $category->id }}">{{ $category->title }}</option>
-                                    @endif
-                                @endforeach
-                            </select>
+                            <label class="vafadar-label">فیلتر دسته‌بندی</label>
+                            <details class="relative">
+                                <summary class="cursor-pointer list-none w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-600 flex justify-between items-center">
+                                    <span id="discountCategoryFilterLabel">انتخاب دسته‌بندی‌ها</span><span>⌄</span>
+                                </summary>
+                                <div id="discountCategoryFilterList" class="absolute top-full right-0 left-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg"></div>
+                            </details>
                         </div>
-
                         <div>
                             <label class="vafadar-label" for="discountBrandFilter">فیلتر برند</label>
                             <select id="discountBrandFilter" class="vafadar-select">
@@ -696,40 +841,123 @@
                     </div>
 
                     <input type="search" id="discountProductSearch" class="picker-search"
-                        placeholder="جستجو بر اساس نام محصول..." autocomplete="off">
+                        placeholder="جستجوی محصول، ترکیب یا پک بر اساس نام..." autocomplete="off">
+
+                    @php
+                        // تبدیل درخت ویژگی‌ها به لیست ترکیب‌ها (هر ترکیب = مسیر ویژگی‌ها تا انتهای درخت)
+                        $flattenDiscountVariants = function ($features, $path = []) use (&$flattenDiscountVariants) {
+                            $rows = [];
+                            foreach ($features as $feature) {
+                                foreach (($feature['values'] ?? []) as $value) {
+                                    $next = array_merge($path, [[
+                                        'feature' => $feature['name'],
+                                        'name'    => $value['name'],
+                                        'label'   => $value['label'] ?? $value['name'],
+                                        'color'   => $value['color'] ?? null,
+                                    ]]);
+                                    if (!empty($value['children'])) {
+                                        $rows = array_merge($rows, $flattenDiscountVariants($value['children'], $next));
+                                    } else {
+                                        $rows[] = [
+                                            'id'       => $value['id'],
+                                            'parts'    => $next,
+                                            'search'   => mb_strtolower(collect($next)->map(fn ($p) => $p['feature'] . ' ' . $p['name'] . ' ' . $p['label'])->implode(' ')),
+                                            'original' => (float) ($value['original_price'] ?? 0),
+                                            'third'    => $value['third_price'] ?? null,
+                                        ];
+                                    }
+                                }
+                            }
+                            return $rows;
+                        };
+                    @endphp
 
                     <div class="picker-list" id="discountProductList">
                         @foreach($products as $product)
-                            <label class="picker-option"
-                                data-discount-product
+                            @php $isVariable = isset($variableProducts[$product->id]); @endphp
+                            <div class="discount-product-group" data-discount-item data-item-type="product"
+                                data-product-title="{{ $product->title }}"
                                 data-title="{{ mb_strtolower($product->title) }}"
                                 data-brand="{{ $product->brand_id ?? '' }}"
                                 data-categories="{{ $product->categories->pluck('id')->implode(',') }}">
-                                <input type="checkbox" name="products[]" value="{{ $product->id }}"
-                                    {{ in_array($product->id, old('products', [])) ? 'checked' : '' }}>
-                                <span>{{ $product->title }}</span>
-                                <small class="picker-extra-info">
-                                    {{ number_format((float)($product->primary_price ?? 0)) }} تومان
-                                </small>
+                                @if(!$isVariable)
+                                    <label class="picker-option">
+                                        <input type="checkbox" name="products[]" value="{{ $product->id }}"
+                                            {{ in_array($product->id, $checkedProducts) ? 'checked' : '' }}>
+                                        <span class="picker-title">{{ $product->title }}</span>
+                                        @if($product->third_price !== null)
+                                            <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $product->third_price) }}</small>
+                                        @endif
+                                        <small class="picker-extra-info">محصول ساده | {{ number_format((float)($product->primary_price ?? 0)) }} تومان</small>
+                                    </label>
+                                @else
+                                    @php $discountVariants = $flattenDiscountVariants($variableProducts[$product->id]['features']); @endphp
+
+                                    {{-- محصول اصلی (فقط عنوان گروه؛ خودش قابل انتخاب نیست) --}}
+                                    <div class="picker-option discount-variable-parent">
+                                        <span class="picker-title font-bold">{{ $product->title }}</span>
+                                        <small class="picker-extra-info">محصول متغیر | {{ number_format(count($discountVariants)) }} ترکیب</small>
+                                        <button type="button" class="variant-select-all" data-select-variants>انتخاب همه ترکیب‌ها</button>
+                                    </div>
+
+                                    {{-- ترکیب‌ها به‌صورت زیرمجموعه محصول اصلی --}}
+                                    <div class="discount-variant-list">
+                                        @foreach($discountVariants as $variant)
+                                            <label class="picker-option discount-variant-option" data-variant-title="{{ $variant['search'] }}">
+                                                <input type="checkbox" name="product_variants[{{ $product->id }}][]" value="{{ $variant['id'] }}"
+                                                    {{ in_array($variant['id'], $checkedVariants) ? 'checked' : '' }}>
+                                                <div class="variant-parts">
+                                                    @foreach($variant['parts'] as $part)
+                                                        <em class="variant-part">
+                                                            <em>{{ $part['feature'] }}:</em>
+                                                            @if(!empty($part['color']))
+                                                                <i class="color-swatch" style="background: {{ $part['color'] }}" title="{{ $part['name'] }}"></i>
+                                                            @endif
+                                                            @if($part['label'] !== '' && $part['label'] !== null)
+                                                                <b>{{ $part['label'] }}</b>
+                                                            @endif
+                                                        </em>
+                                                    @endforeach
+                                                </div>
+                                                @if($variant['third'] !== null)
+                                                    <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $variant['third']) }}</small>
+                                                @endif
+                                                <small class="picker-extra-info">{{ number_format($variant['original']) }} تومان</small>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        @foreach($packs as $pack)
+                            <label class="picker-option" data-discount-item data-item-type="pack"
+                                data-title="{{ mb_strtolower($pack->title) }}" data-brand="" data-categories="">
+                                <input type="checkbox" name="packs[]" value="{{ $pack->id }}"
+                                    {{ in_array($pack->id, $checkedPacks) ? 'checked' : '' }}>
+                                <span class="picker-title">{{ $pack->title }}</span>
+                                @if($pack->third_price !== null)
+                                    <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $pack->third_price) }}</small>
+                                @endif
+                                <small class="picker-extra-info">پک محصول | {{ number_format((float)($pack->primary_price ?? 0)) }} تومان</small>
                             </label>
                         @endforeach
                     </div>
-
-                    <div class="picker-no-result hidden" id="discountProductNoResult">محصولی با این مشخصات پیدا نشد.</div>
-                    <div class="picker-count" id="discountProductCount">۰ محصول انتخاب شده</div>
+                    <div class="picker-no-result hidden" id="discountProductNoResult">موردی با این مشخصات پیدا نشد.</div>
+                    <div class="picker-count" id="discountProductCount">۰ محصول و ۰ پک انتخاب شده</div>
                     <div class="picker-selected-items" id="discountSelectedProducts"></div>
                 </div>
-
-                @error('products')
-                    <span class="vafadar-error">{{ $message }}</span>
-                @enderror
+                @error('products') <span class="vafadar-error">{{ $message }}</span> @enderror
+                @error('product_variants') <span class="vafadar-error">{{ $message }}</span> @enderror
+                @error('packs') <span class="vafadar-error">{{ $message }}</span> @enderror
             </div>
 
             <!-- ===== فوتر ===== -->
             <div class="vafadar-form-footer flex items-center justify-between mt-6 pt-6 border-t border-[#DBDFE9]">
 
+                <div class="flex items-center gap-3 flex-wrap">
                 <button type="submit" class="vafadar-btn">
-                    <span>ثبت کد تخفیف</span>
+                    <span>{{ $isEdit ? 'به‌روزرسانی قیمت ویژه' : 'ثبت قیمت ویژه' }}</span>
 
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2.5">
@@ -737,8 +965,16 @@
                     </svg>
                 </button>
 
+                @if($isEdit)
+                    <button type="button" class="vafadar-btn vafadar-btn-danger" id="discountDeleteBtn"
+                        data-action="{{ route('discuntCode.add_discunt_to_products_delete') }}">
+                        <span>حذف قیمت ویژه از موارد انتخاب‌شده</span>
+                    </button>
+                @endif
+                </div>
+
                 <span class="text-xs text-[#9A9CAE]">
-                    * تمامی فیلدها ضروری هستند
+                    * مقدار تخفیف و حداقل یک مورد الزامی است
                 </span>
 
             </div>
@@ -817,102 +1053,141 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     /* =====================================================
-       انتخاب محصولات با فیلتر دسته‌بندی، برند و جستجو
+       جستجو و انتخاب محصول ساده، ترکیب محصول متغیر و پک
     ===================================================== */
-
     const productPicker = document.getElementById('discountProductPicker');
-
     if (productPicker) {
         const searchInput = document.getElementById('discountProductSearch');
-        const categoryFilter = document.getElementById('discountCategoryFilter');
         const brandFilter = document.getElementById('discountBrandFilter');
-        const productOptions = Array.from(productPicker.querySelectorAll('[data-discount-product]'));
+        const categoryList = document.getElementById('discountCategoryFilterList');
+        const categoryLabel = document.getElementById('discountCategoryFilterLabel');
+        const itemGroups = Array.from(productPicker.querySelectorAll('[data-discount-item]'));
         const noResult = document.getElementById('discountProductNoResult');
         const count = document.getElementById('discountProductCount');
         const selectedContainer = document.getElementById('discountSelectedProducts');
+        const categoriesData = @json($categories);
+        const selectedCategoryIds = new Set();
+        const toFa = value => Number(value).toLocaleString('fa-IR');
 
-        const toPersianNumber = value => Number(value).toLocaleString('fa-IR');
+        function renderCategories(categories, level = 0) {
+            (categories || []).forEach(category => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 py-2 text-sm text-slate-700 cursor-pointer';
+                label.style.paddingRight = `${level * 18}px`;
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.value = category.id;
+                input.className = 'accent-indigo-600';
+                input.addEventListener('change', () => {
+                    input.checked ? selectedCategoryIds.add(String(input.value)) : selectedCategoryIds.delete(String(input.value));
+                    categoryLabel.textContent = selectedCategoryIds.size ? `${toFa(selectedCategoryIds.size)} دسته انتخاب شده` : 'انتخاب دسته‌بندی‌ها';
+                    filterItems();
+                });
+                const title = document.createElement('span');
+                title.textContent = category.title;
+                label.append(input, title);
+                categoryList.appendChild(label);
+                if (category.children?.length) renderCategories(category.children, level + 1);
+            });
+        }
 
-        function updateSelectedProducts() {
-            const checked = productOptions.filter(option =>
-                option.querySelector('input[type="checkbox"]').checked
-            );
+        // فقط چک‌باکس‌های دارای name (محصول / ترکیب / پک)؛ چک‌باکس دسته‌بندی‌های فیلتر name ندارند و وارد لیست انتخاب‌شده‌ها نمی‌شوند
+        const selectableInputs = () => Array.from(productPicker.querySelectorAll('input[type="checkbox"][name]'));
 
-            count.textContent = toPersianNumber(checked.length) + ' محصول انتخاب شده';
+        function updateSelected() {
+            const all = selectableInputs();
+            const selected = all.filter(input => input.checked);
+
+            all.forEach(input => input.closest('.picker-option')?.classList.toggle('selected', input.checked));
+
+            const products = selected.filter(input => input.name === 'products[]');
+            const variants = selected.filter(input => input.name.startsWith('product_variants'));
+            const packs = selected.filter(input => input.name === 'packs[]');
+            count.textContent = `${toFa(products.length)} محصول، ${toFa(variants.length)} ترکیب متغیر و ${toFa(packs.length)} پک انتخاب شده`;
+
             selectedContainer.innerHTML = '';
+            selected.forEach(input => {
+                const label = input.closest('label');
+                const group = input.closest('.discount-product-group');
+                const isVariant = input.name.startsWith('product_variants');
+                const isPack = input.name === 'packs[]';
 
-            checked.forEach(option => {
-                option.classList.add('selected');
-
-                const checkbox = option.querySelector('input[type="checkbox"]');
                 const chip = document.createElement('div');
                 chip.className = 'picker-chip';
+                const body = document.createElement('div');
+                body.className = 'chip-body';
 
-                const title = document.createElement('span');
-                title.textContent = option.querySelector('span').textContent.trim();
+                if (isVariant) {
+                    // ترکیب متغیر: نام محصول اصلی + ویژگی‌ها (رنگ به‌صورت خود رنگ)
+                    const prefix = document.createElement('b');
+                    prefix.textContent = 'ترکیب: ' + (group?.dataset.productTitle || '') + ' ‹';
+                    body.appendChild(prefix);
+                    const parts = label?.querySelector('.variant-parts');
+                    if (parts) body.appendChild(parts.cloneNode(true));
+                } else {
+                    const title = document.createElement('span');
+                    title.textContent = (isPack ? 'پک: ' : 'محصول: ') + (label?.querySelector('.picker-title')?.textContent.trim() || '');
+                    body.appendChild(title);
+                }
 
                 const remove = document.createElement('button');
                 remove.type = 'button';
-                remove.innerHTML = '&times;';
-                remove.setAttribute('aria-label', 'حذف محصول انتخاب‌شده');
-                remove.addEventListener('click', () => {
-                    checkbox.checked = false;
-                    updateSelectedProducts();
-                });
+                remove.textContent = '×';
+                remove.addEventListener('click', () => { input.checked = false; updateSelected(); });
 
-                chip.append(title, remove);
+                chip.append(body, remove);
                 selectedContainer.appendChild(chip);
-            });
-
-            productOptions.forEach(option => {
-                const checkbox = option.querySelector('input[type="checkbox"]');
-                option.classList.toggle('selected', checkbox.checked);
             });
         }
 
-        function filterProducts() {
+        function filterItems() {
             const query = (searchInput.value || '').trim().toLocaleLowerCase();
-            const categoryId = String(categoryFilter.value || '');
             const brandId = String(brandFilter.value || '');
             let visible = 0;
-
-            productOptions.forEach(option => {
-                const title = (option.dataset.title || '').toLocaleLowerCase();
-                const productBrand = String(option.dataset.brand || '');
-                const categories = (option.dataset.categories || '')
-                    .split(',')
-                    .map(id => id.trim())
-                    .filter(Boolean);
-
-                const matchesSearch = !query || title.includes(query);
-                const matchesCategory = !categoryId || categories.includes(categoryId);
-                const matchesBrand = !brandId || productBrand === brandId;
-                const show = matchesSearch && matchesCategory && matchesBrand;
-
-                option.style.display = show ? 'flex' : 'none';
-                if (show) visible++;
+            itemGroups.forEach(group => {
+                const isPack = group.dataset.itemType === 'pack';
+                const titleMatch = !query || (group.dataset.title || '').includes(query);
+                const categoryIds = (group.dataset.categories || '').split(',').filter(Boolean);
+                // فیلتر دسته و برند روی محصولات است؛ پک‌ها با جستجوی نام همچنان نمایش داده می‌شوند.
+                const categoryMatch = isPack || !selectedCategoryIds.size || categoryIds.some(id => selectedCategoryIds.has(id));
+                const brandMatch = isPack || !brandId || String(group.dataset.brand || '') === brandId;
+                const variants = Array.from(group.querySelectorAll('.discount-variant-option'));
+                const matchingVariantExists = variants.some(variant => !query || titleMatch || (variant.dataset.variantTitle || '').includes(query));
+                const parentMatch = (titleMatch || (!isPack && matchingVariantExists)) && categoryMatch && brandMatch;
+                group.style.display = parentMatch ? '' : 'none';
+                if (parentMatch) {
+                    if (isPack || !variants.length) visible++;
+                    variants.forEach(variant => {
+                        const variantMatch = !query || titleMatch || (variant.dataset.variantTitle || '').includes(query);
+                        variant.style.display = variantMatch ? 'flex' : 'none';
+                        if (variantMatch) visible++;
+                    });
+                }
             });
-
             noResult.classList.toggle('hidden', visible > 0);
         }
 
-        searchInput.addEventListener('input', filterProducts);
-        categoryFilter.addEventListener('change', filterProducts);
-        brandFilter.addEventListener('change', filterProducts);
-
-        productOptions.forEach(option => {
-            option.querySelector('input[type="checkbox"]').addEventListener('change', updateSelectedProducts);
+        renderCategories(categoriesData);
+        searchInput.addEventListener('input', filterItems);
+        brandFilter.addEventListener('change', filterItems);
+        productPicker.addEventListener('change', event => {
+            if (event.target.matches('input[type="checkbox"][name]')) updateSelected();
         });
 
-        searchInput.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                searchInput.value = '';
-                filterProducts();
-            }
+        // دکمه «انتخاب همه ترکیب‌ها» برای هر محصول متغیر (فقط ترکیب‌هایی که با فیلتر/جستجو دیده می‌شوند)
+        productPicker.addEventListener('click', event => {
+            const button = event.target.closest('[data-select-variants]');
+            if (!button) return;
+            const group = button.closest('.discount-product-group');
+            const boxes = Array.from(group.querySelectorAll('.discount-variant-option'))
+                .filter(option => option.style.display !== 'none')
+                .map(option => option.querySelector('input[type="checkbox"]'));
+            const allChecked = boxes.length && boxes.every(box => box.checked);
+            boxes.forEach(box => { box.checked = !allChecked; });
+            updateSelected();
         });
-
-        updateSelectedProducts();
-        filterProducts();
+        filterItems();
+        updateSelected();
     }
 
     /* =====================================================
@@ -920,6 +1195,16 @@ document.addEventListener('DOMContentLoaded', function () {
     ===================================================== */
 
     const form = document.getElementById('form');
+
+    const deleteBtn = document.getElementById('discountDeleteBtn');
+    if (deleteBtn && form) {
+        deleteBtn.addEventListener('click', function () {
+            if (!confirm('قیمت ویژه موارد انتخاب‌شده حذف شود؟')) return;
+            form.action = this.dataset.action;
+            document.getElementById('methodField').value = 'DELETE';
+            form.submit();
+        });
+    }
 
     if (form) {
 

@@ -11,6 +11,7 @@ class pack extends Model
         'summary',
         'description',
         'primary_price',
+        'third_price',
         'secondary_price',
         'iamge',
         'is_active',

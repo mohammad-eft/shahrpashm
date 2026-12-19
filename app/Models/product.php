@@ -12,6 +12,7 @@ class product extends Model
         'summary',
         'primary_price',
         'secondary_price',
+        'third_price',
         'count',
         'show_in_home',
         'weight',

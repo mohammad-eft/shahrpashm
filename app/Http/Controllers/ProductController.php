@@ -1367,16 +1367,70 @@ class ProductController extends Controller
 
         $galleryMedia = $product->media->where('is_main', false);
 
-        $hasSecondary = (bool) $product->secondary_price;
+        /*
+         * قیمت نمایشی صفحه سینگل:
+         * - محصول ساده از primary_price و secondary_price استفاده می‌کند.
+         * - محصول متغیر از original_price و special_price ترکیب انتخاب‌شده استفاده می‌کند.
+         * - مقدار special_price برابر صفر نیز قیمت ویژه معتبر و رایگان است.
+         */
+        $displayPrimaryPrice = $product->primary_price;
+        $displaySpecialPrice = $product->secondary_price;
+
+        // پیدا کردن مسیر پیش‌فرض درخت ویژگی‌ها تا رسیدن به ترکیب نهایی
+        $findDefaultLeaf = function (array $features) use (&$findDefaultLeaf) {
+            foreach ($features as $feature) {
+                $values = $feature['values'] ?? [];
+
+                if (empty($values)) {
+                    continue;
+                }
+
+                $selectedValue = collect($values)->first(
+                    fn ($value) => !empty($value['is_default'])
+                ) ?? $values[0];
+
+                $children = $selectedValue['children'] ?? [];
+
+                if (!empty($children)) {
+                    $nestedLeaf = $findDefaultLeaf($children);
+
+                    if ($nestedLeaf) {
+                        return $nestedLeaf;
+                    }
+
+                    continue;
+                }
+
+                return $selectedValue;
+            }
+
+            return null;
+        };
+
+        $defaultVariant = $findDefaultLeaf($productFeatures);
+
+        if ($defaultVariant) {
+            $displayPrimaryPrice = $defaultVariant['original_price'] ?? null;
+            $displaySpecialPrice = $defaultVariant['special_price'] ?? null;
+        }
+
+        $hasSecondary = $displaySpecialPrice !== null && $displaySpecialPrice !== '';
 
         $discountPercent = (
             $hasSecondary &&
-            $product->primary_price > 0
+            is_numeric($displayPrimaryPrice) &&
+            (float) $displayPrimaryPrice > 0 &&
+            (float) $displaySpecialPrice < (float) $displayPrimaryPrice
         )
             ? (int) round(
-                (1 - $product->secondary_price / $product->primary_price) * 100
+                (1 - ((float) $displaySpecialPrice / (float) $displayPrimaryPrice)) * 100
             )
             : 0;
+
+        // مقادیر قابل استفاده در بخش قیمت صفحه single
+        $product->setAttribute('display_primary_price', $displayPrimaryPrice);
+        $product->setAttribute('display_secondary_price', $displaySpecialPrice);
+        $product->setAttribute('has_special_price', $hasSecondary);
 
         $cart = Auth::check()
             ? $product
