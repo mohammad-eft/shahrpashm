@@ -12,6 +12,7 @@ use App\Models\favorite_product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use DB;
+use Log;
 class SettingController extends Controller
 {
     private function resolveDefaultVariant(array $nodes): array
@@ -424,11 +425,13 @@ class SettingController extends Controller
                     $value = $socialPrefixes[$key] . $username;
                 }
             }
+            if($value){
+                setting::updateOrCreate(
+                    ['meta_key' => $key],
+                    ['meta_value' => $value]
+                );
 
-            setting::updateOrCreate(
-                ['meta_key' => $key],
-                ['meta_value' => $value]
-            );
+            }
         }
 
         return redirect()->back();
