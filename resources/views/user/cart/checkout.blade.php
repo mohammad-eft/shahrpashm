@@ -794,13 +794,14 @@
                     if (typeof node !== 'object') return null;
 
                     const nodeId = Number(node.id ?? node.value_id ?? node.feature_value_id ?? 0);
-                    const hasPrice = ['original_price', 'primary_price', 'price', 'special_price', 'secondary_price', 'discunt']
+                    const hasPrice = ['original_price', 'primary_price', 'price', 'special_price', 'secondary_price', 'discunt', 'third_price', 'final_price']
                         .some(key => node[key] !== undefined && node[key] !== null);
 
                     if (nodeId === targetId && hasPrice) {
                         return {
                             primary_price: node.original_price ?? node.primary_price ?? node.price ?? 0,
                             secondary_price: node.special_price ?? node.secondary_price ?? node.discunt ?? 0,
+                            third_price: node.third_price ?? node.final_price ?? 0,
                             weight: node.weight ?? null
                         };
                     }
@@ -826,6 +827,7 @@
                 return {
                     primary_price: source.primary_price ?? source.price ?? 0,
                     secondary_price: source.secondary_price ?? source.discunt ?? 0,
+                    third_price: source.third_price ?? source.final_price ?? 0,
                     weight: source.weight ?? null
                 };
             };
@@ -835,12 +837,14 @@
             let totalDiscount = 0;
             let currentShipping = 0;
 
-            const appendSummary = (title, quantity, primaryPrice, secondaryPrice) => {
+            const appendSummary = (title, quantity, primaryPrice, secondaryPrice, thirdPrice) => {
                 const primary = Math.max(0, number(primaryPrice));
                 const secondary = Math.max(0, number(secondaryPrice));
-                const unitPrice = secondary > 0 ? secondary : primary;
+                const third = Math.max(0, number(thirdPrice));
+                // اولویت قیمت نهایی: قیمت سوم، سپس قیمت دوم، در غیر این صورت قیمت اصلی
+                const unitPrice = third > 0 ? third : (secondary > 0 ? secondary : primary);
                 const lineTotal = unitPrice * quantity;
-                const lineDiscount = secondary > 0 ? Math.max(0, primary - secondary) * quantity : 0;
+                const lineDiscount = unitPrice < primary ? Math.max(0, primary - unitPrice) * quantity : 0;
 
                 totalPrice += lineTotal;
                 totalDiscount += lineDiscount;
@@ -887,7 +891,8 @@
                     source.title || source.product_name || `محصول ${index + 1}`,
                     item.quantity,
                     prices.primary_price,
-                    prices.secondary_price
+                    prices.secondary_price,
+                    prices.third_price
                 );
             });
 
@@ -906,7 +911,8 @@
                     source.title || source.name || `پکیج ${index + 1}`,
                     item.quantity,
                     source.primary_price ?? source.price ?? 0,
-                    source.secondary_price ?? source.discunt ?? 0
+                    source.secondary_price ?? source.discunt ?? 0,
+                    source.third_price ?? source.final_price ?? 0
                 );
             });
 

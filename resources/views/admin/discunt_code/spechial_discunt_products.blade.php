@@ -1,0 +1,1238 @@
+@extends('admin.app.dashboard')
+@section('content')
+
+@php
+    $isEdit = $isEdit ?? false;
+    $selectedProducts = $selectedProducts ?? [];
+    $selectedVariants = $selectedVariants ?? [];
+    $selectedPacks    = $selectedPacks ?? [];
+
+    // موارد تیک‌خورده: اول old() (بعد از خطای اعتبارسنجی)، بعد موارد دارای قیمت ویژه (حالت ویرایش)
+    $checkedProducts = old('products', $selectedProducts);
+    $checkedPacks    = old('packs', $selectedPacks);
+    $oldVariants     = old('product_variants');
+    $checkedVariants = $oldVariants !== null ? \Illuminate\Support\Arr::flatten($oldVariants) : $selectedVariants;
+@endphp
+
+
+<style>
+    :root {
+        --metronic-primary: #1B84FF;
+        --metronic-primary-dark: #0a6fd6;
+        --metronic-primary-light: #4a9fff;
+        --metronic-bg-content: #FCFCFC;
+        --metronic-bg-form: #FFFFFF;
+        --metronic-shadow-form: #F5F5F5;
+        --metronic-border: #DBDFE9;
+        --metronic-text: #9A9CAE;
+        --metronic-text-dark: #4A5568;
+        --metronic-text-hover: #1B84FF;
+        --metronic-danger: #dc2626;
+
+        --shadow-sm: 0 2px 8px rgba(27, 132, 255, 0.06);
+        --shadow-md: 0 4px 20px rgba(27, 132, 255, 0.10);
+    }
+
+    /* ===== کارت اصلی ===== */
+    .vafadar-form-card {
+        background: var(--metronic-bg-form);
+        border: 1px solid var(--metronic-border);
+        border-radius: 20px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .vafadar-form-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    /* ===== هدر فرم ===== */
+    .vafadar-form-header {
+        background: var(--metronic-shadow-form);
+        border-bottom: 2px solid var(--metronic-border);
+        padding: 18px 28px;
+    }
+
+    .vafadar-form-header h2 {
+        color: var(--metronic-text-dark);
+        font-size: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .vafadar-form-header .header-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--metronic-primary);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(27, 132, 255, 0.25);
+    }
+
+    /* ===== فیلدها ===== */
+    .vafadar-label {
+        color: var(--metronic-text);
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 5px;
+        padding-right: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .vafadar-input {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--metronic-shadow-form);
+        border: 1.5px solid var(--metronic-border);
+        border-radius: 12px;
+        color: var(--metronic-text-dark);
+        font-size: 13px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .vafadar-input::placeholder {
+        color: var(--metronic-text);
+        font-size: 12px;
+    }
+
+    .vafadar-input:hover {
+        border-color: var(--metronic-primary-light);
+    }
+
+    .vafadar-input:focus {
+        border-color: var(--metronic-primary);
+        box-shadow: 0 0 0 4px rgba(27, 132, 255, 0.08);
+        background: var(--metronic-bg-form);
+    }
+
+    /* ===== سلکت ===== */
+    .vafadar-select {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--metronic-shadow-form);
+        border: 1.5px solid var(--metronic-border);
+        border-radius: 12px;
+        color: var(--metronic-text-dark);
+        font-size: 13px;
+        transition: all 0.3s ease;
+        outline: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239A9CAE' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: left 14px center;
+        cursor: pointer;
+    }
+
+    .vafadar-select:hover {
+        border-color: var(--metronic-primary-light);
+    }
+
+    .vafadar-select:focus {
+        border-color: var(--metronic-primary);
+        box-shadow: 0 0 0 4px rgba(27, 132, 255, 0.08);
+        background: var(--metronic-bg-form);
+    }
+
+    /* =====================================================
+       مقدار تخفیف
+    ===================================================== */
+
+    .discount-value-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .discount-value-input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .discount-type-btn {
+        min-width: 95px;
+        padding: 0 14px;
+        border: 1.5px solid var(--metronic-border);
+        border-radius: 12px;
+        background: var(--metronic-shadow-form);
+        color: var(--metronic-text);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .25s ease;
+        white-space: nowrap;
+    }
+
+    .discount-type-btn:hover {
+        border-color: var(--metronic-primary);
+        color: var(--metronic-primary);
+        background: #EFF7FF;
+    }
+
+    .discount-type-btn.active {
+        background: var(--metronic-primary);
+        border-color: var(--metronic-primary);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(27, 132, 255, .18);
+    }
+
+    /* =====================================================
+       وضعیت تخفیف
+    ===================================================== */
+
+    .discount-status-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        min-height: 47px;
+        padding: 10px 14px;
+        border: 1.5px solid var(--metronic-border);
+        background: var(--metronic-shadow-form);
+        border-radius: 12px;
+        transition: all .25s ease;
+    }
+
+    .discount-status-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .discount-status-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--metronic-text-dark);
+    }
+
+    .discount-status-description {
+        font-size: 10px;
+        color: var(--metronic-text);
+    }
+
+    .discount-status-toggle {
+        width: 48px;
+        height: 27px;
+        min-width: 48px;
+        position: relative;
+        border: none;
+        border-radius: 30px;
+        background: #CBD0DA;
+        cursor: pointer;
+        transition: all .3s ease;
+        padding: 3px;
+    }
+
+    .discount-status-toggle .toggle-dot {
+        display: block;
+        width: 21px;
+        height: 21px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .3s ease;
+        box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+
+    .discount-status-toggle.active {
+        background: var(--metronic-primary);
+    }
+
+    .discount-status-toggle.active .toggle-dot {
+        transform: translateX(-21px);
+    }
+
+    /* =====================================================
+       انتخاب محصولات / کاربران / دسته‌بندی‌ها
+    ===================================================== */
+
+    .picker-box {
+        width: 100%;
+        border: 1.5px solid var(--metronic-border);
+        border-radius: 14px;
+        background: #fff;
+        padding: 12px;
+        transition: border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .picker-box:focus-within {
+        border-color: var(--metronic-primary);
+        box-shadow: 0 0 0 4px rgba(27, 132, 255, .06);
+    }
+
+    .picker-search {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--metronic-border);
+        border-radius: 10px;
+        outline: none;
+        background: var(--metronic-shadow-form);
+        color: var(--metronic-text-dark);
+        font-size: 12px;
+        transition: all .2s ease;
+        margin-bottom: 10px;
+    }
+
+    .picker-search::placeholder {
+        color: var(--metronic-text);
+    }
+
+    .picker-search:focus {
+        border-color: var(--metronic-primary);
+        background: #fff;
+    }
+
+    .picker-list {
+        max-height: 380px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 3px;
+    }
+
+    .picker-list::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .picker-list::-webkit-scrollbar-track {
+        background: #F1F3F6;
+        border-radius: 10px;
+    }
+
+    .picker-list::-webkit-scrollbar-thumb {
+        background: #C9DDF5;
+        border-radius: 10px;
+    }
+
+    .picker-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        margin: 0;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all .2s ease;
+        background: #fff;
+    }
+
+    .picker-option:hover {
+        background: #F3F8FF;
+        border-color: #DCEBFC;
+    }
+
+    .picker-option.selected {
+        background: #EFF7FF;
+        border-color: #B9DAFF;
+    }
+
+    .picker-option input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        min-width: 16px;
+        accent-color: var(--metronic-primary);
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .picker-option span {
+        color: var(--metronic-text-dark);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.8;
+        flex: 1;
+    }
+
+    .picker-option.selected span {
+        color: var(--metronic-primary-dark);
+        font-weight: 700;
+    }
+
+    .picker-count {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 5px 5px;
+        margin-top: 8px;
+        border-top: 1px solid var(--metronic-border);
+        color: var(--metronic-text);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .picker-no-result {
+        padding: 20px 10px;
+        text-align: center;
+        color: var(--metronic-text);
+        font-size: 12px;
+    }
+
+    .picker-selected-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 8px;
+    }
+
+    .picker-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        background: #EFF7FF;
+        border: 1px solid #CDE4FF;
+        color: var(--metronic-primary-dark);
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        max-width: 100%;
+    }
+
+    .picker-chip span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 180px;
+    }
+
+    .picker-chip button {
+        border: none;
+        background: transparent;
+        color: #E05252;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    /* ===== دکمه ثبت ===== */
+    .vafadar-btn {
+        padding: 12px 32px;
+        background: var(--metronic-primary);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(27, 132, 255, 0.15);
+        white-space: nowrap;
+    }
+
+    .vafadar-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(27, 132, 255, 0.25);
+    }
+
+    .vafadar-btn:active {
+        transform: translateY(0) scale(0.97);
+    }
+
+    /* ===== خطا ===== */
+    .vafadar-error {
+        color: var(--metronic-danger);
+        font-size: 12px;
+        margin-top: 4px;
+        display: block;
+        padding-right: 4px;
+    }
+
+    /* ===== ریسپانسیو ===== */
+    @media (max-width: 768px) {
+        .vafadar-form-grid {
+            grid-template-columns: 1fr !important;
+            gap: 16px !important;
+        }
+
+        .vafadar-form-header h2 {
+            font-size: 17px;
+        }
+
+        .vafadar-btn {
+            padding: 10px 24px;
+            font-size: 13px;
+        }
+
+        .vafadar-form-footer {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 12px !important;
+        }
+
+        .vafadar-form-footer .vafadar-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .discount-value-row {
+            flex-wrap: wrap;
+        }
+
+        .discount-value-input {
+            flex-basis: 100%;
+        }
+
+        .discount-type-btn {
+            flex: 1;
+            min-height: 42px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .vafadar-form-header {
+            padding: 14px 16px;
+        }
+
+        .vafadar-form-header h2 {
+            font-size: 15px;
+        }
+
+        .vafadar-form-body {
+            padding: 16px !important;
+        }
+
+        .vafadar-input {
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+
+        .vafadar-select {
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+
+        .picker-box {
+            padding: 9px;
+        }
+    }
+
+
+.free-shipping-option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1.5px solid var(--metronic-border);
+    border-radius: 13px;
+    background: var(--metronic-shadow-form);
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.free-shipping-option:hover {
+    border-color: var(--metronic-primary);
+    background: #F3F8FF;
+}
+
+.free-shipping-option input {
+    display: none;
+}
+
+.free-shipping-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E8F3FF;
+    color: var(--metronic-primary);
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.free-shipping-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.free-shipping-content strong {
+    font-size: 13px;
+    color: var(--metronic-text-dark);
+}
+
+.free-shipping-content small {
+    font-size: 11px;
+    color: var(--metronic-text);
+    line-height: 1.8;
+}
+
+.free-shipping-check {
+    width: 23px;
+    height: 23px;
+    border: 1.5px solid var(--metronic-border);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    font-size: 11px;
+    transition: all .25s ease;
+}
+
+.free-shipping-option:has(input:checked) {
+    border-color: var(--metronic-primary);
+    background: #EFF7FF;
+}
+
+.free-shipping-option:has(input:checked) .free-shipping-check {
+    background: var(--metronic-primary);
+    border-color: var(--metronic-primary);
+    color: white;
+}
+.picker-extra-info {
+    color: var(--metronic-primary);
+    background: #EFF7FF;
+    border: 1px solid #DCEBFC;
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    direction: ltr;
+    margin-right: auto;
+}
+
+.picker-option {
+    justify-content: space-between;
+}
+
+@media (max-width: 480px) {
+    .picker-option {
+        flex-wrap: wrap;
+    }
+
+    .picker-extra-info {
+        margin-right: 26px;
+    }
+}
+/* ===== پیام موفقیت / خطا ===== */
+.vafadar-alert {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.vafadar-alert.success { background: #E8F8EF; border: 1px solid #BFE8D0; color: #1B7F4B; }
+.vafadar-alert.error   { background: #FEECEC; border: 1px solid #F8C9C9; color: #B42318; }
+
+.vafadar-btn-danger {
+    background: #fff;
+    color: var(--metronic-danger);
+    border: 1.5px solid #F3B8B8;
+    box-shadow: none;
+}
+.vafadar-btn-danger:hover {
+    background: #FEECEC;
+    box-shadow: 0 6px 18px rgba(220, 38, 38, .12);
+}
+
+/* ===== محصول متغیر و زیرمجموعه‌ها ===== */
+.discount-product-group { display: flex; flex-direction: column; }
+.discount-product-group + .discount-product-group,
+.discount-product-group + .picker-option,
+.picker-option + .discount-product-group { margin-top: 4px; }
+
+.discount-variable-parent {
+    background: #F3F8FF;
+    border: 1px solid #CDE4FF;
+    border-right: 4px solid var(--metronic-primary);
+    cursor: default;
+}
+.discount-variable-parent:hover { background: #F3F8FF; border-color: #CDE4FF; border-right-color: var(--metronic-primary); }
+
+.discount-variant-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 22px 0 0;
+    padding: 2px 16px 2px 0;
+    border-right: 2px solid #CDE4FF;
+}
+.discount-variant-option {
+    position: relative;
+    background: #FAFCFF;
+    padding: 8px 12px;
+}
+.discount-variant-option::before {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: 50%;
+    width: 16px;
+    border-top: 2px solid #CDE4FF;
+}
+
+.variant-parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+.variant-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    background: #fff;
+    border: 1px solid var(--metronic-border);
+    border-radius: 7px;
+    font-size: 11px;
+    font-style: normal;
+    color: var(--metronic-text-dark);
+    line-height: 1.6;
+}
+.variant-part em {
+    font-style: normal;
+    color: var(--metronic-text);
+    font-weight: 500;
+}
+.variant-part b { font-weight: 700; }
+
+.color-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .22);
+    box-shadow: inset 0 0 0 2px #fff;
+    vertical-align: middle;
+}
+
+.picker-special-badge {
+    color: #B54708;
+    background: #FFF4E5;
+    border: 1px solid #FFD8A8;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.variant-select-all {
+    border: 1px solid #CDE4FF;
+    background: #fff;
+    color: var(--metronic-primary);
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.variant-select-all:hover { background: var(--metronic-primary); color: #fff; }
+
+.picker-chip .chip-body { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.picker-chip .variant-part { padding: 1px 7px; font-size: 10px; }
+.picker-chip .color-swatch { width: 14px; height: 14px; min-width: 14px; }
+
+</style>
+
+<div class="w-full flex justify-center py-6">
+    <div class="w-full max-w-4xl vafadar-form-card">
+
+        <!-- ===== هدر ===== -->
+        <div class="vafadar-form-header">
+            <h2>
+                <span class="header-icon">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M4 7h16M4 12h16M4 17h10"/>
+                        <rect x="2" y="3" width="20" height="18" rx="2"/>
+                    </svg>
+                </span>
+                {{ $isEdit ? 'ویرایش قیمت ویژه محصولات' : 'ایجاد قیمت ویژه برای محصولات' }}
+            </h2>
+            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">{{ $isEdit ? 'موارد دارای قیمت ویژه از قبل انتخاب شده‌اند؛ مقدار جدید را وارد کنید یا تیک موارد را بردارید' : 'مقدار تخفیف را تعیین و موارد مشمول را انتخاب کنید' }}</p>
+        </div>
+
+        <!-- ===== فرم ===== -->
+        <form action="{{ $isEdit ? route('discuntCode.add_discunt_to_products_update') : route('discuntCode.add_discunt_to_products_store') }}" method="POST" id="form" class="vafadar-form-body p-6">
+            @csrf
+            <input type="hidden" name="_method" id="methodField" value="{{ $isEdit ? 'PUT' : 'POST' }}">
+
+            @if(session('success'))
+                <div class="vafadar-alert success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="vafadar-alert error">{{ session('error') }}</div>
+            @endif
+
+            <!-- ===== مقدار و نوع تخفیف ===== -->
+            <div class="vafadar-form-grid grid grid-cols-1 gap-6">
+                <div id="percentBox">
+                    <label class="vafadar-label" for="number">مقدار تخفیف</label>
+                    <div class="discount-value-row">
+                        <input type="number" name="number" id="number" value="{{ old('number') }}"
+                            placeholder="مثلاً ۲۰" min="0" max="100"
+                            class="vafadar-input discount-value-input">
+                        <button type="button" class="discount-type-btn" data-discount-type="percent">درصدی</button>
+                        <button type="button" class="discount-type-btn" data-discount-type="number">مبلغ ثابت (تومان)</button>
+                    </div>
+                    @error('number')
+                        <span class="vafadar-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div id="fixedBox" class="hidden">
+                    <label class="vafadar-label" for="price">مقدار تخفیف</label>
+                    <div class="discount-value-row">
+                        <input type="number" name="price" id="price" value="{{ old('price') }}"
+                            placeholder="مبلغ تخفیف را به تومان وارد کنید" min="0"
+                            class="vafadar-input discount-value-input" disabled>
+                        <button type="button" class="discount-type-btn" data-discount-type="percent">درصدی</button>
+                        <button type="button" class="discount-type-btn" data-discount-type="number">مبلغ ثابت (تومان)</button>
+                    </div>
+                    @error('price')
+                        <span class="vafadar-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <input type="hidden" name="discunt_type" id="discunt_type"
+                    value="{{ old('discunt_type', 'percent') }}">
+                @error('discunt_type')
+                    <span class="vafadar-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            {{-- ===== انتخاب محصول، ترکیب‌های متغیر و پک ===== --}}
+            <div class="mt-6" id="discountProductPicker">
+                <label class="vafadar-label mb-2">انتخاب محصولات و پک‌های مشمول تخفیف</label>
+                <div class="picker-box">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="vafadar-label">فیلتر دسته‌بندی</label>
+                            <details class="relative">
+                                <summary class="cursor-pointer list-none w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-600 flex justify-between items-center">
+                                    <span id="discountCategoryFilterLabel">انتخاب دسته‌بندی‌ها</span><span>⌄</span>
+                                </summary>
+                                <div id="discountCategoryFilterList" class="absolute top-full right-0 left-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg"></div>
+                            </details>
+                        </div>
+                        <div>
+                            <label class="vafadar-label" for="discountBrandFilter">فیلتر برند</label>
+                            <select id="discountBrandFilter" class="vafadar-select">
+                                <option value="">همه برندها</option>
+                                @foreach($brand as $item)
+                                    <option value="{{ $item->id }}">{{ $item->title }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="search" id="discountProductSearch" class="picker-search"
+                        placeholder="جستجوی محصول، ترکیب یا پک بر اساس نام..." autocomplete="off">
+
+                    @php
+                        // تبدیل درخت ویژگی‌ها به لیست ترکیب‌ها (هر ترکیب = مسیر ویژگی‌ها تا انتهای درخت)
+                        $flattenDiscountVariants = function ($features, $path = []) use (&$flattenDiscountVariants) {
+                            $rows = [];
+                            foreach ($features as $feature) {
+                                foreach (($feature['values'] ?? []) as $value) {
+                                    $next = array_merge($path, [[
+                                        'feature' => $feature['name'],
+                                        'name'    => $value['name'],
+                                        'label'   => $value['label'] ?? $value['name'],
+                                        'color'   => $value['color'] ?? null,
+                                    ]]);
+                                    if (!empty($value['children'])) {
+                                        $rows = array_merge($rows, $flattenDiscountVariants($value['children'], $next));
+                                    } else {
+                                        $rows[] = [
+                                            'id'       => $value['id'],
+                                            'parts'    => $next,
+                                            'search'   => mb_strtolower(collect($next)->map(fn ($p) => $p['feature'] . ' ' . $p['name'] . ' ' . $p['label'])->implode(' ')),
+                                            'original' => (float) ($value['original_price'] ?? 0),
+                                            'third'    => $value['third_price'] ?? null,
+                                        ];
+                                    }
+                                }
+                            }
+                            return $rows;
+                        };
+                    @endphp
+
+                    <div class="picker-list" id="discountProductList">
+                        @foreach($products as $product)
+                            @php $isVariable = isset($variableProducts[$product->id]); @endphp
+                            <div class="discount-product-group" data-discount-item data-item-type="product"
+                                data-product-title="{{ $product->title }}"
+                                data-title="{{ mb_strtolower($product->title) }}"
+                                data-brand="{{ $product->brand_id ?? '' }}"
+                                data-categories="{{ $product->categories->pluck('id')->implode(',') }}">
+                                @if(!$isVariable)
+                                    <label class="picker-option">
+                                        <input type="checkbox" name="products[]" value="{{ $product->id }}"
+                                            {{ in_array($product->id, $checkedProducts) ? 'checked' : '' }}>
+                                        <span class="picker-title">{{ $product->title }}</span>
+                                        @if($product->third_price !== null)
+                                            <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $product->third_price) }}</small>
+                                        @endif
+                                        <small class="picker-extra-info">محصول ساده | {{ number_format((float)($product->primary_price ?? 0)) }} تومان</small>
+                                    </label>
+                                @else
+                                    @php $discountVariants = $flattenDiscountVariants($variableProducts[$product->id]['features']); @endphp
+
+                                    {{-- محصول اصلی (فقط عنوان گروه؛ خودش قابل انتخاب نیست) --}}
+                                    <div class="picker-option discount-variable-parent">
+                                        <span class="picker-title font-bold">{{ $product->title }}</span>
+                                        <small class="picker-extra-info">محصول متغیر | {{ number_format(count($discountVariants)) }} ترکیب</small>
+                                        <button type="button" class="variant-select-all" data-select-variants>انتخاب همه ترکیب‌ها</button>
+                                    </div>
+
+                                    {{-- ترکیب‌ها به‌صورت زیرمجموعه محصول اصلی --}}
+                                    <div class="discount-variant-list">
+                                        @foreach($discountVariants as $variant)
+                                            <label class="picker-option discount-variant-option" data-variant-title="{{ $variant['search'] }}">
+                                                <input type="checkbox" name="product_variants[{{ $product->id }}][]" value="{{ $variant['id'] }}"
+                                                    {{ in_array($variant['id'], $checkedVariants) ? 'checked' : '' }}>
+                                                <div class="variant-parts">
+                                                    @foreach($variant['parts'] as $part)
+                                                        <em class="variant-part">
+                                                            <em>{{ $part['feature'] }}:</em>
+                                                            @if(!empty($part['color']))
+                                                                <i class="color-swatch" style="background: {{ $part['color'] }}" title="{{ $part['name'] }}"></i>
+                                                            @endif
+                                                            @if($part['label'] !== '' && $part['label'] !== null)
+                                                                <b>{{ $part['label'] }}</b>
+                                                            @endif
+                                                        </em>
+                                                    @endforeach
+                                                </div>
+                                                @if($variant['third'] !== null)
+                                                    <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $variant['third']) }}</small>
+                                                @endif
+                                                <small class="picker-extra-info">{{ number_format($variant['original']) }} تومان</small>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        @foreach($packs as $pack)
+                            <label class="picker-option" data-discount-item data-item-type="pack"
+                                data-title="{{ mb_strtolower($pack->title) }}" data-brand="" data-categories="">
+                                <input type="checkbox" name="packs[]" value="{{ $pack->id }}"
+                                    {{ in_array($pack->id, $checkedPacks) ? 'checked' : '' }}>
+                                <span class="picker-title">{{ $pack->title }}</span>
+                                @if($pack->third_price !== null)
+                                    <small class="picker-special-badge">ویژه فعلی: {{ number_format((float) $pack->third_price) }}</small>
+                                @endif
+                                <small class="picker-extra-info">پک محصول | {{ number_format((float)($pack->primary_price ?? 0)) }} تومان</small>
+                            </label>
+                        @endforeach
+                    </div>
+                    <div class="picker-no-result hidden" id="discountProductNoResult">موردی با این مشخصات پیدا نشد.</div>
+                    <div class="picker-count" id="discountProductCount">۰ محصول و ۰ پک انتخاب شده</div>
+                    <div class="picker-selected-items" id="discountSelectedProducts"></div>
+                </div>
+                @error('products') <span class="vafadar-error">{{ $message }}</span> @enderror
+                @error('product_variants') <span class="vafadar-error">{{ $message }}</span> @enderror
+                @error('packs') <span class="vafadar-error">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- ===== فوتر ===== -->
+            <div class="vafadar-form-footer flex items-center justify-between mt-6 pt-6 border-t border-[#DBDFE9]">
+
+                <div class="flex items-center gap-3 flex-wrap">
+                <button type="submit" class="vafadar-btn">
+                    <span>{{ $isEdit ? 'به‌روزرسانی قیمت ویژه' : 'ثبت قیمت ویژه' }}</span>
+
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 13l4 4L19 7"/>
+                    </svg>
+                </button>
+
+                @if($isEdit)
+                    <button type="button" class="vafadar-btn vafadar-btn-danger" id="discountDeleteBtn"
+                        data-action="{{ route('discuntCode.add_discunt_to_products_delete') }}">
+                        <span>حذف قیمت ویژه از موارد انتخاب‌شده</span>
+                    </button>
+                @endif
+                </div>
+
+                <span class="text-xs text-[#9A9CAE]">
+                    * مقدار تخفیف و حداقل یک مورد الزامی است
+                </span>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* =====================================================
+       انتخاب نوع تخفیف: درصدی / مبلغ ثابت
+    ===================================================== */
+
+    const percentBox = document.getElementById('percentBox');
+    const fixedBox = document.getElementById('fixedBox');
+    const discountTypeInput = document.getElementById('discunt_type');
+
+    const discountButtons = document.querySelectorAll('[data-discount-type]');
+
+    function setDiscountType(type) {
+
+        if (!percentBox || !fixedBox || !discountTypeInput) return;
+
+        discountTypeInput.value = type;
+
+        const percentInput = document.getElementById('number');
+        const fixedInput = document.getElementById('price');
+
+        if (type === 'percent') {
+
+            percentBox.classList.remove('hidden');
+            fixedBox.classList.add('hidden');
+
+            percentInput.disabled = false;
+            fixedInput.disabled = true;
+
+        } else {
+
+            percentBox.classList.add('hidden');
+            fixedBox.classList.remove('hidden');
+
+            percentInput.disabled = true;
+            fixedInput.disabled = false;
+
+        }
+
+        discountButtons.forEach(function (button) {
+
+            const isActive = button.dataset.discountType === type;
+
+            button.classList.toggle('active', isActive);
+
+            button.setAttribute(
+                'aria-pressed',
+                isActive ? 'true' : 'false'
+            );
+
+        });
+    }
+
+    discountButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            setDiscountType(this.dataset.discountType);
+
+        });
+
+    });
+
+    // مقدار اولیه از old یا مقدار پیش‌فرض
+    setDiscountType(discountTypeInput?.value || 'percent');
+
+
+    /* =====================================================
+       جستجو و انتخاب محصول ساده، ترکیب محصول متغیر و پک
+    ===================================================== */
+    const productPicker = document.getElementById('discountProductPicker');
+    if (productPicker) {
+        const searchInput = document.getElementById('discountProductSearch');
+        const brandFilter = document.getElementById('discountBrandFilter');
+        const categoryList = document.getElementById('discountCategoryFilterList');
+        const categoryLabel = document.getElementById('discountCategoryFilterLabel');
+        const itemGroups = Array.from(productPicker.querySelectorAll('[data-discount-item]'));
+        const noResult = document.getElementById('discountProductNoResult');
+        const count = document.getElementById('discountProductCount');
+        const selectedContainer = document.getElementById('discountSelectedProducts');
+        const categoriesData = @json($categories);
+        const selectedCategoryIds = new Set();
+        const toFa = value => Number(value).toLocaleString('fa-IR');
+
+        function renderCategories(categories, level = 0) {
+            (categories || []).forEach(category => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 py-2 text-sm text-slate-700 cursor-pointer';
+                label.style.paddingRight = `${level * 18}px`;
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.value = category.id;
+                input.className = 'accent-indigo-600';
+                input.addEventListener('change', () => {
+                    input.checked ? selectedCategoryIds.add(String(input.value)) : selectedCategoryIds.delete(String(input.value));
+                    categoryLabel.textContent = selectedCategoryIds.size ? `${toFa(selectedCategoryIds.size)} دسته انتخاب شده` : 'انتخاب دسته‌بندی‌ها';
+                    filterItems();
+                });
+                const title = document.createElement('span');
+                title.textContent = category.title;
+                label.append(input, title);
+                categoryList.appendChild(label);
+                if (category.children?.length) renderCategories(category.children, level + 1);
+            });
+        }
+
+        // فقط چک‌باکس‌های دارای name (محصول / ترکیب / پک)؛ چک‌باکس دسته‌بندی‌های فیلتر name ندارند و وارد لیست انتخاب‌شده‌ها نمی‌شوند
+        const selectableInputs = () => Array.from(productPicker.querySelectorAll('input[type="checkbox"][name]'));
+
+        function updateSelected() {
+            const all = selectableInputs();
+            const selected = all.filter(input => input.checked);
+
+            all.forEach(input => input.closest('.picker-option')?.classList.toggle('selected', input.checked));
+
+            const products = selected.filter(input => input.name === 'products[]');
+            const variants = selected.filter(input => input.name.startsWith('product_variants'));
+            const packs = selected.filter(input => input.name === 'packs[]');
+            count.textContent = `${toFa(products.length)} محصول، ${toFa(variants.length)} ترکیب متغیر و ${toFa(packs.length)} پک انتخاب شده`;
+
+            selectedContainer.innerHTML = '';
+            selected.forEach(input => {
+                const label = input.closest('label');
+                const group = input.closest('.discount-product-group');
+                const isVariant = input.name.startsWith('product_variants');
+                const isPack = input.name === 'packs[]';
+
+                const chip = document.createElement('div');
+                chip.className = 'picker-chip';
+                const body = document.createElement('div');
+                body.className = 'chip-body';
+
+                if (isVariant) {
+                    // ترکیب متغیر: نام محصول اصلی + ویژگی‌ها (رنگ به‌صورت خود رنگ)
+                    const prefix = document.createElement('b');
+                    prefix.textContent = 'ترکیب: ' + (group?.dataset.productTitle || '') + ' ‹';
+                    body.appendChild(prefix);
+                    const parts = label?.querySelector('.variant-parts');
+                    if (parts) body.appendChild(parts.cloneNode(true));
+                } else {
+                    const title = document.createElement('span');
+                    title.textContent = (isPack ? 'پک: ' : 'محصول: ') + (label?.querySelector('.picker-title')?.textContent.trim() || '');
+                    body.appendChild(title);
+                }
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = '×';
+                remove.addEventListener('click', () => { input.checked = false; updateSelected(); });
+
+                chip.append(body, remove);
+                selectedContainer.appendChild(chip);
+            });
+        }
+
+        function filterItems() {
+            const query = (searchInput.value || '').trim().toLocaleLowerCase();
+            const brandId = String(brandFilter.value || '');
+            let visible = 0;
+            itemGroups.forEach(group => {
+                const isPack = group.dataset.itemType === 'pack';
+                const titleMatch = !query || (group.dataset.title || '').includes(query);
+                const categoryIds = (group.dataset.categories || '').split(',').filter(Boolean);
+                // فیلتر دسته و برند روی محصولات است؛ پک‌ها با جستجوی نام همچنان نمایش داده می‌شوند.
+                const categoryMatch = isPack || !selectedCategoryIds.size || categoryIds.some(id => selectedCategoryIds.has(id));
+                const brandMatch = isPack || !brandId || String(group.dataset.brand || '') === brandId;
+                const variants = Array.from(group.querySelectorAll('.discount-variant-option'));
+                const matchingVariantExists = variants.some(variant => !query || titleMatch || (variant.dataset.variantTitle || '').includes(query));
+                const parentMatch = (titleMatch || (!isPack && matchingVariantExists)) && categoryMatch && brandMatch;
+                group.style.display = parentMatch ? '' : 'none';
+                if (parentMatch) {
+                    if (isPack || !variants.length) visible++;
+                    variants.forEach(variant => {
+                        const variantMatch = !query || titleMatch || (variant.dataset.variantTitle || '').includes(query);
+                        variant.style.display = variantMatch ? 'flex' : 'none';
+                        if (variantMatch) visible++;
+                    });
+                }
+            });
+            noResult.classList.toggle('hidden', visible > 0);
+        }
+
+        renderCategories(categoriesData);
+        searchInput.addEventListener('input', filterItems);
+        brandFilter.addEventListener('change', filterItems);
+        productPicker.addEventListener('change', event => {
+            if (event.target.matches('input[type="checkbox"][name]')) updateSelected();
+        });
+
+        // دکمه «انتخاب همه ترکیب‌ها» برای هر محصول متغیر (فقط ترکیب‌هایی که با فیلتر/جستجو دیده می‌شوند)
+        productPicker.addEventListener('click', event => {
+            const button = event.target.closest('[data-select-variants]');
+            if (!button) return;
+            const group = button.closest('.discount-product-group');
+            const boxes = Array.from(group.querySelectorAll('.discount-variant-option'))
+                .filter(option => option.style.display !== 'none')
+                .map(option => option.querySelector('input[type="checkbox"]'));
+            const allChecked = boxes.length && boxes.every(box => box.checked);
+            boxes.forEach(box => { box.checked = !allChecked; });
+            updateSelected();
+        });
+        filterItems();
+        updateSelected();
+    }
+
+    /* =====================================================
+       اعتبارسنجی نوع تخفیف
+    ===================================================== */
+
+    const form = document.getElementById('form');
+
+    const deleteBtn = document.getElementById('discountDeleteBtn');
+    if (deleteBtn && form) {
+        deleteBtn.addEventListener('click', function () {
+            if (!confirm('قیمت ویژه موارد انتخاب‌شده حذف شود؟')) return;
+            form.action = this.dataset.action;
+            document.getElementById('methodField').value = 'DELETE';
+            form.submit();
+        });
+    }
+
+    if (form) {
+
+        form.addEventListener('submit', function (event) {
+
+            const type = discountTypeInput.value;
+
+            const percentInput = document.getElementById('number');
+            const fixedInput = document.getElementById('price');
+
+            if (type === 'percent') {
+
+                percentInput.disabled = false;
+                fixedInput.disabled = true;
+
+            } else {
+
+                percentInput.disabled = true;
+                fixedInput.disabled = false;
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+@endsection

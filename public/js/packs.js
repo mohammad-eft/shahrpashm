@@ -25,6 +25,64 @@ function formatPrice(price) {
         .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
+// قیمت سوم اولویت دارد؛ در نبود آن قیمت دوم و سپس قیمت اصلی استفاده می‌شود.
+// third_price خالی (null) = قیمت سوم ندارد | third_price = 0 = رایگان
+function packBuilderHasValue(value) {
+    return value !== undefined && value !== null && value !== '';
+}
+
+// خروجی: { has_third_price, third_price } استاندارد برای آیتم (null اگر قیمت سوم ندارد)
+function packBuilderThirdFields(item) {
+    const raw = item?.third_price ?? item?.thirdPrice;
+    const flag = item?.has_third_price;
+    // مقدار واقعی قیمت سوم، حتی صفر، بر فلگ قدیمی اولویت دارد.
+    const has = packBuilderHasValue(raw) ||
+        (flag === true || flag === 1 || flag === '1' || flag === 'true');
+
+    return { has_third_price: has, third_price: has ? Number(raw ?? 0) : null };
+}
+
+function hasPackBuilderThirdPrice(item) {
+    return packBuilderThirdFields(item).has_third_price;
+}
+
+function getPackBuilderItemPrice(item) {
+    const secondary = Number(item.secondary_price ?? item.special_price ?? item.secondaryPrice ?? 0);
+    const primary = Number(item.primary_price ?? item.original_price ?? item.primaryPrice ?? item.price ?? 0);
+    const third = packBuilderThirdFields(item);
+
+    if (third.has_third_price) return third.third_price;   // حتی صفر
+    return secondary > 0 ? secondary : primary;
+}
+
+// شماره‌ی استعلام قیمت (window.footerPhone را لاراول در صفحه می‌فرستد)
+function getPackBuilderInquiryText() {
+    const phone = window.footerPhone ?? window.settingFooterPhone ?? document.querySelector('[data-footer-phone]')?.dataset.footerPhone ?? '';
+    const cleanPhone = String(phone || '').trim();
+    return cleanPhone ? `جهت استعلام قیمت ${cleanPhone}` : 'جهت استعلام قیمت';
+}
+
+function getPackBuilderPriceHtml(item) {
+    const primary = Number(item.primary_price ?? item.original_price ?? item.primaryPrice ?? item.price ?? 0);
+    const finalPrice = getPackBuilderItemPrice(item);
+    const hasThird = hasPackBuilderThirdPrice(item);
+    const hasSecondary = Number(item.secondary_price ?? item.special_price ?? item.secondaryPrice ?? 0) > 0;
+
+    if (hasThird && finalPrice === 0) return `<strong class="text-emerald-700">رایگان</strong>`;
+    if (finalPrice <= 0) {
+        return `<strong class="text-amber-700">${escapeHtml(getPackBuilderInquiryText())}</strong>`;
+    }
+
+    if (primary > finalPrice && (hasThird || hasSecondary)) {
+        return `<span class="inline-flex flex-wrap items-center gap-2">
+            <del class="text-xs text-slate-400">${formatPrice(primary)} تومان</del>
+            <strong class="text-emerald-700">${formatPrice(finalPrice)} تومان</strong>
+        </span>`;
+    }
+
+    return `<strong>${formatPrice(finalPrice)} تومان</strong>`;
+}
+
 function escapeHtml(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -123,12 +181,12 @@ function renderVariantLevels(features) {
 }
 
 function showVariantPrice(value) {
-    const price = Number(value.special_price || value.original_price || 0);
+    const price = getPackBuilderItemPrice(value);
 
     variantPrice.innerHTML = `
         <div class="flex items-center justify-between gap-3">
             <span>قیمت این ترکیب:</span>
-            <strong>${formatPrice(price)} تومان</strong>
+            ${getPackBuilderPriceHtml(value)}
         </div>
     `;
 
@@ -157,11 +215,10 @@ if (confirmVariant) {
             product_feature_value_id: currentVariantValue.id,
             title: product.title,
             attributes: [...currentVariantPath],
-            price: Number(
-                currentVariantValue.special_price ||
-                currentVariantValue.original_price ||
-                0
-            ),
+            primary_price: Number(currentVariantValue.primary_price ?? currentVariantValue.original_price ?? 0),
+            secondary_price: Number(currentVariantValue.secondary_price ?? currentVariantValue.special_price ?? 0),
+            ...packBuilderThirdFields(currentVariantValue),
+            price: getPackBuilderItemPrice(currentVariantValue),
             weight: Number(currentVariantValue.weight ?? product.weight ?? 0) || 0,
             quantity: 1
         });
@@ -197,7 +254,10 @@ function renderSelectedItems() {
                 product_feature_value_id: null,
                 title: product.title,
                 attributes: [],
-                price: Number(product.price || 0),
+                primary_price: Number(product.primary_price ?? product.price ?? 0),
+                secondary_price: Number(product.secondary_price || 0),
+                ...packBuilderThirdFields(product),
+                price: getPackBuilderItemPrice(product),
                 weight: Number(product.weight || 0),
                 quantity: Math.max(1, Number(itemQuantities[key] || 1))
             };
@@ -247,6 +307,9 @@ function renderSelectedItems() {
                 .join(' / ');
 
             const itemTotal = item.price * item.quantity;
+            const itemTotalText = hasPackBuilderThirdPrice(item) && item.price === 0
+                ? 'رایگان'
+                : (item.price <= 0 ? escapeHtml(getPackBuilderInquiryText()) : formatPrice(itemTotal) + ' تومان');
 
             return `
                 <div class="flex justify-between items-center gap-3 py-3 border-b border-slate-100 last:border-0">
@@ -263,7 +326,7 @@ function renderSelectedItems() {
                         ` : ''}
 
                         <div class="mt-2 text-xs text-slate-500">
-                            قیمت واحد: ${formatPrice(item.price)} تومان
+                            قیمت واحد: ${getPackBuilderPriceHtml(item)}
                         </div>
                     </div>
 
@@ -309,7 +372,7 @@ function renderSelectedItems() {
                         </div>
 
                         <span class="font-medium text-indigo-600 text-sm">
-                            ${formatPrice(itemTotal)} تومان
+                            ${itemTotalText}
                         </span>
 
                     </div>

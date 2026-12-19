@@ -616,6 +616,7 @@
                             // قیمت‌ها و موجودی (برای محصول ساده: خود محصول)
                             $displayPrimaryPrice = $product->primary_price;
                             $displaySpecialPrice = $product->secondary_price;
+                            $displayThirdPrice = $product->third_price;
                             $displayCount = $product->count;
 
                             // محصول متغیر: قیمت و موجودی از خود ترکیب پیش‌فرض خوانده می‌شود
@@ -665,6 +666,7 @@
                             if ($defaultLeaf) {
                                 $displayPrimaryPrice = $defaultLeaf['original_price'] ?? null;
                                 $displaySpecialPrice = $defaultLeaf['special_price'] ?? null;
+                                $displayThirdPrice = $defaultLeaf['third_price'] ?? null;
                                 $displayCount = $defaultLeaf['count'] ?? 0;
                             }
 
@@ -672,7 +674,13 @@
                             $needsSelection = !empty($featureTree) && !$defaultLeaf;
 
                             // قیمت نهایی قابل پرداخت
-                            $displayFinalPrice = ((float) $displaySpecialPrice > 0) ? $displaySpecialPrice : $displayPrimaryPrice;
+                            $hasThirdPrice = $displayThirdPrice !== null && $displayThirdPrice !== '';
+                            $isFreeByThirdPrice = $hasThirdPrice && (float) $displayThirdPrice === 0.0;
+                            $displayFinalPrice = $hasThirdPrice
+                                ? (float) $displayThirdPrice
+                                : (((float) $displaySpecialPrice > 0) ? $displaySpecialPrice : $displayPrimaryPrice);
+                            $needsPriceInquiry = !$hasThirdPrice && (float) $displayFinalPrice <= 0;
+                            $hasDiscountedPrice = !$isFreeByThirdPrice && (float) $displayFinalPrice > 0 && (float) $displayPrimaryPrice > (float) $displayFinalPrice;
                         @endphp
 
                         <div class="products group flex flex-col h-full min-w-0
@@ -685,6 +693,15 @@
 
                             {{-- Product Image + Favorite --}}
                             <div class="relative">
+                                @if ((float) $displayThirdPrice > 0)
+                                    <span class="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-gradient-to-l from-amber-500 to-orange-400 px-3 py-1.5 text-[11px] font-black text-white shadow-lg shadow-amber-900/20 ring-2 ring-white/80">
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="m12 2 2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2Z" />
+                                            <path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+                                        </svg>
+                                        تخفیف ویژه
+                                    </span>
+                                @endif
                                 <a href="{{ route('product.show', $product->id) }}">
                                     <div class="overflow-hidden rounded-[15px] bg-[#F1EDE5]">
                                         <img src="{{ asset('storage/' . ($product->image ?? 'default.png')) }}" alt="{{ $product->title }}"
@@ -733,19 +750,21 @@
                             {{-- Price --}}
                             <div class="flex flex-wrap justify-center items-center gap-2 mt-4 min-h-8">
 
-                                @if ($displaySpecialPrice && $displaySpecialPrice > 0)
-                                    <span class="font-black text-[#14563C] text-sm">
-                                        {{ number_format($displaySpecialPrice) }}
-                                        <span class="text-xs">تومان</span>
+                                @if ($isFreeByThirdPrice)
+                                    <span class="font-black text-emerald-700 text-sm">رایگان</span>
+                                @elseif ($needsPriceInquiry)
+                                    <span class="font-bold text-sm text-[#14563C]">
+                                        جهت استعلام قیمت
+                                        <a class="underline" href="tel:{{ $setting['footerPhone'] ?? '' }}">{{ $setting['footerPhone'] ?? '' }}</a>
                                     </span>
-
-                                    <del class="text-xs text-gray-400">
-                                        {{ number_format($displayPrimaryPrice) }}
-                                    </del>
+                                @elseif ($hasDiscountedPrice)
+                                    <del class="text-xs text-gray-400">{{ number_format($displayPrimaryPrice) }}</del>
+                                    <span class="font-black text-[#14563C] text-sm">
+                                        {{ number_format($displayFinalPrice) }} <span class="text-xs">تومان</span>
+                                    </span>
                                 @else
                                     <span class="font-black text-[#14563C] text-sm">
-                                        {{ number_format($displayPrimaryPrice) }}
-                                        <span class="text-xs">تومان</span>
+                                        {{ number_format($displayFinalPrice) }} <span class="text-xs">تومان</span>
                                     </span>
                                 @endif
 
@@ -757,9 +776,10 @@
                                 data-feature-value-id="{{ $defaultFeatureValueId }}"
                                 data-selected-features='@json($defaultSelectedFeatures)'
                                 data-original-price="{{ $displayPrimaryPrice }}"
-                                data-special-price="{{ $displaySpecialPrice }}">
+                                data-special-price="{{ $displaySpecialPrice }}"
+                                data-third-price="{{ $displayThirdPrice }}">
 
-                                @if (!$needsSelection && $displayCount > 0 && (float) $displayFinalPrice > 0)
+                                @if (!$needsSelection && $displayCount > 0 && !$needsPriceInquiry)
                                     <button type="button" onclick="addToCart(this)"
                                         class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
 
@@ -779,15 +799,11 @@
                                         class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
                                         انتخاب ویژگی
                                     </a>
-                                @elseif ($displayCount > 0)
-                                    {{-- قیمت صفر یا ثبت‌نشده: افزودن به سبد ممنوع --}}
-                                    <button type="button"
-                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-500 cursor-not-allowed"
-                                        disabled>
-
-                                        جهت استعلام قیمت
-
-                                    </button>
+                                @elseif ($needsPriceInquiry)
+                                    <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
+                                        جهت استعلام قیمت: {{ $setting['footerPhone'] ?? '' }}
+                                    </a>
                                 @else
                                     <button type="button"
                                         class="flex w-full h-full items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-600 cursor-not-allowed"
