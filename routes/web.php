@@ -163,6 +163,8 @@ Route::group([
     Route::post('/storeInitialPrice', 'storeInitialPrice')->name('storeInitialPrice');
     Route::get('/login_singupPageSetting', 'login_singupPageSetting')->name('login_singupPageSetting');
     Route::post('/storeLogin_singupPageSetting', 'storeLogin_singupPageSetting')->name('storeLogin_singupPageSetting');
+    Route::get('/contactUsSetting', 'contactUsSetting')->name('contactUsSetting');
+    Route::post('/storeContactUsSetting', 'storeContactUsSetting')->name('storeContactUsSetting');
 });
 
 Route::group([

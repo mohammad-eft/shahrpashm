@@ -743,5 +743,49 @@ class SettingController extends Controller
 
         return redirect()->back()->with('success', 'تنظیمات ورود و ثبت‌نام با موفقیت ذخیره شد.');
     }
+    public function contactUsSetting(){
+        $setting = homeSetting::document();
+        $contactUsTitle=setting::where('meta_key','contactUsTitle')->first();
+        $contactUsSubTitle=setting::where('meta_key','contactUsSubTitle')->first();
+        $contactUsPhoneNumber=setting::where('meta_key','contactUsPhoneNumber')->first();
+        $contactUsEmail=setting::where('meta_key','contactUsEmail')->first();
+        return view('admin.setting.contactUs', [
+            'setting'=>$setting,
+            'contactUsTitle'=>$contactUsTitle,
+            'contactUsSubTitle'=>$contactUsSubTitle,
+            'contactUsPhoneNumber'=>$contactUsPhoneNumber,
+            'contactUsEmail'=>$contactUsEmail,
+        ]);
+    }
+    public function storeContactUsSetting(Request $request){
+        $request->validate([
+            'setting.contactUsTitle' => 'nullable|string|max:255',
+            'setting.contactUsSubTitle' => 'nullable|string',
+            'setting.contactUsPhoneNumber' => 'nullable|string|max:11',
+            'setting.contactUsEmail' => 'nullable|string|max:255',
+        ]);
+
+        $settings = $request->input('setting', []);
+
+        // ذخیره تنظیمات متنی
+        $textSettings = [
+            'contactUsTitle',
+            'contactUsSubTitle',
+            'contactUsPhoneNumber',
+            'contactUsEmail',
+
+        ];
+
+        foreach ($textSettings as $key) {
+
+            setting::upsert([
+                'meta_key' => $key,
+                'meta_value' => $settings[$key] ?? '',
+            ], ['meta_key'], ['meta_value']);
+
+        }
+
+        return redirect()->back()->with('success', 'تنظیمات صفحه ارتباط با ما با موفقیت ذخیره شد.');
+    }
 
 }

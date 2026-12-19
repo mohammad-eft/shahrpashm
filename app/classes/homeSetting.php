@@ -94,7 +94,11 @@ class homeSetting{
         $signUpImage = setting::where('meta_key', 'signUpImage')->first();
         $SignUpPhoneNumber = setting::where('meta_key', 'SignUpPhoneNumber')->first();
         $rulesAndRegulations = setting::where('meta_key', 'rulesAndRegulations')->first();
-
+        
+        $contactUsTitle = setting::where('meta_key', 'contactUsTitle')->first();
+        $contactUsSubTitle = setting::where('meta_key', 'contactUsSubTitle')->first();
+        $contactUsPhoneNumber = setting::where('meta_key', 'contactUsPhoneNumber')->first();
+        $contactUsEmail = setting::where('meta_key', 'contactUsEmail')->first();
         
         $setting['logo'] = $logo ? $logo->meta_value : null;
         $setting['heroBanner'] = $heroBanner ? $heroBanner->meta_value : null;
@@ -183,6 +187,12 @@ class homeSetting{
         $setting['signUpImage'] = $signUpImage ? $signUpImage->meta_value : null;
         $setting['SignUpPhoneNumber'] = $SignUpPhoneNumber ? $SignUpPhoneNumber->meta_value : null;
         $setting['rulesAndRegulations'] = $rulesAndRegulations ? $rulesAndRegulations->meta_value : null;
+        
+        $setting['contactUsTitle'] = $contactUsTitle ? $contactUsTitle->meta_value : null;
+        $setting['contactUsSubTitle'] = $contactUsSubTitle ? $contactUsSubTitle->meta_value : null;
+        $setting['contactUsPhoneNumber'] = $contactUsPhoneNumber ? $contactUsPhoneNumber->meta_value : null;
+        $setting['contactUsEmail'] = $contactUsEmail ? $contactUsEmail->meta_value : null;
+        
         return $setting;
     }
     public static function document(){
@@ -223,7 +233,11 @@ class homeSetting{
         $SignUpSubTitle = setting::where('meta_key', 'SignUpSubTitle')->first();
         $signUpImage = setting::where('meta_key', 'signUpImage')->first();
         $SignUpPhoneNumber = setting::where('meta_key', 'SignUpPhoneNumber')->first();
-        $rulesAndRegulations = setting::where('meta_key', 'rulesAndRegulations')->first();
+        
+        $contactUsTitle = setting::where('meta_key', 'contactUsTitle')->first();
+        $contactUsSubTitle = setting::where('meta_key', 'contactUsSubTitle')->first();
+        $contactUsPhoneNumber = setting::where('meta_key', 'contactUsPhoneNumber')->first();
+        $contactUsEmail = setting::where('meta_key', 'contactUsEmail')->first();
 
         $setting['logo'] = $logo ? $logo->meta_value : null;
         $setting['topBanner']=$topBanner ? $topBanner->meta_value : null;
@@ -261,7 +275,12 @@ class homeSetting{
         $setting['SignUpSubTitle'] = $SignUpSubTitle ? $SignUpSubTitle->meta_value : null;
         $setting['signUpImage'] = $signUpImage ? $signUpImage->meta_value : null;
         $setting['SignUpPhoneNumber'] = $SignUpPhoneNumber ? $SignUpPhoneNumber->meta_value : null;
-        $setting['rulesAndRegulations'] = $rulesAndRegulations ? $rulesAndRegulations->meta_value : null;
+        
+        $setting['contactUsTitle'] = $contactUsTitle ? $contactUsTitle->meta_value : null;
+        $setting['contactUsSubTitle'] = $contactUsSubTitle ? $contactUsSubTitle->meta_value : null;
+        $setting['contactUsPhoneNumber'] = $contactUsPhoneNumber ? $contactUsPhoneNumber->meta_value : null;
+        $setting['contactUsEmail'] = $contactUsEmail ? $contactUsEmail->meta_value : null;
+        
         return $setting;
     }
     public static function staticUsers(){
