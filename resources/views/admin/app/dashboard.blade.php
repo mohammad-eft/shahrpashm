@@ -105,7 +105,7 @@
                         </a>
                     </div>
                 </div>
-
+                @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
@@ -198,6 +198,8 @@ story_media_list -->
                         </ul>
                     </div>
                 </div>
+                @endcan
+                @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
@@ -236,6 +238,7 @@ story_media_list -->
                         </ul>
                     </div>
                 </div>
+                @endcan
                 @can('access', ['create_category', 'list_category'])
                     <div class="pb-3">
                         <div
@@ -274,6 +277,7 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
+                @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*')) bg-[#383c4d] @endif">
@@ -314,6 +318,7 @@ story_media_list -->
                         </ul>
                     </div>
                 </div>
+                @endcan
                 @can('access', ['create_product', 'list_product'])
                     <div class="pb-3">
                         <div
@@ -692,7 +697,7 @@ story_media_list -->
                         </a>
                     </div>
                 </div>
-
+                @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
@@ -781,6 +786,8 @@ story_media_list -->
                         </ul>
                     </div>
                 </div>
+                @endcan
+                @can('access', ['create_product'])
                     <div class="pb-3">
                         <div
                             class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
@@ -799,9 +806,7 @@ story_media_list -->
                                 </svg>
                             </div>
                         </div>
-                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100
-                        @else
-                            max-h-0 @endif"
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100 @else max-h-0 @endif"
                             style="scrollbar-width: none;">
                             <ul class="gap-2.5 pr-3">
                                 <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
@@ -819,6 +824,7 @@ story_media_list -->
                             </ul>
                         </div>
                     </div>
+                @endcan
                 @can('access', ['create_category', 'list_category'])
                     <div class="pb-3">
                         <div
@@ -857,6 +863,7 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
+                @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
                         class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*')) bg-[#383c4d] @endif">
@@ -897,6 +904,7 @@ story_media_list -->
                         </ul>
                     </div>
                 </div>
+                @endcan
                 @can('access', ['create_product', 'list_product'])
                     <div class="pb-3">
                         <div
