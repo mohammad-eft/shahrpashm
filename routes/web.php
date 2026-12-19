@@ -57,6 +57,9 @@ Route::group([
     Route::get('/edit/{discuntCode}','edit')->name('edit');
     Route::post('/update/{discuntCode}','update')->name('update');
     Route::get('/delete/{discuntCode}','delete')->name('delete');
+    Route::get('/add_discunt_to_products_form','add_discunt_to_products_form')->name('add_discunt_to_products_form');
+    Route::post('/add_discunt_to_products_store','add_discunt_to_products_store')->name('add_discunt_to_products_store');
+    Route::post('/add_discunt_to_products_list','add_discunt_to_products_list')->name('add_discunt_to_products_list');
     Route::post('/checkCode','checkCode')->name('checkCode')->withoutMiddleware([AuthMiddleware::class]);
 });
 Route::group([

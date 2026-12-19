@@ -385,6 +385,20 @@ story_media_list -->
                                             کد تخفیف</a>
                                     </li>
                                 @endcan
+                                @can('access', ['list_product'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('discuntCode.add_discunt_to_products_form') }}"
+                                            class="py-1 @if (Route::is('discuntCode.add_discunt_to_products_form')) text-[#FF0000] @endif">ایجاد محصول ویژه</a>
+                                    </li>
+                                @endcan
+                                @can('access', ['list_product'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('discuntCode.add_discunt_to_products_list') }}"
+                                            class="py-1 @if (Route::is('discuntCode.add_discunt_to_products_list')) text-[#FF0000] @endif">لیسا محصولات تخفیف ویژه</a>
+                                    </li>
+                                @endcan
                             </ul>
                         </div>
                     </div>

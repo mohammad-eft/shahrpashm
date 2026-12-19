@@ -8,13 +8,13 @@ use App\Models\User;
 use App\Models\role;
 use App\Models\role_user;
 use App\Models\permision;
+use App\Models\brand;
 use App\Models\role_permision;
 use App\Models\headerSetting;
 use App\Models\hero;
 use App\Models\category;
 use App\Models\product;
 use App\Models\address;
-use App\Models\brand;
 use App\Models\order;
 use App\Models\cart;
 use App\Models\advertisement;
@@ -592,5 +592,82 @@ class DiscuntCodeController extends Controller
             'discuntCode' => $code
         ]);
     }
+    public function add_discunt_to_products_form(){
+        $products   = product::all();
+        $brand   = brand::all();
+        $categories = category::all();
+        $setting = homeSetting::document();
+        return view('admin.discunt_code.spechial_discunt_products',[
+            'products'=>$products,
+            'brand'=>$brand,
+            'categories'=>$categories,
+            'setting'=>$setting,
+        ]);
+        dd('ss');
+    }
+    // public function add_discunt_to_products_store(Request $request){
+    //     // dd($request->all());
+    //     if($request->discunt_type=='number'){
+    //         foreach ($request->products as $product) {
+    //             $product=product::find($product);
+    //             if($product->primary_price!=null && $product->primary_price>0){
+    //                 $third_price=$product->primary_price-$request->price;
+    //                 $product->third_price=$third_price;
+    //             }
+    //             dd($product);
+    //         }
+    //     }
+    //     if($request->discunt_type=='percent'){
+    //         foreach ($request->products as $product) {
+    //             $product=product::find($product);
+    //             if($product->primary_price!=null && $product->primary_price>0){
+    //                     $percent=$request->number/100;
+    //                     $percent*$product->primary_price;
+    //                     $third_price=$product->primary_price-$percent;
+    //                     $product->third_price=$third_price;
+    //             }
+    //             dd($product);
+    //         }
+    //     }
+    // }
+    public function add_discunt_to_products_store(Request $request)
+    {
+        $validate=$request->validate([
+            'discunt_type' => 'required|in:number,percent',
+            'products'     => 'required|array|min:1',
+            'products.*'   => 'required|exists:products,id',
+            'price'        => 'required_if:discunt_type,number|nullable|numeric|min:0',
+            'number'       => 'required_if:discunt_type,percent|nullable|numeric|min:0|max:100',
+        ]);
 
+        foreach ($validate['products'] as $productId) {
+
+            $product = product::find($productId);
+
+            if (!$product || $product->primary_price === null || $product->primary_price <= 0) {
+                continue;
+            }
+
+            if ($validate['discunt_type'] == 'number') {
+
+                $third_price = $product->primary_price - $validate['price'];
+
+            } else {
+
+                $percent = $validate['number'] / 100;
+
+                $discount_amount = $product->primary_price * $percent;
+
+                $third_price = $product->primary_price - $discount_amount;
+            }
+
+            // جلوگیری از منفی شدن قیمت
+            $product->third_price = max(0, (int) round($third_price));
+            $product->save();
+        }
+        return back()->with('success', 'تخفیف محصولات با موفقیت اعمال شد.');
+    }
+    public function add_discunt_to_products_list(){
+        dd('aa');
+    }
 }
