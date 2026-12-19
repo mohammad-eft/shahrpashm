@@ -650,4 +650,94 @@ class SettingController extends Controller
         }
         return redirect()->back();
     }
+    public function login_singupPageSetting(){
+        $setting = homeSetting::document();
+        $loginTitle=setting::where('meta_key','loginTitle')->first();
+        $loginSubTitle=setting::where('meta_key','loginSubTitle')->first();
+        $loginImage=setting::where('meta_key','loginImage')->first();
+        $loginPhoneNumber=setting::where('meta_key','loginPhoneNumber')->first();
+        $signUpTitle=setting::where('meta_key','signUpTitle')->first();
+        $SignUpSubTitle=setting::where('meta_key','SignUpSubTitle')->first();
+        $signUpImage=setting::where('meta_key','signUpImage')->first();
+        $SignUpPhoneNumber=setting::where('meta_key','SignUpPhoneNumber')->first();
+        return view('admin.setting.login_signupPage', [
+            'setting'=>$setting,
+            'loginTitle'=>$loginTitle,
+            'loginSubTitle'=>$loginSubTitle,
+            'loginImage'=>$loginImage,
+            'loginPhoneNumber'=>$loginPhoneNumber,
+            'signUpTitle'=>$signUpTitle,
+            'SignUpSubTitle'=>$SignUpSubTitle,
+            'signUpImage'=>$signUpImage,
+            'SignUpPhoneNumber'=>$SignUpPhoneNumber,
+        ]);
+    }
+
+    public function storeLogin_singupPageSetting(Request $request)
+    {
+        $request->validate([
+            'setting.loginTitle' => 'nullable|string|max:255',
+            'setting.loginSubTitle' => 'nullable|string',
+            'setting.loginPhoneNumber' => 'nullable|string|max:11',
+
+            'setting.signUpTitle' => 'nullable|string|max:255',
+            'setting.SignUpSubTitle' => 'nullable|string',
+            'setting.SignUpPhoneNumber' => 'nullable|string|max:11',
+
+            'setting.loginImage' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'setting.signUpImage' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $settings = $request->input('setting', []);
+
+        // ذخیره تنظیمات متنی
+        $textSettings = [
+            'loginTitle',
+            'loginSubTitle',
+            'loginPhoneNumber',
+            'signUpTitle',
+            'SignUpSubTitle',
+            'SignUpPhoneNumber',
+        ];
+
+        foreach ($textSettings as $key) {
+
+            setting::upsert([
+                'meta_key' => $key,
+                'meta_value' => $settings[$key] ?? '',
+            ], ['meta_key'], ['meta_value']);
+
+        }
+
+
+        // ذخیره تصاویر ورود و ثبت نام
+        $imageSettings = [
+            'loginImage',
+            'signUpImage',
+        ];
+
+        foreach ($imageSettings as $key) {
+
+            if ($request->hasFile("setting.$key")) {
+
+                $file = $request->file("setting.$key");
+
+                $name = $file->getClientOriginalName();
+
+                $fullName = time() . '_' . $key . '_' . $name;
+
+                $path = $file->storeAs('settings', $fullName, 'public');
+
+                setting::upsert([
+                    'meta_key' => $key,
+                    'meta_value' => $path,
+                ], ['meta_key'], ['meta_value']);
+
+            }
+
+        }
+
+        return redirect()->back()->with('success', 'تنظیمات ورود و ثبت‌نام با موفقیت ذخیره شد.');
+    }
+
 }

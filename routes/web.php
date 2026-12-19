@@ -98,8 +98,8 @@ Route::group([
     Route::post('/edit', 'edit')->name('edit')->middleware(checkAccess::class . ':edit_category');
     Route::post('/update', 'update')->name('update')->middleware(checkAccess::class . ':edit_category');
     Route::get('/delete/{id}', 'delete')->name('delete')->middleware(checkAccess::class . ':delete_category');
-    Route::get('/list', 'index')->withoutMiddleware(AdminMiddleware::class)->name('index');
-    Route::get('/relatedProducts/{category}', 'relatedProducts')->withoutMiddleware(AdminMiddleware::class)->missing(function () {
+    Route::get('/list', 'index')->name('index');
+    Route::get('/relatedProducts/{category}', 'relatedProducts')->missing(function () {
         return to_route('missing');
 
     })->name('relatedProducts');
@@ -143,7 +143,7 @@ Route::group([
 Route::group([
     'prefix'=>'setting',
     'controller'=>SettingController::class,
-    // 'middleware'=>[AdminMiddleware::class],
+    'middleware' => [AuthMiddleware::class],
     'as'=>'setting.'
 
 ], function(){
@@ -161,6 +161,8 @@ Route::group([
     Route::post('/storePackSetting', 'storePackSetting')->name('storePackSetting');
     Route::get('/shippingSetting', 'shippingSetting')->name('shippingSetting');
     Route::post('/storeInitialPrice', 'storeInitialPrice')->name('storeInitialPrice');
+    Route::get('/login_singupPageSetting', 'login_singupPageSetting')->name('login_singupPageSetting');
+    Route::post('/storeLogin_singupPageSetting', 'storeLogin_singupPageSetting')->name('storeLogin_singupPageSetting');
 });
 
 Route::group([
