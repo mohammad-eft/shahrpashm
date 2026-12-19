@@ -26,7 +26,8 @@ class UserController extends Controller
 
     public function create()
     {
-        return view('signup');
+        $setting = homeSetting::document();
+        return view('signup',['setting'=>$setting]);
     }
 
     public function store(Request $request)
@@ -265,7 +266,8 @@ class UserController extends Controller
 
     public function login()
     {
-        return view('login');
+        $setting = homeSetting::document();
+        return view('login',['setting'=>$setting]);
     }
 
     public function compelete_form()

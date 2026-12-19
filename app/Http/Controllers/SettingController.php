@@ -659,6 +659,7 @@ class SettingController extends Controller
         $signUpTitle=setting::where('meta_key','signUpTitle')->first();
         $SignUpSubTitle=setting::where('meta_key','SignUpSubTitle')->first();
         $signUpImage=setting::where('meta_key','signUpImage')->first();
+        $rulesAndRegulations=setting::where('meta_key','rulesAndRegulations')->first();
         $SignUpPhoneNumber=setting::where('meta_key','SignUpPhoneNumber')->first();
         return view('admin.setting.login_signupPage', [
             'setting'=>$setting,
@@ -670,6 +671,7 @@ class SettingController extends Controller
             'SignUpSubTitle'=>$SignUpSubTitle,
             'signUpImage'=>$signUpImage,
             'SignUpPhoneNumber'=>$SignUpPhoneNumber,
+            'rulesAndRegulations'=>$rulesAndRegulations,
         ]);
     }
 
@@ -679,13 +681,14 @@ class SettingController extends Controller
             'setting.loginTitle' => 'nullable|string|max:255',
             'setting.loginSubTitle' => 'nullable|string',
             'setting.loginPhoneNumber' => 'nullable|string|max:11',
-
+            
             'setting.signUpTitle' => 'nullable|string|max:255',
             'setting.SignUpSubTitle' => 'nullable|string',
             'setting.SignUpPhoneNumber' => 'nullable|string|max:11',
 
             'setting.loginImage' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'setting.signUpImage' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'setting.rulesAndRegulations' => 'nullable|string',
         ]);
 
         $settings = $request->input('setting', []);
@@ -698,6 +701,7 @@ class SettingController extends Controller
             'signUpTitle',
             'SignUpSubTitle',
             'SignUpPhoneNumber',
+            'rulesAndRegulations',
         ];
 
         foreach ($textSettings as $key) {

@@ -10,10 +10,6 @@
         <div class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700">
             {{ session('success') }}
         </div>
-    @else
-        <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-            مشکلی پیش آمده لطفا بعدا امتحان کنید
-        </div>
     @endif
     <div class="mb-8 mt-14 lg:mt-10">
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800">
@@ -300,6 +296,20 @@
                             placeholder="09123456789"
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
 
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+
+                    <label for="rulesAndRegulations" class="text-sm font-medium text-gray-700">
+                       قوانین و مقررات سایت
+                    </label>
+
+                    <div class="md:col-span-2">
+                        <textarea name="setting[rulesAndRegulations]" id="rulesAndRegulations" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                            {{ $rulesAndRegulations ? $rulesAndRegulations->meta_value : '' }}
+                        </textarea>
                     </div>
 
                 </div>

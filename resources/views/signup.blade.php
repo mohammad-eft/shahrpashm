@@ -89,17 +89,22 @@
 
 <body class="">
     <div class="absolute -top-5 invisible opacity-0 right-1/2 translate-x-1/2 w-2/3 z-999999 transition-all duration-500 ease-in-out" id="message"></div>
-     <div class="w-full flex  justify-center items-center flex-row-reverse">
-        <div class="md:w-6/12">
-        <img class="hidden md:block" src="{{ asset('img/login.png') }}" alt="">
+     <div class="w-full min-h-screen flex justify-center items-center flex-row-reverse">
+        <div class="hidden md:flex md:w-6/12 md:h-screen items-center justify-center overflow-hidden">
+        @if(!empty($setting['signUpImage']))
+            <img class="hidden md:block w-full h-full max-h-screen object-contain object-center" src="{{ asset('storage/'.$setting['signUpImage']) }}" alt="تصویر صفحه ثبت نام">
+        @else
+            <img class="hidden md:block w-full h-full max-h-screen object-contain object-center" src="{{ asset('img/login.png') }}" alt="تصویر صفحه ثبت نام">
+        @endif
         </div>
      
         <!-- بخش فرم ثبت نام -->
         <div class="w-full bg-white flex justify-center md:px-5 mt-5 lg:w-1/2">
             <div class="flex flex-col items-center justify-center w-full animate-fadeIn">
-        
-                <h1 class="md:text-2xl font-bold text-gray-800 text-base">ثبت نام  </h1>
-                <p class="text-gray-500 text-sm mb-4">برای ایجاد حساب اطلاعات زیر را وارد کنید</p>
+
+
+                <h1 class="md:text-2xl font-bold text-gray-800 text-base"> {{$setting['signUpTitle'] ?? 'ثبت نام'}}  </h1>
+                <p class="text-gray-500 text-sm mb-4">{{$setting['SignUpSubTitle'] ?? 'خوش آمدید'}}</p>
                 
                 <div class="w-10/12 md:w-1/2 mx-auto flex flex-col">
                     <form action="{{ route('user.store') }}"
@@ -175,15 +180,7 @@
                                 <div class="h-5/6 overflow-y-auto px-5 py-3"
                                     style="scrollbar-width: thin; scrollbar-color: #8b5cf6 #ede9fe;">
                                     <p class="p-5 text-justify text-xs leading-loose lg:text-base text-gray-700">
-                                        لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از
-                                        طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که
-                                        لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود
-                                        ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده،
-                                        شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای
-                                        طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد،
-                                        در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط
-                                        سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی
-                                        سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.
+                                        {{$setting['rulesAndRegulations'] ?? 'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.'}}
                                     </p>
                                 </div>
                                 <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2">
@@ -238,11 +235,11 @@
             <div class="flex items-center gap-2">
                 <span class="text-sm">آکادمی فائوس</span>
             </div>
-            <a href="tel:09147794595" class="text-sm hover:underline flex items-center gap-1">
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['SignUpPhoneNumber'] ?? '09147794595') }}" class="text-sm hover:underline flex items-center gap-1">
                 <svg class="w-4 h-4" fill="none" stroke="#1E3F34" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
                 </svg>
-                <b>09147794595</b>
+                <b>{{ $setting['SignUpPhoneNumber'] ?? '09147794595' }}</b>
             </a>
         </div>
     </footer>
@@ -251,13 +248,13 @@
 
     <!-- فوتر دسکتاپ -->
     <div class="hidden md:block fixed bottom-4 left-4">
-        <a href="tel:09147794595" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-shadow border border-purple-100">
+        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['SignUpPhoneNumber'] ?? '09147794595') }}" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-shadow border border-purple-100">
             <div class="w-8 h-8 bg-[#1E3F34]/10 rounded-full flex items-center justify-center">
                 <svg class="w-4 h-4 text-[#1E3F34]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
                 </svg>
             </div>
-            <span class="text-gray-700 font-medium">09147794595</span>
+            <span class="text-gray-700 font-medium">{{ $setting['SignUpPhoneNumber'] ?? '09147794595' }}</span>
         </a>
     </div>
     <a href="https://shahrpashm.com" class="absolute top-5 right-5 flex items-center gap-2 bg-[#1E3F34]/10 hover:bg-[#1E3F34]/30 text-[#1E3F34]/90 hover:text-[#1E3F34] px-4 py-2.5 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md border border-[#1E3F34]/60 backdrop-blur-sm font-medium text-sm group">
