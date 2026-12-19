@@ -86,7 +86,7 @@
                     </div>
                 </section>
 
-                @if(isset($brands) && $brands->isNotEmpty())
+                {{-- @if(isset($brands) && $brands->isNotEmpty())
                     <section class="p-[18px] border-b border-[#e4e4e7]">
                         <div class="font-bold text-sm mb-[15px]">برند</div>
                         <div id="brandList" class="w-full max-h-[220px] overflow-y-auto">
@@ -102,7 +102,7 @@
                             @endforeach
                         </div>
                     </section>
-                @endif
+                @endif --}}
 
                 <section class="p-[18px] border-b border-[#e4e4e7]">
                     <div class="font-bold text-sm mb-[15px]">محدوده قیمت</div>
