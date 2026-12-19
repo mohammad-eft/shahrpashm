@@ -1259,15 +1259,17 @@
             }
 
         }
-        modal.addEventListener("mouseenter", () => {
-            pauseStory()
-        });
-        modal.addEventListener("mouseleave", () => {
-            resumeStory();
-        });
+        if(modal !== null){
+            modal.addEventListener("mouseenter", () => {
+                pauseStory()
+            });
+            modal.addEventListener("mouseleave", () => {
+                resumeStory();
+            });
+        }
 
         document.addEventListener("keydown", (e) => {
-            if (!modal.classList.contains("active")) return;
+            if (modal !== null && !modal.classList.contains("active")) return;
 
             if (e.key === "ArrowRight") prevStory(id_main_story);
             if (e.key === "ArrowLeft") nextStory(id_main_story);

@@ -351,14 +351,14 @@ class UserController extends Controller
         return to_route('user.list');
     }
 
-    public function dashboard()
-    {
-        $user = Auth::user();
-        $partner = partnerRequests::where('user_id', $user->id)->where('status', 1)->get();
-        $partnerCount = $partner->count();
-        $setting = homeSetting::document();
-        return view('admin.users.dashboard', ['user' => $user, 'partnerCount' => $partnerCount, 'setting'=>$setting]);
-    }
+    // public function dashboard()
+    // {
+    //     $user = Auth::user();
+    //     $partner = partnerRequests::where('user_id', $user->id)->where('status', 1)->get();
+    //     $partnerCount = $partner->count();
+    //     $setting = homeSetting::document();
+    //     return view('admin.users.dashboard', ['user' => $user, 'partnerCount' => $partnerCount, 'setting'=>$setting]);
+    // }
 
     public function sendCode(Request $request){
         $phoneNumber = $request->get('phoneNumber');
