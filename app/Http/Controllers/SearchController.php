@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\classes\homeSetting;
 use App\Models\category;
+use App\Models\pack;
 use App\Models\product;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -151,12 +152,72 @@ class SearchController extends Controller
         }
     }
 
+    // public function page(Request $request)
+    // {
+    //     $title = $request->input('title');
+    //     $categoryId = $request->input('categoryId');
+
+    //     $query = product::with(['media', 'categories']);
+    //     $packQuery = pack::with('gallery');
+
+    //     if (!empty($categoryId)) {
+    //         $query->whereHas('categories', function ($q) use ($categoryId) {
+    //             $q->where('categories.id', $categoryId);
+    //         });
+
+    //         $cat = category::find($categoryId);
+    //         $title = $cat?->title ?? $title;
+    //     }
+
+    //     if (!empty($title)) {
+    //         $query->where(function ($q) use ($title) {
+    //             $q->where('title', 'like', '%' . $title . '%')
+    //                 ->orWhere('summary', 'like', '%' . $title . '%')
+    //                 ->orWhere('description', 'like', '%' . $title . '%');
+    //         });
+    //     }
+
+    //     // برای صفحه اول نیز فقط ۱۲ محصول آماده و نمایش داده می‌شود.
+    //     $allProducts = $query->orderBy('created_at', 'desc')->get();
+    //     foreach ($allProducts as $product) {
+    //         $this->prepareProductForSearch($product);
+    //     }
+
+    //     $perPage = 12;
+    //     $currentPage = max(1, (int) ($filters['page'] ?? $request->input('page', 1)));
+    //     $products = new LengthAwarePaginator(
+    //         $allProducts->forPage($currentPage, $perPage)->values(),
+    //         $allProducts->count(),
+    //         $perPage,
+    //         $currentPage,
+    //         [
+    //             'path' => LengthAwarePaginator::resolveCurrentPath(),
+    //             'pageName' => 'page',
+    //             'query' => $request->query(),
+    //         ]
+    //     );
+
+    //     $categories = category::whereNot('title', 'بدون دسته بندی')->get();
+    //     // داده‌های برند برای نمایش فیلتر برند در صفحه جستجو
+    //     $brands = DB::table('brands')->select('id', 'title')->orderBy('title')->get();
+    //     $setting = homeSetting::document();
+    //     return view('search', [
+    //         'products' => $products,
+    //         'categories' => $categories,
+    //         'brands' => $brands,
+    //         'title' => $title,
+    //         'setting' => $setting,
+    //     ]);
+    // }
+
+    
     public function page(Request $request)
     {
         $title = $request->input('title');
         $categoryId = $request->input('categoryId');
 
         $query = product::with(['media', 'categories']);
+        $packQuery = pack::with('gallery');
 
         if (!empty($categoryId)) {
             $query->whereHas('categories', function ($q) use ($categoryId) {
@@ -168,24 +229,49 @@ class SearchController extends Controller
         }
 
         if (!empty($title)) {
+
             $query->where(function ($q) use ($title) {
+                $q->where('title', 'like', '%' . $title . '%')
+                    ->orWhere('summary', 'like', '%' . $title . '%')
+                    ->orWhere('description', 'like', '%' . $title . '%');
+            });
+
+            $packQuery->where(function ($q) use ($title) {
                 $q->where('title', 'like', '%' . $title . '%')
                     ->orWhere('summary', 'like', '%' . $title . '%')
                     ->orWhere('description', 'like', '%' . $title . '%');
             });
         }
 
-        // برای صفحه اول نیز فقط ۱۲ محصول آماده و نمایش داده می‌شود.
+        // دریافت محصولات
         $allProducts = $query->orderBy('created_at', 'desc')->get();
+
         foreach ($allProducts as $product) {
             $this->prepareProductForSearch($product);
+            $product->type = 'product';
         }
 
+        // دریافت پک‌ها
+        $allPacks = $packQuery->orderBy('created_at', 'desc')->get();
+
+        foreach ($allPacks as $pack) {
+            $pack->type = 'pack';
+        }
+
+        // ترکیب محصولات و پک‌ها در یک آرایه
+        $allItems = $allProducts
+            ->concat($allPacks)
+            ->sortByDesc('created_at')
+            ->values();
+
+        // صفحه‌بندی مشترک
         $perPage = 12;
-        $currentPage = max(1, (int) ($filters['page'] ?? $request->input('page', 1)));
+
+        $currentPage = max(1, (int) $request->input('page', 1));
+
         $products = new LengthAwarePaginator(
-            $allProducts->forPage($currentPage, $perPage)->values(),
-            $allProducts->count(),
+            $allItems->forPage($currentPage, $perPage)->values(),
+            $allItems->count(),
             $perPage,
             $currentPage,
             [
@@ -196,8 +282,12 @@ class SearchController extends Controller
         );
 
         $categories = category::whereNot('title', 'بدون دسته بندی')->get();
-        // داده‌های برند برای نمایش فیلتر برند در صفحه جستجو
-        $brands = DB::table('brands')->select('id', 'title')->orderBy('title')->get();
+
+        $brands = DB::table('brands')
+            ->select('id', 'title')
+            ->orderBy('title')
+            ->get();
+
         $setting = homeSetting::document();
 
         return view('search', [
@@ -208,6 +298,7 @@ class SearchController extends Controller
             'setting' => $setting,
         ]);
     }
+
 
     /**
      * اگر محصول ویژگی متغیر دارد، قیمت و موجودی را از ویژگی پیش‌فرض (برگِ مسیر پیش‌فرض) می‌گیرد.
