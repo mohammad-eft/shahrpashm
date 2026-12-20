@@ -99,7 +99,7 @@ class SearchController extends Controller
 
 
         // 2. دریافت مقادیر فیلترها
-        $exists = $filters['exists'] ?? 1;
+        $exists = (int) ($filters['exists'] ?? 0);
         $hasDescount = $filters['hasDescount'] ?? 0;
 
         $fromPrice = $filters['fromPrice'] ?? 0;
@@ -184,42 +184,63 @@ class SearchController extends Controller
 
 
         // 6. مرتب‌سازی پک‌ها
+        // if (!in_array($sortBy, ['created_at', 'updated_at', 'primary_price', 'title'])) {
+        //     $sortBy = 'created_at';
+        // }
+
+        // if ($sortBy == 'primary_price') {
+
+        //     $filteredPacks = $filteredPacks->sortBy(function ($pack) {
+
+        //         if ($pack->third_price !== null && $pack->third_price !== '') {
+        //             return $pack->third_price;
+        //         }
+
+        //         if (!empty($pack->secondary_price)) {
+        //             return $pack->secondary_price;
+        //         }
+
+        //         return $pack->primary_price;
+
+        //     }, SORT_REGULAR, $sortType == 'desc');
+
+        // } else {
+
+        //     $filteredPacks = $filteredPacks->sortBy(
+        //         $sortBy,
+        //         SORT_REGULAR,
+        //         $sortType == 'desc'
+        //     );
+
+        // }
         if (!in_array($sortBy, ['created_at', 'updated_at', 'primary_price', 'title'])) {
             $sortBy = 'created_at';
         }
 
-        if ($sortBy == 'primary_price') {
+        $allItems = $products->concat($filteredPacks);
 
-            $filteredPacks = $filteredPacks->sortBy(function ($pack) {
-
-                if ($pack->third_price !== null && $pack->third_price !== '') {
-                    return $pack->third_price;
+        $allItems = $allItems->sortBy(function ($item) use ($sortBy) {
+            if ($sortBy == 'primary_price') {
+                if ($item->third_price !== null && $item->third_price !== '') {
+                    return (float) $item->third_price;
                 }
-
-                if (!empty($pack->secondary_price)) {
-                    return $pack->secondary_price;
+                if (!empty($item->secondary_price)) {
+                    return (float) $item->secondary_price;
                 }
+                return (float) $item->primary_price;
+            }
 
-                return $pack->primary_price;
+            return $item->{$sortBy};
+        }, SORT_REGULAR, $sortType == 'desc')->values();
 
-            }, SORT_REGULAR, $sortType == 'desc');
-
-        } else {
-
-            $filteredPacks = $filteredPacks->sortBy(
-                $sortBy,
-                SORT_REGULAR,
-                $sortType == 'desc'
-            );
-
-        }
+        return $allItems;
 
 
         // 7. ترکیب محصولات و پک‌ها
         // ابتدا محصولات و سپس پک‌ها
-        $allItems = $products->concat($filteredPacks)->values();
+        // $allItems = $products->concat($filteredPacks)->values();
 
-        return $allItems;
+        // return $allItems;
     }
 
 
@@ -231,7 +252,7 @@ class SearchController extends Controller
     {
         $categoryIds = $filters['category'] ?? [];
         $brand = $filters['brand'] ?? [];
-        $exists = (int) ($filters['exists'] ?? 1);
+        $exists = (int) ($filters['exists'] ?? 0);
         $hasDescount = (int) ($filters['hasDescount'] ?? 0);
         $fromPrice = $filters['fromPrice'] ?? 0;
         $toPrice = $filters['toPrice'] ?? null;
@@ -473,96 +494,137 @@ class SearchController extends Controller
             ->all();
     }
 
-       public function page(Request $request)
-    {
-        $title = $request->input('title');
-        $categoryId = $request->input('categoryId');
+    // public function page(Request $request)
+    // {
+    //     $title = $request->input('title');
+    //     $categoryId = $request->input('categoryId');
 
-        $query = product::with(['media', 'categories']);
-        $packQuery = pack::with('gallery');
+    //     $query = product::with(['media', 'categories']);
+    //     $packQuery = pack::with('gallery');
 
-        if (!empty($categoryId)) {
-            $query->whereHas('categories', function ($q) use ($categoryId) {
-                $q->where('categories.id', $categoryId);
-            });
+    //     if (!empty($categoryId)) {
+    //         $query->whereHas('categories', function ($q) use ($categoryId) {
+    //             $q->where('categories.id', $categoryId);
+    //         });
 
-            $cat = category::find($categoryId);
-            $title = $cat?->title ?? $title;
-        }
+    //         $cat = category::find($categoryId);
+    //         $title = $cat?->title ?? $title;
+    //     }
 
-        if (!empty($title)) {
+    //     if (!empty($title)) {
 
-            $query->where(function ($q) use ($title) {
-                $q->where('title', 'like', '%' . $title . '%')
-                    ->orWhere('summary', 'like', '%' . $title . '%')
-                    ->orWhere('description', 'like', '%' . $title . '%');
-            });
+    //         $query->where(function ($q) use ($title) {
+    //             $q->where('title', 'like', '%' . $title . '%')
+    //                 ->orWhere('summary', 'like', '%' . $title . '%')
+    //                 ->orWhere('description', 'like', '%' . $title . '%');
+    //         });
 
-            $packQuery->where(function ($q) use ($title) {
-                $q->where('title', 'like', '%' . $title . '%')
-                    ->orWhere('summary', 'like', '%' . $title . '%')
-                    ->orWhere('description', 'like', '%' . $title . '%');
-            });
-        }
+    //         $packQuery->where(function ($q) use ($title) {
+    //             $q->where('title', 'like', '%' . $title . '%')
+    //                 ->orWhere('summary', 'like', '%' . $title . '%')
+    //                 ->orWhere('description', 'like', '%' . $title . '%');
+    //         });
+    //     }
 
-        // دریافت محصولات
-        $allProducts = $query->orderBy('created_at', 'desc')->get();
+    //     // دریافت محصولات
+    //     $allProducts = $query->orderBy('created_at', 'desc')->get();
 
-        foreach ($allProducts as $product) {
-            $this->prepareProductForSearch($product);
-            $product->type = 'product';
-        }
+    //     foreach ($allProducts as $product) {
+    //         $this->prepareProductForSearch($product);
+    //         $product->type = 'product';
+    //     }
 
-        // دریافت پک‌ها
-        $allPacks = $packQuery->orderBy('created_at', 'desc')->get();
+    //     // دریافت پک‌ها
+    //     $allPacks = $packQuery->orderBy('created_at', 'desc')->get();
 
-        foreach ($allPacks as $pack) {
-            $pack->type = 'pack';
-        }
+    //     foreach ($allPacks as $pack) {
+    //         $pack->type = 'pack';
+    //     }
 
-        // ترکیب محصولات و پک‌ها در یک آرایه
-        // $allItems = $allProducts
-        //     ->concat($allPacks)
-        //     ->sortByDesc('created_at')
-        //     ->values();
+    //     // ترکیب محصولات و پک‌ها در یک آرایه
+    //     // $allItems = $allProducts
+    //     //     ->concat($allPacks)
+    //     //     ->sortByDesc('created_at')
+    //     //     ->values();
 
-        // ترکیب محصولات و پک‌ها؛ ابتدا محصولات، سپس پک‌ها
-        $allItems = $allProducts
-            ->concat($allPacks)
-            ->values();
+    //     // ترکیب محصولات و پک‌ها؛ ابتدا محصولات، سپس پک‌ها
+    //     $allItems = $allProducts
+    //         ->concat($allPacks)
+    //         ->values();
 
-        // صفحه‌بندی مشترک
-        $perPage = 12;
+    //     // صفحه‌بندی مشترک
+    //     $perPage = 12;
 
-        $currentPage = max(1, (int) $request->input('page', 1));
+    //     $currentPage = max(1, (int) $request->input('page', 1));
 
-        $products = new LengthAwarePaginator(
-            $allItems->forPage($currentPage, $perPage)->values(),
-            $allItems->count(),
-            $perPage,
-            $currentPage,
-            [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
-                'pageName' => 'page',
-                'query' => $request->query(),
-            ]
-        );
+    //     $products = new LengthAwarePaginator(
+    //         $allItems->forPage($currentPage, $perPage)->values(),
+    //         $allItems->count(),
+    //         $perPage,
+    //         $currentPage,
+    //         [
+    //             'path' => LengthAwarePaginator::resolveCurrentPath(),
+    //             'pageName' => 'page',
+    //             'query' => $request->query(),
+    //         ]
+    //     );
 
-        $categories = category::whereNot('title', 'بدون دسته بندی')->get();
+    //     $categories = category::whereNot('title', 'بدون دسته بندی')->get();
 
-        $brands = DB::table('brands')
-            ->select('id', 'title')
-            ->orderBy('title')
-            ->get();
+    //     $brands = DB::table('brands')
+    //         ->select('id', 'title')
+    //         ->orderBy('title')
+    //         ->get();
 
-        $setting = homeSetting::document();
+    //     $setting = homeSetting::document();
 
-        return view('search', [
-            'products' => $products,
-            'categories' => $categories,
-            'brands' => $brands,
-            'title' => $title,
-            'setting' => $setting,
-        ]);
+    //     return view('search', [
+    //         'products' => $products,
+    //         'categories' => $categories,
+    //         'brands' => $brands,
+    //         'title' => $title,
+    //         'setting' => $setting,
+    //     ]);
+    // }
+    public function page(Request $request)
+{
+    $title = $request->input('title');
+    $categoryId = $request->input('categoryId');
+
+    $filters = [
+        'keyword'  => $title,
+        'category' => !empty($categoryId) ? [$categoryId] : [],
+        'exists'   => 0,
+        'sortBy'   => 'created_at',
+        'sortType' => 'desc',
+    ];
+
+    if (!empty($categoryId)) {
+        $cat = category::find($categoryId);
+        $title = $cat?->title ?? $title;
     }
+
+    $allItems = $this->getFilteredItems($filters);
+
+    $perPage = 12;
+    $currentPage = max(1, (int) $request->input('page', 1));
+
+    $products = new LengthAwarePaginator(
+        $allItems->forPage($currentPage, $perPage)->values(),
+        $allItems->count(),
+        $perPage,
+        $currentPage,
+        [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+            'pageName' => 'page',
+            'query' => $request->query(),
+        ]
+    );
+
+    $categories = category::whereNot('title', 'بدون دسته بندی')->get();
+    $brands = DB::table('brands')->select('id', 'title')->orderBy('title')->get();
+    $setting = homeSetting::document();
+
+    return view('search', compact('products', 'categories', 'brands', 'title', 'setting'));
+}
 }

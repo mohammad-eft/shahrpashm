@@ -165,6 +165,7 @@
                         
                         @foreach ($products as $product)
                             @php
+                                $stock = $product->type == 'pack' ? (int) $product->quantity : (int) $product->count;
                                 $primaryPrice = $product->display_price ?? $product->primary_price;
                                 $secondaryPrice = $product->display_secondary_price ?? $product->secondary_price;
                                 $thirdPrice = (float) ($product->display_third_price ?: $product->third_price ?: 0);
@@ -178,7 +179,7 @@
                                     $productPercent = round((($primaryPrice - $secondaryPrice) / $primaryPrice) * 100);
                                 }
                             @endphp
-                            <a href="{{ route('product.show', [$product->id]) }}"
+                            <a @if($product->type == 'product') href="{{ route('product.show', [$product->id]) }}" @else href="{{ route('pack.single', $product->id) }}" @endif
                             class="group relative min-w-0 bg-white p-[17px] border-l border-b border-[#e4e4e7] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_22px_rgba(0,0,0,.08)]">
                                 @if ($productPercent > 0)
                                     <span
@@ -207,7 +208,7 @@
                                         </span>
                                     </div>
                                 @endif
-                                @if ($product->count > 0)
+                                @if ($stock > 0)
                                     <div class="mt-2.5 text-[10px] text-[#16a34a]">● موجود در انبار</div>
                                 @else
                                     <div class="mt-2.5 text-[10px] text-[#a31616]">● ناموجود</div>

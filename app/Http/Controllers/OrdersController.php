@@ -180,7 +180,6 @@ class OrdersController extends Controller
      */
     public function store(Request $request)
     {
-        dd($request->all());
         $request->validate([
             'name' => ['required', 'string', 'max:191'],
             'family' => ['required', 'string', 'max:191'],
