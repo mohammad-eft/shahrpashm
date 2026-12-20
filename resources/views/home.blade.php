@@ -160,29 +160,29 @@
 
     <main class="w-full overflow-x-clip text-[#263C32]">
 
-        <section class="relative isolate h-[calc(100vh-300px)] lg:h-[calc(100vh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
+        <section class="relative isolate h-[calc(100svh-80px)] min-h-[550px] lg:min-h-0  bg-[#eae2d5]">
 
             <!-- Background Image -->
             <div class="absolute inset-0 -z-20">
-                <img src="{{ asset('storage/' . ($setting['heroBanner'] ?? 'default.png')) }}" alt="محصولات پشمی شهر پشم"
-                    class="h-[calc(100vh-280px)] h-[calc(100vh-80px)] lg:h-full w-full bg-contain bg-no-repeat bg-bottom ">
+                <img src="{{ asset('storage/' . $setting['heroBanner']) }}" alt="محصولات پشمی شهر پشم"
+                    class="h-full w-full bg-contain bg-no-repeat bg-bottom hidden md:flex">
             </div>
-            
-            {{-- <div class="absolute inset-0 -z-20">
-                <img src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
+            <div class="absolute inset-0 -z-20">
+                <img {{-- src="hero_mobile.png" --}} src="{{ asset('img/hero_mobile.png') }}" alt="محصولات پشمی شهر پشم"
                     class="h-full w-full bg-contain bg-no-repeat bg-bottom flex md:hidden">
-            </div> --}}
+            </div>
 
             <!-- Gradient Overlay -->
             <div class="absolute inset-0 -z-10 bg-gradient-to-l from-[#f8f1e7] via-[#f8f1e7]/50 via-5% to-transparent">
             </div>
 
             <!-- Decorative Elements -->
-            <!-- <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div> -->
-            <!-- <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div> -->
+            <div class="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-[#d7b993]/20 blur-3xl"></div>
+            <div class="absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-[#d8c5a9]/30 blur-3xl"></div>
 
             <!-- Content -->
-            <div class="grid min-h-[600px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
+            <div
+                class="grid min-h-[650px] max-w-[1600px] grid-cols-1 justify-items-center lg:justify-items-start items-center px-6 py-20 lg:min-h-[730px] lg:grid-cols-2 lg:px-16">
 
 
                 <!-- Text Content -->
