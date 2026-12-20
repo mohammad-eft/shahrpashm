@@ -91,7 +91,7 @@
                             class="flex items-center gap-2.5 w-full py-1
                             @if (Route::is('favoriteProduct.list')) text-[#FF0000] @endif">
                             <svg
-                                class="favorite-icon size-5 fill-red-500 stroke-white"
+                                class="favorite-icon size-5 stroke-white"
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -697,7 +697,7 @@ story_media_list -->
                             class="flex items-center gap-2.5 w-full py-1
                             @if (Route::is('favoriteProduct.list')) text-[#FF0000] @endif">
                             <svg
-                                class="favorite-icon size-5 fill-red-500 stroke-white"
+                                class="favorite-icon size-5 stroke-white"
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
