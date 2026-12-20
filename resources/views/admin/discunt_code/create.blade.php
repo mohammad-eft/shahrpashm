@@ -1,5 +1,6 @@
 @extends('admin.app.dashboard')
 @section('content')
+@section('title', 'شهر پشم | ایجاد کد تخفبف')
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
 <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>

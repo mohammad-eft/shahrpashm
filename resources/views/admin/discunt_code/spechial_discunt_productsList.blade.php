@@ -1,5 +1,5 @@
 @extends('admin.app.dashboard')
-@section('title', 'شهرپشم | لیست قیمت‌های ویژه')
+@section('title', 'شهرپشم | لیست تخفیفات ویژه')
 
 @section('content')
     {{-- پیام‌ها --}}
