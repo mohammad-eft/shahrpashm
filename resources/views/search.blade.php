@@ -164,11 +164,25 @@
                         class="grid grid-cols-2 min-[431px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 bg-white border border-[#e4e4e7] rounded-xl overflow-hidden">
                         
                         @foreach ($products as $product)
+                            @php
+                                $primaryPrice = $product->display_price ?? $product->primary_price;
+                                $secondaryPrice = $product->display_secondary_price ?? $product->secondary_price;
+                                $thirdPrice = (float) ($product->display_third_price ?: $product->third_price ?: 0);
+
+                                if ($thirdPrice > 0) {
+                                    $secondaryPrice = $thirdPrice;
+                                }
+
+                                $productPercent = $product->percent;
+                                if ($secondaryPrice && $primaryPrice > 0) {
+                                    $productPercent = round((($primaryPrice - $secondaryPrice) / $primaryPrice) * 100);
+                                }
+                            @endphp
                             <a href="{{ route('product.show', [$product->id]) }}"
                             class="group relative min-w-0 bg-white p-[17px] border-l border-b border-[#e4e4e7] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_22px_rgba(0,0,0,.08)]">
-                                @if ($product->percent)
+                                @if ($productPercent > 0)
                                     <span
-                                            class="absolute top-[25px] right-[25px] z-10 bg-[#ef394e] text-white rounded-[5px] text-[10px] px-[7px] py-1 in-fa">{{ $product->percent }} %</span>
+                                            class="absolute top-[25px] right-[25px] z-10 bg-[#ef394e] text-white rounded-[5px] text-[10px] px-[7px] py-1 in-fa">{{ $productPercent }} %</span>
                                 @endif
                                 {{-- <button
                                     class="absolute top-[22px] left-5 z-10 border-0 bg-white text-xl text-[#aaa]">♡</button> --}}
@@ -177,17 +191,17 @@
                                     class="w-full aspect-square object-contain rounded-lg bg-[#f8f8f8] block mb-3.5">
                                 <h3 class="m-0 mb-2.5 text-[13px] leading-[1.9] h-[50px] overflow-hidden">{{ $product->title }}</h3>
 
-                                @if ($product->secondary_price)
+                                @if ($secondaryPrice)
                                     <div class="flex items-center justify-between gap-2">
-                                        <strong class="text-[15px] in-fa">{{ number_format($product->secondary_price) }}</strong>
+                                        <strong class="text-[15px] in-fa">{{ number_format($secondaryPrice) }}</strong>
                                         <span
                                                 class="text-[10px] text-[#71717a]">تومان
                                         </span>
                                     </div>
-                                    <div class="line-through text-[#a1a1aa] text-[10px] in-fa">{{ number_format($product->primary_price) }} تومان</div>
+                                    <div class="line-through text-[#a1a1aa] text-[10px] in-fa">{{ number_format($primaryPrice) }} تومان</div>
                                 @else
                                     <div class="flex items-center justify-between gap-2">
-                                        <strong class="text-[15px] in-fa">{{ number_format($product->primary_price) }}</strong>
+                                        <strong class="text-[15px] in-fa">{{ number_format($primaryPrice) }}</strong>
                                         <span
                                                 class="text-[10px] text-[#71717a]">تومان
                                         </span>

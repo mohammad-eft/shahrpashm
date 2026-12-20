@@ -2,6 +2,44 @@
 @section('title', 'شهرپشم | لیست سفارشات من')
 @section('content')
 
+    @php
+        // محاسبه مبلغ سفارش برای لیست: قیمت ثبت‌شده هنگام سفارش (قیمت ویژه third_price در صورت وجود) + هزینه ارسال
+        // اگر ارسال رایگان باشد (یا shipping_cost صفر باشد) چیزی اضافه نمی‌شود.
+        $calcOrderTotal = function ($order) {
+            $itemsTotal = $order->carts->sum(function ($cart) {
+                $qty  = (int) ($cart->quantity ?? 0);
+                $line = (float) ($cart->line_total ?? 0);
+
+                // مبلغ ثبت‌شده در زمان سفارش (اسنپ‌شات) اولویت دارد
+                if ($line > 0) {
+                    return $line;
+                }
+
+                $unit = (float) ($cart->unit_price ?? 0);
+
+                if ($unit <= 0) {
+                    $unit = (float) (
+                        $cart->pack
+                            ? ($cart->pack->third_price ?: $cart->pack->secondary_price ?: $cart->pack->primary_price)
+                            : ($cart->featureValue?->third_price
+                                ?: $cart->featureValue?->special_price
+                                ?: $cart->featureValue?->original_price
+                                ?: $cart->product?->third_price
+                                ?: $cart->product?->secondary_price
+                                ?: $cart->product?->primary_price)
+                    );
+                }
+
+                return $unit * $qty;
+            });
+
+            $isFreeShipping = (bool) ($order->is_free_shipping ?? false) || (bool) ($order->free_shipping ?? false);
+            $shipping = $isFreeShipping ? 0 : max((float) ($order->shipping_cost ?? 0), 0);
+
+            return $itemsTotal + $shipping;
+        };
+    @endphp
+
     <style>
         .shadow_box {
             box-shadow: 0px 0px 1px 1px #ebebeb;
@@ -232,29 +270,7 @@
                         @if ((int) ($order->state_id ?? $order->state?->id ?? 0) !== 6)
                         @php
                             $i++;
-                            $orderTotal = $order->carts->sum(function ($cart) {
-                                $qty  = (int) ($cart->quantity ?? 0);
-                                $line = (float) ($cart->line_total ?? 0);
-
-                                if ($line > 0) {
-                                    return $line;
-                                }
-
-                                $unit = (float) ($cart->unit_price ?? 0);
-
-                                if ($unit <= 0) {
-                                    $unit = (float) (
-                                        $cart->pack
-                                            ? ($cart->pack->secondary_price ?: $cart->pack->primary_price)
-                                            : ($cart->featureValue?->special_price
-                                                ?: $cart->featureValue?->original_price
-                                                ?: $cart->product?->secondary_price
-                                                ?: $cart->product?->primary_price)
-                                    );
-                                }
-
-                                return $unit * $qty;
-                            });
+                            $orderTotal = $calcOrderTotal($order);
                         @endphp
                         <tr class="hover:bg-gray-50 orders" data-order-id="{{ $order->id }}">
                             <td class="px-4 py-3 font-medium whitespace-nowrap">{{ $i }}</td>
@@ -307,29 +323,7 @@
                     @if ((int) ($order->state_id ?? $order->state?->id ?? 0) !== 6)
                     @php
                         $i++;
-                        $orderTotal = $order->carts->sum(function ($cart) {
-                            $qty  = (int) ($cart->quantity ?? 0);
-                            $line = (float) ($cart->line_total ?? 0);
-
-                            if ($line > 0) {
-                                return $line;
-                            }
-
-                            $unit = (float) ($cart->unit_price ?? 0);
-
-                            if ($unit <= 0) {
-                                $unit = (float) (
-                                    $cart->pack
-                                        ? ($cart->pack->secondary_price ?: $cart->pack->primary_price)
-                                        : ($cart->featureValue?->special_price
-                                            ?: $cart->featureValue?->original_price
-                                            ?: $cart->product?->secondary_price
-                                            ?: $cart->product?->primary_price)
-                                );
-                            }
-
-                            return $unit * $qty;
-                        });
+                        $orderTotal = $calcOrderTotal($order);
                     @endphp
 
                     <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3 orders"
@@ -824,6 +818,15 @@
             return Number(num).toLocaleString('fa-IR')
         }
 
+        // اولین عدد مثبت از بین مقادیر (برای انتخاب قیمت ویژه third_price قبل از قیمت‌های دیگر)
+        function firstPositive(...values) {
+            for (const v of values) {
+                const n = Number(String(v ?? '').replace(/[,٬]/g, ''));
+                if (Number.isFinite(n) && n > 0) return n;
+            }
+            return 0;
+        }
+
         function showInvoice(el, orderId) {
 
             invoice.classList.remove('invisible', 'opacity-0');
@@ -943,20 +946,31 @@
 
                             } else if (item.pack) {
 
-                                unitPrice = normalizePrice(item.pack.primary_price);
+                                unitPrice = firstPositive(
+                                    item.pack.third_price,
+                                    item.pack.secondary_price,
+                                    item.pack.primary_price
+                                );
 
                             } else if (item.feature_value) {
 
-                                unitPrice = normalizePrice(
-                                    item.feature_value.special_price ??
-                                    item.feature_value.price ??
-                                    item.feature_value.original_price ??
+                                unitPrice = firstPositive(
+                                    item.feature_value.third_price,
+                                    item.feature_value.special_price,
+                                    item.feature_value.price,
+                                    item.feature_value.original_price,
+                                    item.product?.third_price,
+                                    item.product?.secondary_price,
                                     item.product?.primary_price
                                 );
 
                             } else {
 
-                                unitPrice = normalizePrice(item.product?.primary_price);
+                                unitPrice = firstPositive(
+                                    item.product?.third_price,
+                                    item.product?.secondary_price,
+                                    item.product?.primary_price
+                                );
                             }
 
                             // محاسبه مبلغ کل
@@ -1113,11 +1127,18 @@
                         const title = cart.snapshot_title || (isPack ? (pack.title || pack.name) :
                             product?.title) || 'محصول';
                         const quantity = Number(cart.quantity || 0);
-                        const unitPrice = Number(cart.unit_price ?? (isPack ?
-                            (pack?.secondary_price || pack?.primary_price) :
-                            (cart.feature_value?.special_price ?? cart.feature_value
-                                ?.original_price ?? product?.secondary_price ?? product
-                                ?.primary_price)) ?? 0);
+                        const unitPrice = (cart.unit_price !== null && cart.unit_price !== undefined && Number(cart.unit_price) > 0)
+                            ? Number(cart.unit_price)
+                            : (isPack
+                                ? firstPositive(pack?.third_price, pack?.secondary_price, pack?.primary_price)
+                                : firstPositive(
+                                    cart.feature_value?.third_price,
+                                    cart.feature_value?.special_price,
+                                    cart.feature_value?.original_price,
+                                    product?.third_price,
+                                    product?.secondary_price,
+                                    product?.primary_price
+                                ));
                         const lineTotal = Number(cart.line_total ?? (unitPrice * quantity));
                         calculatedTotal += lineTotal;
 
@@ -1194,6 +1215,24 @@
                     totalBox.innerHTML =
                         `<span class="text-gray-600">جمع اقلام سفارش</span><strong class="text-(--primary-text-color)">${money(calculatedTotal)}</strong>`;
                     itemList.appendChild(totalBox);
+
+                    // هزینه ارسال (فقط اگر رایگان نباشد اضافه می‌شود)
+                    const orderShipping = (order.is_free_shipping || order.free_shipping)
+                        ? 0
+                        : Math.max(Number(order.shipping_cost || 0), 0);
+                    if (orderShipping > 0) {
+                        const shippingBox = document.createElement('div');
+                        shippingBox.className = 'flex items-center justify-between rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm';
+                        shippingBox.innerHTML =
+                            `<span class="text-gray-600">هزینه ارسال</span><strong class="text-(--primary-text-color)">${money(orderShipping)}</strong>`;
+                        itemList.appendChild(shippingBox);
+                    }
+
+                    const payableBox = document.createElement('div');
+                    payableBox.className = 'flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm';
+                    payableBox.innerHTML =
+                        `<span class="text-emerald-700 font-bold">مبلغ قابل پرداخت</span><strong class="text-emerald-700">${money(calculatedTotal + orderShipping)}</strong>`;
+                    itemList.appendChild(payableBox);
 
                     if (order.description) {
                         const description = document.createElement('div');

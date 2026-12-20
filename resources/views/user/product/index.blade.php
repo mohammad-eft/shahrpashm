@@ -148,6 +148,15 @@
 
                             $productPercent = $product->percent;
 
+                            // قیمت ویژه (third_price) برای محصول ساده، پک و محصول متغیر
+                            // اگر محصول متغیر باشد کنترلر می‌تواند display_third_price بدهد، در غیر این صورت third_price خود جدول استفاده می‌شود.
+                            $thirdPrice = (float) ($product->display_third_price ?: $product->third_price ?: 0);
+
+                            if ($thirdPrice > 0) {
+                                // قیمت ویژه جایگزین قیمت نمایشی می‌شود و روی قیمت اصلی خط می‌خورد
+                                $secondaryPrice = $thirdPrice;
+                            }
+
                             if ($secondaryPrice && $primaryPrice > 0) {
                                 $productPercent = round((($primaryPrice - $secondaryPrice) / $primaryPrice) * 100);
                             }

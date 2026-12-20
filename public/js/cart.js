@@ -218,7 +218,8 @@ function restoreProductAddButton(container) {
     const noPrice = containerHasNoPrice(container)
     const unavailable = outOfStock || noPrice
     const unavailableText = getPriceInquiryText()
-    const buttonText = noPrice ? unavailableText : (outOfStock ? 'ناموجود' : 'افزودن به سبد خرید')
+    // موجودی صفر هم مثل بدون قیمت، به جای «ناموجود» شماره‌ی استعلام را نشان می‌دهد
+    const buttonText = unavailable ? unavailableText : 'افزودن به سبد خرید'
 
     container.innerHTML = `
         <button type="button"
@@ -265,6 +266,26 @@ function getCartTotalWeight() {
         sum + Number(item.weight || 0) * Number(item.quantity || 0), 0)
 
     return productsWeight + packsWeight
+}
+
+// خط «تخفیف» خلاصه‌ی سفارش را با تغییر تعداد (بر اساس قیمت سوم/دوم/اصلی هر آیتم) به‌روز می‌کند
+function updateCartDiscount(item, difference) {
+    const el = document.getElementById('discountEl')
+    if (!el) return
+
+    const primary = Number(item.primary_price ?? item.original_price ?? 0)
+    const perUnit = Math.max(0, primary - getProductPrice(item))
+    const current = Number(el.dataset.discount || 0)
+    const next = Math.max(0, current + perUnit * difference)
+
+    el.dataset.discount = String(next)
+    el.innerText = next.toLocaleString('fa-IR') + ' تومان'
+
+    const block = el.closest('.discountBlock')
+    if (block) {
+        block.classList.toggle('hidden', next <= 0)
+        block.classList.toggle('flex', next > 0)
+    }
 }
 
 function addToCart(btn) {
@@ -323,7 +344,7 @@ function addToCart(btn) {
 
     // قیمت معتبر است ولی موجودی تمام شده
     if (selectedStock !== null && selectedStock < 1) {
-        setUnavailableButton(btn, 'ناموجود')
+        setUnavailableButton(btn, getPriceInquiryText())
         return
     }
     const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''
@@ -413,7 +434,7 @@ function addToCart(btn) {
                         primary_price: response.primary_price,
                         secondary_price: response.secondary_price,
                         third_price: response.third_price,
-                    has_third_price: hasThirdPrice(response),
+                        has_third_price: hasThirdPrice(response),
                         price: getProductPrice(response),
                         feature_value_id: response.feature_value_id || null,
                         cart_key: cartKey,
@@ -510,6 +531,7 @@ function setCount(btn) {
         totalPriceEl.innerText = newTotal.toLocaleString('fa-IR')
         totalPriceEl.dataset.price = newTotal
     }
+    updateCartDiscount(product, difference)
 
     updateBasketQuantity(difference)
 
@@ -640,7 +662,7 @@ function restorePackButton(container) {
     const outOfStock = hasStockData && stock < 1
     const noPrice = packContainerHasNoPrice(container)
     const unavailable = outOfStock || noPrice
-    const text = noPrice ? getPriceInquiryText() : (outOfStock ? 'ناموجود' : 'افزودن به سبد خرید')
+    const text = unavailable ? getPriceInquiryText() : 'افزودن به سبد خرید'
 
     container.innerHTML = `
         <button type="button"
@@ -776,6 +798,16 @@ function addPackToCart(btn) {
             try {
                 const packs = readCartPacks()
                 normalizePriceFields(response)
+
+                // قیمت‌هایی که روی کارت پک نمایش داده شده (از جمله third_price) همان‌هایی هستند که باید به سبد بروند
+                const ds = container.dataset
+                if (hasPriceValue(ds.originalPrice)) response.primary_price = Number(ds.originalPrice)
+                if (hasPriceValue(ds.specialPrice)) response.secondary_price = Number(ds.specialPrice)
+                if (hasPriceValue(ds.thirdPrice)) {
+                    response.third_price = Number(ds.thirdPrice)
+                    response.has_third_price = true
+                }
+
                 response.price = getPackPrice(response)
 
                 const existing = packs.find(pck => String(pck.id) === String(response.id))
@@ -881,6 +913,7 @@ function setPackCount(btn) {
         totalPriceEl.innerText = newTotal.toLocaleString('fa-IR')
         totalPriceEl.dataset.price = newTotal
     }
+    updateCartDiscount(pack, difference)
 
     updateBasketQuantity(difference)
 
@@ -972,8 +1005,8 @@ if (orderBasket) {
                                 </div>
                             </div>
                             <div class="text-left shrink-0">
-                                ${Number(prod.primary_price || 0) > 0 && (hasThirdPrice(prod) || Number(prod.secondary_price || 0) > 0)
-                                    ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(prod.primary_price).toLocaleString('fa-IR')}</p>` : ''}
+                                ${Number(prod.primary_price || 0) > 0 && getProductPrice(prod) < Number(prod.primary_price || 0) && !isInquiryItem(prod)
+                                ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(prod.primary_price).toLocaleString('fa-IR')}</p>` : ''}
                                 <p class="text-gray-600 text-sm sm:text-base in-fa price">${escapeCartHtml(getCartPriceLabel(prod))}</p>
                                 <p class="text-xs text-gray-400">${isFreeItem(prod) || isInquiryItem(prod) ? '' : 'تومان'}</p>
                             </div>
@@ -996,8 +1029,8 @@ if (orderBasket) {
                                 <div class="w-full addPackToCartBtn" data-pack-id="${escapeCartHtml(pack.id)}" data-count="${Number(pack.count || 0)}"></div>
                             </div>
                             <div class="text-left shrink-0">
-                                ${Number(pack.primary_price || 0) > 0 && (hasPackThirdPrice(pack) || Number(pack.secondary_price || 0) > 0)
-                                    ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(pack.primary_price).toLocaleString('fa-IR')}</p>` : ''}
+                                ${Number(pack.primary_price || 0) > 0 && getPackPrice(pack) < Number(pack.primary_price || 0) && !isInquiryItem(pack)
+                                ? `<p class="text-gray-400 text-xs line-through in-fa">${Number(pack.primary_price).toLocaleString('fa-IR')}</p>` : ''}
                                 <p class="text-gray-600 text-sm sm:text-base in-fa price">${escapeCartHtml(getCartPriceLabel(pack))}</p>
                                 <p class="text-xs text-gray-400">${isFreeItem(pack) || isInquiryItem(pack) ? '' : 'تومان'}</p>
                             </div>

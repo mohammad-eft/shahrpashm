@@ -188,29 +188,24 @@
 
                                 <td class="px-4 py-4">
                                     @php
-                                        $hasVariablePrice = !empty($product->product_features) && count($product->product_features) > 0;
                                         $listPrimaryPrice = $product->primary_price;
                                         $listSecondaryPrice = $product->secondary_price;
                                         $listThirdPrice = $product->third_price;
                                     @endphp
-                                    @if ($hasVariablePrice)
-                                        <span class="inline-flex rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-700">دارای قیمت ویژه</span>
-                                    @else
-                                        <div class="space-y-1 text-xs">
-                                            @if ($listPrimaryPrice !== null && $listPrimaryPrice !== '')
-                                                <div class="text-slate-500">اصلی: <span class="tabular-nums">{{ number_format((float) $listPrimaryPrice) }}</span> تومان</div>
-                                            @endif
-                                            @if ($listSecondaryPrice !== null && $listSecondaryPrice !== '')
-                                                <div class="text-slate-500">دوم: <span class="tabular-nums">{{ number_format((float) $listSecondaryPrice) }}</span> تومان</div>
-                                            @endif
-                                            @if ($listThirdPrice !== null && $listThirdPrice !== '')
-                                                <div class="font-bold text-emerald-700">ویژه: <span class="tabular-nums">{{ number_format((float) $listThirdPrice) }}</span> تومان</div>
-                                            @endif
-                                            @if (($listPrimaryPrice === null || $listPrimaryPrice === '') && ($listSecondaryPrice === null || $listSecondaryPrice === '') && ($listThirdPrice === null || $listThirdPrice === ''))
-                                                <span class="text-slate-400">استعلام قیمت</span>
-                                            @endif
-                                        </div>
-                                    @endif
+                                    <div class="space-y-1 text-xs">
+                                        @if ($listPrimaryPrice !== null && $listPrimaryPrice !== '')
+                                            <div class="text-slate-500">اصلی: <span class="tabular-nums">{{ number_format((float) $listPrimaryPrice) }}</span> تومان</div>
+                                        @endif
+                                        @if ($listSecondaryPrice !== null && $listSecondaryPrice !== '')
+                                            <div class="text-slate-500">تخفیف خورده: <span class="tabular-nums">{{ number_format((float) $listSecondaryPrice) }}</span> تومان</div>
+                                        @endif
+                                        @if ($listThirdPrice !== null && $listThirdPrice !== '')
+                                            <div class="text-slate-500">ویژه: <span class="tabular-nums">{{ number_format((float) $listThirdPrice) }}</span> تومان</div>
+                                        @endif
+                                        @if (($listPrimaryPrice === null || $listPrimaryPrice === '') && ($listSecondaryPrice === null || $listSecondaryPrice === '') && ($listThirdPrice === null || $listThirdPrice === ''))
+                                            <span class="text-slate-400">استعلام قیمت</span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td class="px-4 py-4">
@@ -1740,7 +1735,7 @@
                                 <div class="pf-card-head">
                                     <div>
                                         <h3 class="pf-card-title">قیمت‌گذاری</h3>
-                                        <p class="pf-card-desc">قیمت اصلی و قیمت تخفیف‌خورده را وارد کنید.</p>
+                                        <p class="pf-card-desc">قیمت اصلی و قیمت تخفیف خورده را وارد کنید.</p>
                                     </div><span class="pf-icon"><svg class="size-5" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -1757,24 +1752,12 @@
                                         <p class="pf-hint mt-2">
                                             برای محصولاتی که نیاز به استعلام قیمت دارند، این فیلد را خالی بگذارید.</p>
                                     </div>
-                                    <div><label for="secondary_price">قیمت ویژه</label><input type="number"
+                                    <div><label for="secondary_price">قیمت تخفیف خورده</label><input type="number"
                                             name="secondary_price" id="secondary_price" min="0" value=""
                                             placeholder="مبلغ به تومان">
                                         @error('secondary_price')
                                             <span class="pf-error">{{ $message }}</span>
                                         @enderror
-                                    </div>
-                                    <div class="rounded-xl border border-[#E9E2D9] bg-[#F8FAF9] p-4">
-                                        <label class="mb-2 block">قیمت ویژه</label>
-                                        <div class="flex flex-wrap items-center justify-between gap-3">
-                                            <span class="text-sm font-medium text-[#4C6B62]">مدیریت قیمت ویژه از بخش تخفیف محصولات انجام می‌شود.</span>
-                                            <a id="edit-special-price-link"
-                                                href="{{ route('discuntCode.add_discunt_to_products_editForm', ['product' => '__PRODUCT_ID__']) }}"
-                                                target="_self"
-                                                class="inline-flex items-center justify-center rounded-lg bg-[#4C6B62] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#344B43]">
-                                                ویرایش قیمت ویژه
-                                            </a>
-                                        </div>
                                     </div>
                                 </div>
                             </section>
@@ -1834,8 +1817,8 @@
                         min="1" value="1" required></div>
                 <div><label class="mb-2 block text-xs">قیمت اصلی</label><input type="number"
                         class="package-primary-price" min="0" placeholder="قیمت اصلی"></div>
-                <div><label class="mb-2 block text-xs">قیمت ویژه</label><input type="number"
-                        class="package-secondary-price" min="0" placeholder="قیمت ویژه"></div>
+                <div><label class="mb-2 block text-xs">قیمت تخفیف خورده</label><input type="number"
+                        class="package-secondary-price" min="0" placeholder="قیمت تخفیف خورده"></div>
             </div>
             <div class="package-attributes-section border-t border-[#E8E3DA] pt-4">
                 <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1983,15 +1966,15 @@
         });
     </script>
 
-    {{-- قیمت ویژه (تخفیف) هرگز نمی‌تواند از قیمت اصلی بیشتر شود: محصول ساده + هر ترکیب محصول متغیر --}}
+    {{-- قیمت تخفیف خورده نباید از قیمت اصلی بیشتر شود: محصول ساده + هر ترکیب محصول متغیر --}}
     <script>
         (function() {
-            const MESSAGE = 'قیمت ویژه نمی‌تواند از قیمت اصلی بیشتر باشد.';
+            const MESSAGE = 'قیمت تخفیف خورده نمی‌تواند از قیمت اصلی بیشتر باشد.';
             const NO_ORIGINAL = 'ابتدا قیمت اصلی را وارد کنید.';
             let syncing = false;
 
             const isNumberInput = el => el && el.tagName === 'INPUT' && el.type === 'number';
-            const isSpecial = el => isNumberInput(el) && (el.name === 'secondary_price' || el.name === 'third_price' || /\[(special_price|third_price)\]$/.test(el.name));
+            const isSpecial = el => isNumberInput(el) && (el.name === 'secondary_price' || /\[special_price\]$/.test(el.name));
             const isOriginal = el => isNumberInput(el) && (el.name === 'primary_price' || /\[original_price\]$/.test(el.name));
 
             function findInput(scope, name) {
@@ -2000,16 +1983,16 @@
 
             function getOriginal(special) {
                 const scope = special.form || document;
-                if (special.name === 'secondary_price' || special.name === 'third_price') return findInput(scope, 'primary_price');
+                if (special.name === 'secondary_price') return findInput(scope, 'primary_price');
 
-                return findInput(scope, special.name.replace(/\[(?:special_price|third_price)\]$/, '[original_price]'));
+                return findInput(scope, special.name.replace(/\[special_price\]$/, '[original_price]'));
             }
 
             function getSpecial(original) {
                 const scope = original.form || document;
-                if (original.name === 'primary_price') return findInput(scope, 'third_price') || findInput(scope, 'secondary_price');
+                if (original.name === 'primary_price') return findInput(scope, 'secondary_price');
 
-                return findInput(scope, original.name.replace(/\[original_price\]$/, '[third_price]')) || findInput(scope, original.name.replace(/\[original_price\]$/, '[special_price]'));
+                return findInput(scope, original.name.replace(/\[original_price\]$/, '[special_price]'));
             }
 
             function getOriginalValue(special) {
@@ -2064,7 +2047,7 @@
                 return true;
             }
 
-            // هنگام وارد کردن قیمت ویژه: عدد بیشتر از قیمت اصلی اصلاً پذیرفته نمی‌شود
+            // هنگام وارد کردن قیمت تخفیف خورده: عدد بیشتر از قیمت اصلی پذیرفته نمی‌شود
             function clampSpecial(special) {
                 const specialValue = special.value === '' ? 0 : Number(special.value);
                 const originalValue = getOriginalValue(special);
@@ -2094,13 +2077,13 @@
                 if (isSpecial(target)) {
                     clampSpecial(target);
                 } else if (isOriginal(target)) {
-                    // کم‌کردن قیمت اصلی، قیمت ویژه‌ی ثبت‌شده را دستکاری نمی‌کند؛ فقط خطا نشان می‌دهد
+                    // کم‌کردن قیمت اصلی، قیمت تخفیف خورده ثبت‌شده را دستکاری نمی‌کند؛ فقط خطا نشان می‌دهد
                     const special = getSpecial(target);
                     if (special) validateSpecial(special);
                 }
             });
 
-            // جلوگیری از ثبت یا ویرایش با قیمت ویژه‌ی بیشتر از قیمت اصلی
+            // جلوگیری از ثبت یا ویرایش با قیمت تخفیف خورده بیشتر از قیمت اصلی
             document.addEventListener('submit', event => {
                 const form = event.target;
                 if (!form || !form.querySelectorAll) return;
@@ -2264,10 +2247,6 @@
 
                             specialPrice: value.special_price ??
                                 value.specialPrice ??
-                                '',
-
-                            thirdPrice: value.third_price ??
-                                value.thirdPrice ??
                                 '',
 
                             count: value.count ?? 0,
@@ -2657,12 +2636,10 @@
             function renderPriceInputs(value, valuePath) {
                 const originalName = `${valuePath}[original_price]`;
                 const specialName = `${valuePath}[special_price]`;
-                const thirdName = `${valuePath}[third_price]`;
                 const countName = `${valuePath}[count]`;
 
                 const originalValue = escapeHTML(value.originalPrice);
                 const specialValue = escapeHTML(value.specialPrice);
-                const thirdValue = escapeHTML(value.thirdPrice ?? '');
                 const countValue = escapeHTML(value.count ?? 0);
                 const weightName = `${valuePath}[weight]`;
                 const weightValue = escapeHTML(value.weight ?? '');
@@ -2680,8 +2657,6 @@
                     name="${specialName}"
                     value="${specialValue}"
                 >
-                <input type="hidden" name="${thirdName}" value="${thirdValue}">
-
                 <input
                     type="hidden"
                     name="${countName}"
@@ -2709,7 +2684,7 @@
                 </div>
 
                 <div>
-                    <label>قیمت دوم (تومان)</label>
+                    <label>قیمت تخفیف خورده (تومان)</label>
 
                     <input
                         type="number"
@@ -2718,20 +2693,7 @@
                         value="${specialValue}"
                         data-price-field="specialPrice"
                         data-value-id="${value.id}"
-                        placeholder="قیمت دوم"
-                    >
-                </div>
-
-                <div>
-                    <label>قیمت ویژه / سوم (تومان)</label>
-                    <input
-                        type="number"
-                        min="0"
-                        name="${thirdName}"
-                        value="${thirdValue}"
-                        data-price-field="thirdPrice"
-                        data-value-id="${value.id}"
-                        placeholder="قیمت ویژه"
+                        placeholder="قیمت تخفیف خورده"
                     >
                 </div>
 
@@ -3278,7 +3240,6 @@
 
                     originalPrice: '',
                     specialPrice: '',
-                    thirdPrice: '',
                     count: 0,
 
                     open: true,
@@ -3491,8 +3452,7 @@
 
                     if (
                         field !== 'originalPrice' &&
-                        field !== 'specialPrice' &&
-                        field !== 'thirdPrice'
+                        field !== 'specialPrice'
                     ) {
                         return;
                     }
@@ -3850,10 +3810,6 @@
             if (window.AttributeCombo && typeof AttributeCombo.reset === 'function') AttributeCombo.reset();
             if (window.ProductTreeEdit && typeof ProductTreeEdit.reset === 'function') ProductTreeEdit.reset();
             document.getElementById('product_id').value = id;
-            const specialPriceLink = document.getElementById('edit-special-price-link');
-            if (specialPriceLink) {
-                specialPriceLink.href = "{{ route('discuntCode.add_discunt_to_products_editForm', ['product' => '__PRODUCT_ID__']) }}".replace('__PRODUCT_ID__', encodeURIComponent(id));
-            }
             popup.classList.remove('invisible', 'opacity-0');
             popup.setAttribute('aria-hidden', 'false');
 
@@ -4014,7 +3970,7 @@
             }
         </script>
 
-    {{-- محدودیت حداکثر مقدار BIGINT فقط برای قیمت و تخفیف در فرم ویرایش --}}
+    {{-- محدودیت حداکثر مقدار BIGINT برای قیمت‌های فرم ویرایش --}}
     <script>
         (function () {
             const MAX_BIGINT = '9223372036854775807';
@@ -4026,8 +3982,7 @@
 
                 return input.name === 'primary_price' ||
                     input.name === 'secondary_price' ||
-                    input.name === 'third_price' ||
-                    /\[(original_price|special_price|third_price)\]$/.test(input.name) ||
+                    /\[(original_price|special_price)\]$/.test(input.name) ||
                     input.classList.contains('package-primary-price') ||
                     input.classList.contains('package-secondary-price');
             }

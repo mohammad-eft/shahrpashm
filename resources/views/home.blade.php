@@ -3,6 +3,7 @@
 @section('title', 'فروشگاه شهرپشم')
 
 @section('content')
+<script>window.footerPhone = @json($setting['footerPhone'] ?? '');</script>
     <link rel="stylesheet" href="{{ asset('css/storyStyles.css') }}">
 
     @session('clearStorage')
@@ -680,7 +681,8 @@
                                 ? (float) $displayThirdPrice
                                 : (((float) $displaySpecialPrice > 0) ? $displaySpecialPrice : $displayPrimaryPrice);
                             $needsPriceInquiry = !$hasThirdPrice && (float) $displayFinalPrice <= 0;
-                            $hasDiscountedPrice = !$isFreeByThirdPrice && (float) $displayFinalPrice > 0 && (float) $displayPrimaryPrice > (float) $displayFinalPrice;
+                            // قیمت اصلی هر وقت قیمت ویژه (حتی رایگان) کمتر از آن باشد خط می‌خورد
+                            $hasDiscountedPrice = !$needsPriceInquiry && (float) $displayPrimaryPrice > 0 && (float) $displayFinalPrice < (float) $displayPrimaryPrice;
                         @endphp
 
                         <div class="products group flex flex-col h-full min-w-0
@@ -693,7 +695,7 @@
 
                             {{-- Product Image + Favorite --}}
                             <div class="relative">
-                                @if ((float) $displayThirdPrice > 0)
+                                @if ($hasThirdPrice && $hasDiscountedPrice)
                                     <span class="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-gradient-to-l from-amber-500 to-orange-400 px-3 py-1.5 text-[11px] font-black text-white shadow-lg shadow-amber-900/20 ring-2 ring-white/80">
                                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                             <path d="m12 2 2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2Z" />
@@ -751,12 +753,12 @@
                             <div class="flex flex-wrap justify-center items-center gap-2 mt-4 min-h-8">
 
                                 @if ($isFreeByThirdPrice)
+                                    @if ($hasDiscountedPrice)
+                                        <del class="text-xs text-gray-400">{{ number_format($displayPrimaryPrice) }}</del>
+                                    @endif
                                     <span class="font-black text-emerald-700 text-sm">رایگان</span>
                                 @elseif ($needsPriceInquiry)
-                                    <span class="font-bold text-sm text-[#14563C]">
-                                        جهت استعلام قیمت
-                                        <a class="underline" href="tel:{{ $setting['footerPhone'] ?? '' }}">{{ $setting['footerPhone'] ?? '' }}</a>
-                                    </span>
+                                    {{-- متن «جهت استعلام قیمت» فقط یک بار و روی دکمه نمایش داده می‌شود --}}
                                 @elseif ($hasDiscountedPrice)
                                     <del class="text-xs text-gray-400">{{ number_format($displayPrimaryPrice) }}</del>
                                     <span class="font-black text-[#14563C] text-sm">
@@ -799,19 +801,12 @@
                                         class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
                                         انتخاب ویژگی
                                     </a>
-                                @elseif ($needsPriceInquiry)
+                                @else
+                                    {{-- قیمت ثبت نشده یا موجودی صفر: به جای «ناموجود» شماره‌ی استعلام قیمت --}}
                                     <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
                                         class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
-                                        جهت استعلام قیمت: {{ $setting['footerPhone'] ?? '' }}
+                                        جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
                                     </a>
-                                @else
-                                    <button type="button"
-                                        class="flex w-full h-full items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-600 cursor-not-allowed"
-                                        disabled>
-
-                                        عدم موجودی
-
-                                    </button>
                                 @endif
 
                             </div>

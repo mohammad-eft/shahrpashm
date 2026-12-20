@@ -53,13 +53,20 @@ function renderProducts(products) {
 
         const image = `${imgPath}${product.image || 'default.png'}`;
         const discount = Number(product.percent || 0);
-        const originalPrice = Number(product.primary_price || 0);
-        const specialPrice = Number(product.secondary_price || 0);
+        const originalPrice = Number(product.display_price ?? product.primary_price ?? 0);
+        const thirdPrice = Number(product.display_third_price || product.third_price || 0);
+        const secondaryPrice = Number(product.display_secondary_price ?? product.secondary_price ?? 0);
+        const specialPrice = thirdPrice > 0 && (originalPrice <= 0 || thirdPrice < originalPrice)
+            ? thirdPrice
+            : secondaryPrice;
+        const displayDiscount = originalPrice > 0 && specialPrice > 0 && specialPrice < originalPrice
+            ? Math.round(((originalPrice - specialPrice) / originalPrice) * 100)
+            : discount;
         const stock = Number(product.count || 0);
 
         let html = '';
-        if (discount > 0) {
-            html += `<span class="absolute top-[25px] right-[25px] z-10 bg-[#ef394e] text-white rounded-[5px] text-[10px] px-[7px] py-1 in-fa">${faNumber(discount)}٪</span>`;
+        if (displayDiscount > 0) {
+            html += `<span class="absolute top-[25px] right-[25px] z-10 bg-[#ef394e] text-white rounded-[5px] text-[10px] px-[7px] py-1 in-fa">${faNumber(displayDiscount)}٪</span>`;
         }
 
         html += `
