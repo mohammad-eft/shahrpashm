@@ -280,9 +280,9 @@ story_media_list -->
                 @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*')) bg-[#383c4d] @endif">
+                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*')) rotate-180 @endif">
+                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
                             <path fill-rule="evenodd"
                                 d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
                                 clip-rule="evenodd" />
@@ -292,7 +292,7 @@ story_media_list -->
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*')) max-h-100 @else max-h-0 @endif"
+                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
                         style="scrollbar-width: none;">
                         <ul class="gap-2.5 pr-3">
                             <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
@@ -880,9 +880,9 @@ story_media_list -->
                 @can('access', ['create_product'])
                 <div class="pb-3">
                     <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*')) bg-[#383c4d] @endif">
+                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*')) rotate-180 @endif">
+                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
                             <path fill-rule="evenodd"
                                 d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
                                 clip-rule="evenodd" />
@@ -892,7 +892,7 @@ story_media_list -->
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*')) max-h-100 @else max-h-0 @endif"
+                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
                         style="scrollbar-width: none;">
                         <ul class="gap-2.5 pr-3">
                             <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
