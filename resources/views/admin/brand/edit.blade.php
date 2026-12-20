@@ -2,7 +2,41 @@
 @section('title','edit brand')
 @section('content')
 
-<div class="min-h-screen bg-[#FCFCFC] px-5 py-[30px]">
+<style>
+    /* ===== پالت رنگی Ecommerce (برای مرجع) ===== */
+    :root {
+        --ecommerce-primary: #4C6B62;
+        --ecommerce-primary-dark: #3B554D;
+        --ecommerce-sage: #95ADA2;
+        --ecommerce-primary-soft: #EDF3EF;
+        --ecommerce-primary-muted: #DCE8DF;
+
+        --ecommerce-danger: #C65D6D;
+        --ecommerce-danger-soft: #FBEAEC;
+        --ecommerce-danger-hover: #F6DADD;
+
+        --ecommerce-bg: #f8f9fb;
+        --ecommerce-surface: #FFFFFF;
+        --ecommerce-surface-warm: #FBF6EF;
+        --ecommerce-border: #E9E2D9;
+        --ecommerce-border-light: #F0EAE2;
+        --ecommerce-border-input: #E8E3DA;
+        --ecommerce-border-dashed: #D8D0C5;
+
+        --ecommerce-text: #344B43;
+        --ecommerce-text-secondary: #465F56;
+        --ecommerce-text-muted: #87978F;
+        --ecommerce-text-placeholder: #A6ADA6;
+
+        --ecommerce-error: #D96F7D;
+        --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+        --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+        --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
+        --ecommerce-focus-ring: rgba(76, 107, 98, .12);
+    }
+</style>
+
+<div class="min-h-screen bg-[#f8f9fb] px-5 py-[30px]">
 
     <!-- ===== عنوان ===== -->
     <h1 class="relative mb-[30px] pb-3 text-center text-2xl font-bold text-[#344B43] after:absolute after:bottom-0 after:left-1/2 after:h-1 after:w-20 after:-translate-x-1/2 after:rounded after:bg-gradient-to-br after:from-[#4C6B62] after:to-[#3B554D] max-[768px]:text-xl max-[480px]:text-[17px]">
@@ -66,7 +100,7 @@
                     <!-- نمایش در خانه -->
                     <div class="vafadar-toggle-wrapper relative flex items-center gap-3">
                         <span class="vafadar-label text-[13px] font-semibold text-[#465F56]"> نمایش در خانه</span>
-                        <div class="vafadar-toggle-track flex h-[30px] w-[52px] flex-shrink-0 cursor-pointer items-center rounded-full border border-[#E9E2D9] bg-[#F5F5F5] p-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.04)] transition-all duration-300 [&.active]:border-[#4C6B62] [&.active]:bg-[#4C6B62] max-[480px]:h-[26px] max-[480px]:w-[46px] {{$brand->show_in_home == 1 ? 'active' : ''}}" onclick="toggleState(this)">
+                        <div class="vafadar-toggle-track flex h-[30px] w-[52px] flex-shrink-0 cursor-pointer items-center rounded-full border border-[#E9E2D9] bg-[#f8f9fb] p-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.04)] transition-all duration-300 [&.active]:border-[#4C6B62] [&.active]:bg-[#4C6B62] max-[480px]:h-[26px] max-[480px]:w-[46px] {{$brand->show_in_home == 1 ? 'active' : ''}}" onclick="toggleState(this)">
                             <div class="vafadar-toggle-dot h-6 w-6 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-all duration-300 [.active_&]:-translate-x-[22px] max-[480px]:h-5 max-[480px]:w-5 max-[480px]:[.active_&]:-translate-x-5"></div>
                         </div>
                         <input type="number" name='show_in_home' value="{{$brand->show_in_home}}" class="invisible absolute">
@@ -75,7 +109,7 @@
                     <!-- فعال -->
                     <div class="vafadar-toggle-wrapper relative flex items-center gap-3">
                         <span class="vafadar-label text-[13px] font-semibold text-[#465F56]"> فعال</span>
-                        <div class="vafadar-toggle-track flex h-[30px] w-[52px] flex-shrink-0 cursor-pointer items-center rounded-full border border-[#E9E2D9] bg-[#F5F5F5] p-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.04)] transition-all duration-300 [&.active]:border-[#4C6B62] [&.active]:bg-[#4C6B62] max-[480px]:h-[26px] max-[480px]:w-[46px] {{$brand->is_active == 1 ? 'active' : ''}}" onclick="toggleState(this)">
+                        <div class="vafadar-toggle-track flex h-[30px] w-[52px] flex-shrink-0 cursor-pointer items-center rounded-full border border-[#E9E2D9] bg-[#f8f9fb] p-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.04)] transition-all duration-300 [&.active]:border-[#4C6B62] [&.active]:bg-[#4C6B62] max-[480px]:h-[26px] max-[480px]:w-[46px] {{$brand->is_active == 1 ? 'active' : ''}}" onclick="toggleState(this)">
                             <div class="vafadar-toggle-dot h-6 w-6 rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-all duration-300 [.active_&]:-translate-x-[22px] max-[480px]:h-5 max-[480px]:w-5 max-[480px]:[.active_&]:-translate-x-5"></div>
                         </div>
                         <input type="number" name='is_active' value="{{$brand->is_active}}" class="invisible absolute">

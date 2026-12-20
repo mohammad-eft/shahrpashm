@@ -3,6 +3,40 @@
 @section('title','لیست برندها')
 @section('content')
 
+<style>
+    /* ===== پالت رنگی Ecommerce (برای مرجع) ===== */
+    :root {
+        --ecommerce-primary: #4C6B62;
+        --ecommerce-primary-dark: #3B554D;
+        --ecommerce-sage: #95ADA2;
+        --ecommerce-primary-soft: #EDF3EF;
+        --ecommerce-primary-muted: #DCE8DF;
+
+        --ecommerce-danger: #C65D6D;
+        --ecommerce-danger-soft: #FBEAEC;
+        --ecommerce-danger-hover: #F6DADD;
+
+        --ecommerce-bg: #f8f9fb;
+        --ecommerce-surface: #FFFFFF;
+        --ecommerce-surface-warm: #FBF6EF;
+        --ecommerce-border: #E9E2D9;
+        --ecommerce-border-light: #F0EAE2;
+        --ecommerce-border-input: #E8E3DA;
+        --ecommerce-border-dashed: #D8D0C5;
+
+        --ecommerce-text: #344B43;
+        --ecommerce-text-secondary: #465F56;
+        --ecommerce-text-muted: #87978F;
+        --ecommerce-text-placeholder: #A6ADA6;
+
+        --ecommerce-error: #D96F7D;
+        --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+        --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+        --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
+        --ecommerce-focus-ring: rgba(76, 107, 98, .12);
+    }
+</style>
+
 <div class="w-full">
 
     <!-- ===== هدر لیست ===== -->
@@ -29,7 +63,7 @@
     </div>
 
     <!-- ===== کارت جدول ===== -->
-    <div class="vafadar-table-card overflow-hidden rounded-[20px] border border-[#E9E2D9] bg-[#FCFCFC] shadow-[0_5px_22px_rgba(76,107,98,0.07)] transition-all duration-300 hover:shadow-[0_8px_28px_rgba(76,107,98,0.12)]">
+    <div class="vafadar-table-card overflow-hidden rounded-[20px] border border-[#E9E2D9] bg-white shadow-[0_5px_22px_rgba(76,107,98,0.07)] transition-all duration-300 hover:shadow-[0_8px_28px_rgba(76,107,98,0.12)]">
 
         <!-- ===== نوار جستجو ===== -->
         <div class="border-b border-[#F0EAE2] p-4">
@@ -98,7 +132,6 @@
                         </td>
                         <td class="px-4 py-3.5 align-middle text-sm text-[#344B43] max-[768px]:px-3 max-[768px]:py-2.5 max-[768px]:text-[13px] max-[480px]:px-2 max-[480px]:py-2 max-[480px]:text-xs">
                             <div class="vafadar-action-group flex flex-wrap items-center justify-center gap-1.5">
-                                <!-- <a href="{{route('brand.single',['brand'=>$brand->id])}}" class="vafadar-action-btn view ...">...</a> -->
                                 @can('access',['edit_brand'])
                                     <a href="{{route('brand.edit',['brand'=>$brand->id])}}" title="ویرایش برند"
                                         class="vafadar-action-btn edit inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#4C6B62] bg-[#4C6B62] px-3.5 py-[7px] text-xs font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(76,107,98,0.25)] active:translate-y-0 active:scale-95 max-[768px]:px-2.5 max-[768px]:py-1.5 max-[768px]:text-[11px] max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">

@@ -2,11 +2,48 @@
 
 @section('content')
 
+<style>
+    /* ===== پالت رنگی Ecommerce (برای مرجع) ===== */
+    :root {
+        --ecommerce-primary: #4C6B62;
+        --ecommerce-primary-dark: #3B554D;
+        --ecommerce-sage: #95ADA2;
+        --ecommerce-primary-soft: #EDF3EF;
+        --ecommerce-primary-muted: #DCE8DF;
+
+        --ecommerce-accent: #EA9CA1;
+        --ecommerce-accent-soft: #F5E8E6;
+        --ecommerce-danger: #C65D6D;
+        --ecommerce-danger-soft: #FBEAEC;
+        --ecommerce-danger-hover: #F6DADD;
+
+        --ecommerce-bg: #f8f9fb;
+        --ecommerce-surface: #FFFFFF;
+        --ecommerce-surface-warm: #FBF6EF;
+        --ecommerce-border: #E9E2D9;
+        --ecommerce-border-light: #F0EAE2;
+        --ecommerce-border-input: #E8E3DA;
+        --ecommerce-border-dashed: #D8D0C5;
+
+        --ecommerce-text: #344B43;
+        --ecommerce-text-secondary: #465F56;
+        --ecommerce-text-muted: #87978F;
+        --ecommerce-text-placeholder: #A6ADA6;
+
+        --ecommerce-error: #D96F7D;
+        --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+        --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+        --ecommerce-shadow-lg: 0 12px 28px rgba(76, 107, 98, .16);
+        --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
+        --ecommerce-focus-ring: rgba(76, 107, 98, .12);
+    }
+</style>
+
 <div class="w-full flex justify-center py-6">
     <div class="w-full max-w-4xl overflow-hidden rounded-[20px] border border-[#E9E2D9] bg-white text-[#344B43] shadow-[0_5px_22px_rgba(76,107,98,0.07)] transition-all duration-300 hover:shadow-[0_8px_28px_rgba(76,107,98,0.12)]">
 
         <!-- ===== هدر ===== -->
-        <div class="rounded-t-[20px] border-b border-[#F0EAE2] bg-gradient-to-br from-[#F6F9F5] to-[#EDF3EF] px-7 py-[18px] max-[480px]:px-4 max-[480px]:py-3.5">
+        <div class="rounded-t-[20px] border-b border-[#F0EAE2] bg-gradient-to-br from-[#EDF3EF] to-[#F6F9F5] px-7 py-[18px] max-[480px]:px-4 max-[480px]:py-3.5">
             <h2 class="flex items-center gap-2.5 text-xl font-extrabold text-[#344B43] max-[768px]:text-[17px] max-[480px]:text-[15px]">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4C6B62] to-[#3B554D] text-white shadow-[0_4px_12px_rgba(76,107,98,0.25)]">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -64,7 +101,7 @@
                     <!-- نمایش در خانه -->
                     <div class="flex items-center gap-2.5">
                         <span class="text-[13px] font-semibold text-[#465F56]">نمایش در خانه</span>
-                        <div class="flex h-[27px] w-12 cursor-pointer items-center rounded-full bg-[#D8D0C5] p-1 transition-all duration-200 [&.active]:bg-[#4C6B62] max-[480px]:h-[25px] max-[480px]:w-11"
+                        <div class="pf-toggle flex h-[27px] w-12 cursor-pointer items-center rounded-full bg-[#D8D0C5] p-1 transition-all duration-200 [&.active]:bg-[#4C6B62] max-[480px]:h-[25px] max-[480px]:w-11"
                             onclick="toggleState(this)">
                             <div class="h-[19px] w-[19px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.15)] transition-all duration-200 [.active_&]:-translate-x-[21px] max-[480px]:h-[17px] max-[480px]:w-[17px] max-[480px]:[.active_&]:-translate-x-[19px]"></div>
                         </div>
@@ -74,7 +111,7 @@
                     <!-- فعال -->
                     <div class="flex items-center gap-2.5">
                         <span class="text-[13px] font-semibold text-[#465F56]">فعال</span>
-                        <div class="flex h-[27px] w-12 cursor-pointer items-center rounded-full bg-[#D8D0C5] p-1 transition-all duration-200 [&.active]:bg-[#4C6B62] max-[480px]:h-[25px] max-[480px]:w-11"
+                        <div class="pf-toggle flex h-[27px] w-12 cursor-pointer items-center rounded-full bg-[#D8D0C5] p-1 transition-all duration-200 [&.active]:bg-[#4C6B62] max-[480px]:h-[25px] max-[480px]:w-11"
                             onclick="toggleState(this)">
                             <div class="h-[19px] w-[19px] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.15)] transition-all duration-200 [.active_&]:-translate-x-[21px] max-[480px]:h-[17px] max-[480px]:w-[17px] max-[480px]:[.active_&]:-translate-x-[19px]"></div>
                         </div>
@@ -116,11 +153,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.vafadar-toggle-label').forEach(function(label) {
-            let input = label.querySelector('input[type="number"]');
-            let toggle = label.querySelector('.vafadar-toggle');
+        document.querySelectorAll('.pf-toggle').forEach(function(toggle) {
+            let input = toggle.parentElement.querySelector('input[type="number"]');
 
-            if (input && input.value == 1 && toggle) {
+            if (input && input.value == 1) {
                 toggle.classList.add('active');
             }
         });

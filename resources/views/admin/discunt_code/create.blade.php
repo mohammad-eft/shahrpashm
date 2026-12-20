@@ -7,46 +7,62 @@
 <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
 
 <style>
+    /* ===== پالت رنگی Ecommerce ===== */
     :root {
-        --metronic-primary: #1B84FF;
-        --metronic-primary-dark: #0a6fd6;
-        --metronic-primary-light: #4a9fff;
-        --metronic-bg-content: #FCFCFC;
-        --metronic-bg-form: #FFFFFF;
-        --metronic-shadow-form: #F5F5F5;
-        --metronic-border: #DBDFE9;
-        --metronic-text: #9A9CAE;
-        --metronic-text-dark: #4A5568;
-        --metronic-text-hover: #1B84FF;
-        --metronic-danger: #dc2626;
+        --ecommerce-primary: #4C6B62;
+        --ecommerce-primary-dark: #3B554D;
+        --ecommerce-sage: #95ADA2;
+        --ecommerce-primary-soft: #EDF3EF;
+        --ecommerce-primary-muted: #DCE8DF;
 
-        --shadow-sm: 0 2px 8px rgba(27, 132, 255, 0.06);
-        --shadow-md: 0 4px 20px rgba(27, 132, 255, 0.10);
+        --ecommerce-accent: #EA9CA1;
+        --ecommerce-accent-soft: #F5E8E6;
+        --ecommerce-danger: #C65D6D;
+        --ecommerce-danger-soft: #FBEAEC;
+        --ecommerce-danger-hover: #F6DADD;
+
+        --ecommerce-bg: #f8f9fb;
+        --ecommerce-surface: #FFFFFF;
+        --ecommerce-border: #E9E2D9;
+        --ecommerce-border-light: #F0EAE2;
+        --ecommerce-border-input: #E8E3DA;
+        --ecommerce-border-dashed: #D8D0C5;
+
+        --ecommerce-text: #344B43;
+        --ecommerce-text-secondary: #465F56;
+        --ecommerce-text-muted: #87978F;
+        --ecommerce-text-placeholder: #A6ADA6;
+
+        --ecommerce-error: #D96F7D;
+        --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+        --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+        --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
+        --ecommerce-focus-ring: rgba(76, 107, 98, .12);
     }
 
     /* ===== کارت اصلی ===== */
     .vafadar-form-card {
-        background: var(--metronic-bg-form);
-        border: 1px solid var(--metronic-border);
+        background: var(--ecommerce-surface);
+        border: 1px solid var(--ecommerce-border);
         border-radius: 20px;
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--ecommerce-shadow-sm);
         transition: all 0.3s ease;
         overflow: hidden;
     }
 
     .vafadar-form-card:hover {
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--ecommerce-shadow-md);
     }
 
     /* ===== هدر فرم ===== */
     .vafadar-form-header {
-        background: var(--metronic-shadow-form);
-        border-bottom: 2px solid var(--metronic-border);
+        background: var(--ecommerce-bg);
+        border-bottom: 2px solid var(--ecommerce-border-light);
         padding: 18px 28px;
     }
 
     .vafadar-form-header h2 {
-        color: var(--metronic-text-dark);
+        color: var(--ecommerce-text);
         font-size: 20px;
         font-weight: 700;
         display: flex;
@@ -57,18 +73,18 @@
     .vafadar-form-header .header-icon {
         width: 40px;
         height: 40px;
-        background: var(--metronic-primary);
+        background: var(--ecommerce-primary);
         border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #fff;
-        box-shadow: 0 4px 12px rgba(27, 132, 255, 0.25);
+        box-shadow: 0 4px 12px rgba(76, 107, 98, 0.25);
     }
 
     /* ===== فیلدها ===== */
     .vafadar-label {
-        color: var(--metronic-text);
+        color: var(--ecommerce-text-secondary);
         font-size: 12px;
         font-weight: 600;
         display: block;
@@ -80,56 +96,56 @@
     .vafadar-input {
         width: 100%;
         padding: 12px 16px;
-        background: var(--metronic-shadow-form);
-        border: 1.5px solid var(--metronic-border);
+        background: var(--ecommerce-bg);
+        border: 1.5px solid var(--ecommerce-border-input);
         border-radius: 12px;
-        color: var(--metronic-text-dark);
+        color: var(--ecommerce-text-secondary);
         font-size: 13px;
         transition: all 0.3s ease;
         outline: none;
     }
 
     .vafadar-input::placeholder {
-        color: var(--metronic-text);
+        color: var(--ecommerce-text-placeholder);
         font-size: 12px;
     }
 
     .vafadar-input:hover {
-        border-color: var(--metronic-primary-light);
+        border-color: var(--ecommerce-sage);
     }
 
     .vafadar-input:focus {
-        border-color: var(--metronic-primary);
-        box-shadow: 0 0 0 4px rgba(27, 132, 255, 0.08);
-        background: var(--metronic-bg-form);
+        border-color: var(--ecommerce-primary);
+        box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
+        background: var(--ecommerce-surface);
     }
 
     /* ===== سلکت ===== */
     .vafadar-select {
         width: 100%;
         padding: 12px 16px;
-        background: var(--metronic-shadow-form);
-        border: 1.5px solid var(--metronic-border);
+        background: var(--ecommerce-bg);
+        border: 1.5px solid var(--ecommerce-border-input);
         border-radius: 12px;
-        color: var(--metronic-text-dark);
+        color: var(--ecommerce-text-secondary);
         font-size: 13px;
         transition: all 0.3s ease;
         outline: none;
         appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239A9CAE' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2387978F' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: left 14px center;
         cursor: pointer;
     }
 
     .vafadar-select:hover {
-        border-color: var(--metronic-primary-light);
+        border-color: var(--ecommerce-sage);
     }
 
     .vafadar-select:focus {
-        border-color: var(--metronic-primary);
-        box-shadow: 0 0 0 4px rgba(27, 132, 255, 0.08);
-        background: var(--metronic-bg-form);
+        border-color: var(--ecommerce-primary);
+        box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
+        background: var(--ecommerce-surface);
     }
 
     /* =====================================================
@@ -151,10 +167,10 @@
     .discount-type-btn {
         min-width: 95px;
         padding: 0 14px;
-        border: 1.5px solid var(--metronic-border);
+        border: 1.5px solid var(--ecommerce-border-input);
         border-radius: 12px;
-        background: var(--metronic-shadow-form);
-        color: var(--metronic-text);
+        background: var(--ecommerce-bg);
+        color: var(--ecommerce-text-muted);
         font-size: 12px;
         font-weight: 700;
         cursor: pointer;
@@ -163,16 +179,16 @@
     }
 
     .discount-type-btn:hover {
-        border-color: var(--metronic-primary);
-        color: var(--metronic-primary);
-        background: #EFF7FF;
+        border-color: var(--ecommerce-primary);
+        color: var(--ecommerce-primary);
+        background: var(--ecommerce-primary-soft);
     }
 
     .discount-type-btn.active {
-        background: var(--metronic-primary);
-        border-color: var(--metronic-primary);
+        background: var(--ecommerce-primary);
+        border-color: var(--ecommerce-primary);
         color: #fff;
-        box-shadow: 0 4px 12px rgba(27, 132, 255, .18);
+        box-shadow: var(--ecommerce-shadow-btn);
     }
 
     /* =====================================================
@@ -186,8 +202,8 @@
         gap: 15px;
         min-height: 47px;
         padding: 10px 14px;
-        border: 1.5px solid var(--metronic-border);
-        background: var(--metronic-shadow-form);
+        border: 1.5px solid var(--ecommerce-border-input);
+        background: var(--ecommerce-bg);
         border-radius: 12px;
         transition: all .25s ease;
     }
@@ -201,12 +217,12 @@
     .discount-status-title {
         font-size: 12px;
         font-weight: 700;
-        color: var(--metronic-text-dark);
+        color: var(--ecommerce-text-secondary);
     }
 
     .discount-status-description {
         font-size: 10px;
-        color: var(--metronic-text);
+        color: var(--ecommerce-text-muted);
     }
 
     .discount-status-toggle {
@@ -216,7 +232,7 @@
         position: relative;
         border: none;
         border-radius: 30px;
-        background: #CBD0DA;
+        background: var(--ecommerce-border-dashed);
         cursor: pointer;
         transition: all .3s ease;
         padding: 3px;
@@ -233,7 +249,7 @@
     }
 
     .discount-status-toggle.active {
-        background: var(--metronic-primary);
+        background: var(--ecommerce-primary);
     }
 
     .discount-status-toggle.active .toggle-dot {
@@ -246,38 +262,38 @@
 
     .picker-box {
         width: 100%;
-        border: 1.5px solid var(--metronic-border);
+        border: 1.5px solid var(--ecommerce-border-input);
         border-radius: 14px;
-        background: #fff;
+        background: var(--ecommerce-surface);
         padding: 12px;
         transition: border-color .25s ease, box-shadow .25s ease;
     }
 
     .picker-box:focus-within {
-        border-color: var(--metronic-primary);
-        box-shadow: 0 0 0 4px rgba(27, 132, 255, .06);
+        border-color: var(--ecommerce-primary);
+        box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
     }
 
     .picker-search {
         width: 100%;
         padding: 11px 14px;
-        border: 1px solid var(--metronic-border);
+        border: 1px solid var(--ecommerce-border-input);
         border-radius: 10px;
         outline: none;
-        background: var(--metronic-shadow-form);
-        color: var(--metronic-text-dark);
+        background: var(--ecommerce-bg);
+        color: var(--ecommerce-text-secondary);
         font-size: 12px;
         transition: all .2s ease;
         margin-bottom: 10px;
     }
 
     .picker-search::placeholder {
-        color: var(--metronic-text);
+        color: var(--ecommerce-text-placeholder);
     }
 
     .picker-search:focus {
-        border-color: var(--metronic-primary);
-        background: #fff;
+        border-color: var(--ecommerce-primary);
+        background: var(--ecommerce-surface);
     }
 
     .picker-list {
@@ -294,12 +310,12 @@
     }
 
     .picker-list::-webkit-scrollbar-track {
-        background: #F1F3F6;
+        background: var(--ecommerce-bg);
         border-radius: 10px;
     }
 
     .picker-list::-webkit-scrollbar-thumb {
-        background: #C9DDF5;
+        background: var(--ecommerce-primary-muted);
         border-radius: 10px;
     }
 
@@ -314,30 +330,30 @@
         border-radius: 9px;
         cursor: pointer;
         transition: all .2s ease;
-        background: #fff;
+        background: var(--ecommerce-surface);
     }
 
     .picker-option:hover {
-        background: #F3F8FF;
-        border-color: #DCEBFC;
+        background: var(--ecommerce-primary-soft);
+        border-color: var(--ecommerce-primary-muted);
     }
 
     .picker-option.selected {
-        background: #EFF7FF;
-        border-color: #B9DAFF;
+        background: var(--ecommerce-primary-soft);
+        border-color: var(--ecommerce-sage);
     }
 
     .picker-option input[type="checkbox"] {
         width: 16px;
         height: 16px;
         min-width: 16px;
-        accent-color: var(--metronic-primary);
+        accent-color: var(--ecommerce-primary);
         cursor: pointer;
         margin: 0;
     }
 
     .picker-option span {
-        color: var(--metronic-text-dark);
+        color: var(--ecommerce-text-secondary);
         font-size: 12px;
         font-weight: 500;
         line-height: 1.8;
@@ -345,7 +361,7 @@
     }
 
     .picker-option.selected span {
-        color: var(--metronic-primary-dark);
+        color: var(--ecommerce-primary-dark);
         font-weight: 700;
     }
 
@@ -355,8 +371,8 @@
         justify-content: space-between;
         padding: 10px 5px 5px;
         margin-top: 8px;
-        border-top: 1px solid var(--metronic-border);
-        color: var(--metronic-text);
+        border-top: 1px solid var(--ecommerce-border-light);
+        color: var(--ecommerce-text-muted);
         font-size: 11px;
         font-weight: 600;
     }
@@ -364,7 +380,7 @@
     .picker-no-result {
         padding: 20px 10px;
         text-align: center;
-        color: var(--metronic-text);
+        color: var(--ecommerce-text-muted);
         font-size: 12px;
     }
 
@@ -380,9 +396,9 @@
         align-items: center;
         gap: 7px;
         padding: 6px 10px;
-        background: #EFF7FF;
-        border: 1px solid #CDE4FF;
-        color: var(--metronic-primary-dark);
+        background: var(--ecommerce-primary-soft);
+        border: 1px solid var(--ecommerce-primary-muted);
+        color: var(--ecommerce-primary-dark);
         border-radius: 8px;
         font-size: 11px;
         font-weight: 600;
@@ -399,7 +415,7 @@
     .picker-chip button {
         border: none;
         background: transparent;
-        color: #E05252;
+        color: var(--ecommerce-danger);
         font-size: 16px;
         line-height: 1;
         cursor: pointer;
@@ -409,7 +425,7 @@
     /* ===== دکمه ثبت ===== */
     .vafadar-btn {
         padding: 12px 32px;
-        background: var(--metronic-primary);
+        background: var(--ecommerce-primary);
         border: none;
         border-radius: 12px;
         color: #fff;
@@ -420,13 +436,14 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        box-shadow: 0 4px 16px rgba(27, 132, 255, 0.15);
+        box-shadow: var(--ecommerce-shadow-btn);
         white-space: nowrap;
     }
 
     .vafadar-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(27, 132, 255, 0.25);
+        box-shadow: 0 8px 24px rgba(76, 107, 98, 0.25);
+        background: var(--ecommerce-primary-dark);
     }
 
     .vafadar-btn:active {
@@ -435,7 +452,7 @@
 
     /* ===== خطا ===== */
     .vafadar-error {
-        color: var(--metronic-danger);
+        color: var(--ecommerce-error);
         font-size: 12px;
         margin-top: 4px;
         display: block;
@@ -511,108 +528,108 @@
         }
     }
 
+    .free-shipping-option {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 15px;
+        border: 1.5px solid var(--ecommerce-border-input);
+        border-radius: 13px;
+        background: var(--ecommerce-bg);
+        cursor: pointer;
+        transition: all .25s ease;
+    }
 
-.free-shipping-option {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    padding: 15px;
-    border: 1.5px solid var(--metronic-border);
-    border-radius: 13px;
-    background: var(--metronic-shadow-form);
-    cursor: pointer;
-    transition: all .25s ease;
-}
+    .free-shipping-option:hover {
+        border-color: var(--ecommerce-primary);
+        background: var(--ecommerce-primary-soft);
+    }
 
-.free-shipping-option:hover {
-    border-color: var(--metronic-primary);
-    background: #F3F8FF;
-}
+    .free-shipping-option input {
+        display: none;
+    }
 
-.free-shipping-option input {
-    display: none;
-}
+    .free-shipping-icon {
+        width: 43px;
+        height: 43px;
+        min-width: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ecommerce-primary-soft);
+        color: var(--ecommerce-primary);
+        border-radius: 11px;
+        font-size: 18px;
+    }
 
-.free-shipping-icon {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #E8F3FF;
-    color: var(--metronic-primary);
-    border-radius: 11px;
-    font-size: 18px;
-}
+    .free-shipping-content {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+    }
 
-.free-shipping-content {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    flex: 1;
-}
+    .free-shipping-content strong {
+        font-size: 13px;
+        color: var(--ecommerce-text-secondary);
+    }
 
-.free-shipping-content strong {
-    font-size: 13px;
-    color: var(--metronic-text-dark);
-}
+    .free-shipping-content small {
+        font-size: 11px;
+        color: var(--ecommerce-text-muted);
+        line-height: 1.8;
+    }
 
-.free-shipping-content small {
-    font-size: 11px;
-    color: var(--metronic-text);
-    line-height: 1.8;
-}
+    .free-shipping-check {
+        width: 23px;
+        height: 23px;
+        border: 1.5px solid var(--ecommerce-border-input);
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: transparent;
+        font-size: 11px;
+        transition: all .25s ease;
+    }
 
-.free-shipping-check {
-    width: 23px;
-    height: 23px;
-    border: 1.5px solid var(--metronic-border);
-    border-radius: 7px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: transparent;
-    font-size: 11px;
-    transition: all .25s ease;
-}
+    .free-shipping-option:has(input:checked) {
+        border-color: var(--ecommerce-primary);
+        background: var(--ecommerce-primary-soft);
+    }
 
-.free-shipping-option:has(input:checked) {
-    border-color: var(--metronic-primary);
-    background: #EFF7FF;
-}
-
-.free-shipping-option:has(input:checked) .free-shipping-check {
-    background: var(--metronic-primary);
-    border-color: var(--metronic-primary);
-    color: white;
-}
-.picker-extra-info {
-    color: var(--metronic-primary);
-    background: #EFF7FF;
-    border: 1px solid #DCEBFC;
-    border-radius: 7px;
-    padding: 5px 9px;
-    font-size: 10px;
-    font-weight: 700;
-    white-space: nowrap;
-    direction: ltr;
-    margin-right: auto;
-}
-
-.picker-option {
-    justify-content: space-between;
-}
-
-@media (max-width: 480px) {
-    .picker-option {
-        flex-wrap: wrap;
+    .free-shipping-option:has(input:checked) .free-shipping-check {
+        background: var(--ecommerce-primary);
+        border-color: var(--ecommerce-primary);
+        color: white;
     }
 
     .picker-extra-info {
-        margin-right: 26px;
+        color: var(--ecommerce-primary);
+        background: var(--ecommerce-primary-soft);
+        border: 1px solid var(--ecommerce-primary-muted);
+        border-radius: 7px;
+        padding: 5px 9px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+        direction: ltr;
+        margin-right: auto;
     }
-}
+
+    .picker-option {
+        justify-content: space-between;
+    }
+
+    @media (max-width: 480px) {
+        .picker-option {
+            flex-wrap: wrap;
+        }
+
+        .picker-extra-info {
+            margin-right: 26px;
+        }
+    }
 </style>
 
 <div class="w-full flex justify-center py-6">
@@ -629,7 +646,7 @@
                 </span>
                 ایجاد کد تخفیف جدید
             </h2>
-            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">اطلاعات کد تخفیف را وارد کنید</p>
+            <p class="text-sm mt-1 mr-12" style="color: var(--ecommerce-text-muted);">اطلاعات کد تخفیف را وارد کنید</p>
         </div>
 
         <!-- ===== فرم ===== -->
@@ -652,13 +669,8 @@
 
                 {{-- مقدار تخفیف درصدی --}}
                 <div id="percentBox">
-
-                    <label class="vafadar-label" for="number">
-                        مقدار تخفیف
-                    </label>
-
+                    <label class="vafadar-label" for="number">مقدار تخفیف</label>
                     <div class="discount-value-row">
-
                         <input
                             type="number"
                             name="number"
@@ -667,34 +679,18 @@
                             placeholder="مثلاً ۲۰"
                             class="vafadar-input discount-value-input"
                         >
-
-                        <button type="button" class="discount-type-btn"
-                            data-discount-type="percent">
-                            درصدی
-                        </button>
-
-                        <button type="button" class="discount-type-btn"
-                            data-discount-type="number">
-                            مبلغ ثابت
-                        </button>
-
+                        <button type="button" class="discount-type-btn" data-discount-type="percent">درصدی</button>
+                        <button type="button" class="discount-type-btn" data-discount-type="number">مبلغ ثابت</button>
                     </div>
-
                     @error('number')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
 
                 {{-- مقدار تخفیف مبلغ ثابت --}}
                 <div id="fixedBox" class="hidden">
-
-                    <label class="vafadar-label" for="price">
-                        مقدار تخفیف
-                    </label>
-
+                    <label class="vafadar-label" for="price">مقدار تخفیف</label>
                     <div class="discount-value-row">
-
                         <input
                             type="number"
                             name="price"
@@ -704,23 +700,12 @@
                             class="vafadar-input discount-value-input"
                             disabled
                         >
-
-                        <button type="button" class="discount-type-btn"
-                            data-discount-type="percent">
-                            درصدی
-                        </button>
-
-                        <button type="button" class="discount-type-btn"
-                            data-discount-type="number">
-                            مبلغ ثابت
-                        </button>
-
+                        <button type="button" class="discount-type-btn" data-discount-type="percent">درصدی</button>
+                        <button type="button" class="discount-type-btn" data-discount-type="number">مبلغ ثابت</button>
                     </div>
-
                     @error('price')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
 
                 {{-- نوع تخفیف برای ارسال به کنترلر --}}
@@ -728,13 +713,9 @@
                     id="discunt_type"
                     value="{{ old('discunt_type', 'percent') }}">
 
-
                 <!-- تاریخ شروع -->
                 <div>
-                    <label class="vafadar-label" for="start_date">
-                        تاریخ شروع اعتبار
-                    </label>
-
+                    <label class="vafadar-label" for="start_date">تاریخ شروع اعتبار</label>
                     <div class="relative">
                         <input type="text"
                             name="start_date"
@@ -744,12 +725,11 @@
                             value="{{ old('start_date') }}"
                             autocomplete="off"
                             readonly>
-
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#1B84FF] pointer-events-none">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                            style="color: var(--ecommerce-primary);">
                             <i class="fa fa-calendar-alt"></i>
                         </span>
                     </div>
-
                     @error('start_date')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
@@ -757,10 +737,7 @@
 
                 <!-- تاریخ پایان -->
                 <div>
-                    <label class="vafadar-label" for="end_date">
-                        تاریخ پایان اعتبار
-                    </label>
-
+                    <label class="vafadar-label" for="end_date">تاریخ پایان اعتبار</label>
                     <div class="relative">
                         <input type="text"
                             name="end_date"
@@ -770,12 +747,11 @@
                             value="{{ old('end_date') }}"
                             autocomplete="off"
                             readonly>
-
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#1B84FF] pointer-events-none">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                            style="color: var(--ecommerce-primary);">
                             <i class="fa fa-calendar-alt"></i>
                         </span>
                     </div>
-
                     @error('end_date')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
@@ -791,15 +767,11 @@
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
                 </div>
+
                 {{-- کد تخفیف --}}
-                <div class="">
-
-                    <label class="vafadar-label" for="code">
-                        کد تخفیف
-                    </label>
-
-                    <div class=" flex flex-row gap-1">
-
+                <div>
+                    <label class="vafadar-label" for="code">کد تخفیف</label>
+                    <div class="flex flex-row gap-1">
                         <input
                             type="text"
                             name="code"
@@ -807,230 +779,153 @@
                             maxlength="5"
                             value="{{ old('code') }}"
                             placeholder="کد تخفیف را وارد کنید"
-                            class="vafadar-input w-8/12 "
+                            class="vafadar-input w-8/12"
                             dir="ltr"
                         >
-
-                        <button type="button" class='w-4/12 text-white rounded-xl bg-[#1B84FF] cursor-pointer' id="generateCodeBtn">
-                            <i class="fa fa-sync-alt "></i>
+                        <button type="button"
+                            class="w-4/12 text-white rounded-xl cursor-pointer"
+                            style="background: var(--ecommerce-primary);"
+                            id="generateCodeBtn">
+                            <i class="fa fa-sync-alt"></i>
                             تولید کد
                         </button>
-
                     </div>
-
                     @error('code')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
+
                 {{-- مزایای اضافی کد تخفیف --}}
                 <div class="col-span-2">
-
-                    <label class="vafadar-label">
-                        مزایای اضافی کد تخفیف
-                    </label>
-
+                    <label class="vafadar-label">مزایای اضافی کد تخفیف</label>
                     <div class="grid grid-cols-2 gap-4">
 
                         {{-- ارسال رایگان --}}
                         <label class="free-shipping-option">
-
                             <input
                                 type="checkbox"
                                 name="free_shipping"
                                 value="1"
                                 {{ old('free_shipping') == '1' ? 'checked' : '' }}
                             >
-
                             <span class="free-shipping-icon">
                                 <i class="fa fa-truck"></i>
                             </span>
-
                             <span class="free-shipping-content">
                                 <strong>ارسال رایگان</strong>
                             </span>
-
                             <span class="free-shipping-check">
                                 <i class="fa fa-check"></i>
                             </span>
-
                         </label>
 
                         {{-- فعال / غیرفعال --}}
                         <label class="free-shipping-option">
-
                             <input
                                 type="checkbox"
                                 name="is_active"
                                 value="1"
                                 {{ old('is_active') == '1' ? 'checked' : '' }}
                             >
-
                             <span class="free-shipping-icon">
                                 <i class="fa fa-toggle-on"></i>
                             </span>
-
                             <span class="free-shipping-content">
                                 <strong>فعال / غیرفعال</strong>
                             </span>
-
                             <span class="free-shipping-check">
                                 <i class="fa fa-check"></i>
                             </span>
-
                         </label>
 
                     </div>
-
                 </div>
 
-                
             </div>
 
             {{-- ===== سه باکس انتخاب: محصولات / کاربران / دسته‌بندی‌ها ===== --}}
-
             <div class="flex flex-col gap-6 mt-6">
 
                 {{-- انتخاب محصولات --}}
                 <div data-picker="products">
-
-                    <label class="vafadar-label">
-                        انتخاب محصولات مشمول تخفیف
-                    </label>
-
+                    <label class="vafadar-label">انتخاب محصولات مشمول تخفیف</label>
                     <div class="picker-box">
-
-                        <input type="text" class="picker-search" data-search
-                            placeholder="جستجو بین محصولات...">
-
+                        <input type="text" class="picker-search" data-search placeholder="جستجو بین محصولات...">
                         <div class="picker-list" data-list>
-
                             @foreach($products as $product)
                                 @php
                                     $productId = $product->id;
-                                    $productName =$product->title;
+                                    $productName = $product->title;
                                     $productPrice = $product->price;
                                 @endphp
-
                                 <label class="picker-option"
                                     data-picker-option
                                     data-title="{{ $productName }}">
-
                                     <input
                                         type="checkbox"
                                         name="products[]"
                                         value="{{ $productId }}"
                                         {{ in_array($productId, old('products', [])) ? 'checked' : '' }}
                                     >
-
                                     <span>{{ $productName }}</span>
-
                                     <small class="picker-extra-info">
                                         {{ number_format((float) $productPrice) }} تومان
                                     </small>
-
                                 </label>
                             @endforeach
-
                         </div>
-
-                        <div class="picker-no-result hidden" data-no-result>
-                            موردی پیدا نشد.
-                        </div>
-
-                        <div class="picker-count" data-count>
-                            ۰ مورد انتخاب شده
-                        </div>
-
+                        <div class="picker-no-result hidden" data-no-result>موردی پیدا نشد.</div>
+                        <div class="picker-count" data-count>۰ مورد انتخاب شده</div>
                         <div class="picker-selected-items" data-selected></div>
-
                     </div>
-
                     @error('products')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
 
                 {{-- انتخاب کاربران --}}
                 <div data-picker="users">
-
-                    <label class="vafadar-label">
-                        انتخاب کاربران مشمول تخفیف
-                    </label>
-
+                    <label class="vafadar-label">انتخاب کاربران مشمول تخفیف</label>
                     <div class="picker-box">
-
-                        <input type="text" class="picker-search" data-search
-                            placeholder="جستجو بین کاربران...">
-
+                        <input type="text" class="picker-search" data-search placeholder="جستجو بین کاربران...">
                         <div class="picker-list" data-list>
-
                             @foreach($users as $user)
                                 @php
                                     $userId = $user->id;
                                     $userName = $user->name;
                                     $userPhone = $user->phoneNumber;
                                 @endphp
-
                                 <label class="picker-option"
                                     data-picker-option
                                     data-title="{{ $userName }} {{ $userPhone }}">
-
                                     <input
                                         type="checkbox"
                                         name="users[]"
                                         value="{{ $userId }}"
                                         {{ in_array($userId, old('users', [])) ? 'checked' : '' }}
                                     >
-
                                     <span>{{ $userName }}</span>
-
                                     <small class="picker-extra-info">
                                         {{ $userPhone ?: 'شماره تلفن ثبت نشده' }}
                                     </small>
-
                                 </label>
                             @endforeach
-
                         </div>
-
-                        <div class="picker-no-result hidden" data-no-result>
-                            موردی پیدا نشد.
-                        </div>
-
-                        <div class="picker-count" data-count>
-                            ۰ مورد انتخاب شده
-                        </div>
-
+                        <div class="picker-no-result hidden" data-no-result>موردی پیدا نشد.</div>
+                        <div class="picker-count" data-count>۰ مورد انتخاب شده</div>
                         <div class="picker-selected-items" data-selected></div>
-
                     </div>
-
                     @error('users')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
 
                 {{-- انتخاب دسته‌بندی‌ها --}}
                 <div data-picker="categories">
-
-                    <label class="vafadar-label">
-                        انتخاب دسته‌بندی‌های مشمول تخفیف
-                    </label>
-
+                    <label class="vafadar-label">انتخاب دسته‌بندی‌های مشمول تخفیف</label>
                     <div class="picker-box">
-
-                        <input
-                            type="text"
-                            class="picker-search"
-                            data-search
-                            placeholder="جستجو بین دسته‌بندی‌ها..."
-                        >
-
+                        <input type="text" class="picker-search" data-search placeholder="جستجو بین دسته‌بندی‌ها...">
                         <div class="picker-list" data-list>
-
                             @foreach($categories as $category)
                                 @php
                                     $categoryId = $category->id;
@@ -1040,55 +935,41 @@
                                     <label class="picker-option"
                                         data-picker-option
                                         data-title="{{ $categoryName }}">
-
                                         <input
                                             type="checkbox"
                                             name="categories[]"
                                             value="{{ $categoryId }}"
                                             {{ in_array($categoryId, old('categories', [])) ? 'checked' : '' }}
                                         >
-
                                         <span>{{ $categoryName }}</span>
-
                                     </label>
                                 @endif
                             @endforeach
-
                         </div>
-
-                        <div class="picker-no-result hidden" data-no-result>
-                            موردی پیدا نشد.
-                        </div>
-
-                        <div class="picker-count" data-count>
-                            ۰ مورد انتخاب شده
-                        </div>
-
+                        <div class="picker-no-result hidden" data-no-result>موردی پیدا نشد.</div>
+                        <div class="picker-count" data-count>۰ مورد انتخاب شده</div>
                         <div class="picker-selected-items" data-selected></div>
-
                     </div>
-
                     @error('categories')
                         <span class="vafadar-error">{{ $message }}</span>
                     @enderror
-
                 </div>
 
             </div>
 
             <!-- ===== فوتر ===== -->
-            <div class="vafadar-form-footer flex items-center justify-between mt-6 pt-6 border-t border-[#DBDFE9]">
+            <div class="vafadar-form-footer flex items-center justify-between mt-6 pt-6 border-t"
+                style="border-color: var(--ecommerce-border-light);">
 
                 <button type="submit" class="vafadar-btn">
                     <span>ثبت کد تخفیف</span>
-
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2.5">
                         <path d="M5 13l4 4L19 7"/>
                     </svg>
                 </button>
 
-                <span class="text-xs text-[#9A9CAE]">
+                <span class="text-xs" style="color: var(--ecommerce-text-muted);">
                     * تمامی فیلدها ضروری هستند
                 </span>
 
@@ -1125,10 +1006,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             codeInput.value = randomCode;
 
-            codeInput.classList.add('ring-2', 'ring-[#1B84FF]');
+            codeInput.classList.add('ring-2', 'ring-[#4C6B62]');
 
             setTimeout(function () {
-                codeInput.classList.remove('ring-2', 'ring-[#1B84FF]');
+                codeInput.classList.remove('ring-2', 'ring-[#4C6B62]');
             }, 400);
 
             codeInput.focus();
@@ -1267,7 +1148,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!searchInput || !counter || !selectedContainer) return;
 
-        // به‌روزرسانی وضعیت یک انتخاب‌گر
         function updatePicker() {
 
             const checkedItems = card.querySelectorAll(
@@ -1316,7 +1196,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             });
 
-            // به‌روزرسانی کلاس گزینه‌ها
             items.forEach(function (item) {
 
                 const checkbox = item.querySelector('input[type="checkbox"]');
@@ -1330,7 +1209,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         }
 
-        // جستجوی زنده
         function filterItems() {
 
             const query = searchInput.value.trim().toLowerCase();
@@ -1364,7 +1242,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         searchInput.addEventListener('input', filterItems);
 
-        // تغییر وضعیت چک‌باکس‌ها
         items.forEach(function (item) {
 
             const checkbox = item.querySelector('input[type="checkbox"]');
@@ -1375,7 +1252,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         });
 
-        // پاک کردن جستجو با Escape
         searchInput.addEventListener('keydown', function (event) {
 
             if (event.key === 'Escape') {
@@ -1388,7 +1264,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         });
 
-        // مقداردهی اولیه
         updatePicker();
         filterItems();
 
