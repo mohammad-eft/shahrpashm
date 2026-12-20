@@ -33,8 +33,21 @@
             </div>
         </div>
 
-        {{-- Form --}}
         <div class="p-6 lg:p-8 space-y-7">
+
+            {{-- نمایش خطاهای کلی --}}
+            @if ($errors->any())
+                <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                    <p class="text-sm font-bold text-red-700 mb-2">
+                        لطفاً خطاهای زیر را بررسی کنید:
+                    </p>
+                    <ul class="list-disc list-inside text-sm text-red-600 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <div>
                 <h3 class="text-sm font-bold text-[#1E3F34] mb-5">
@@ -43,47 +56,65 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
+                    {{-- نام --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             نام
                         </label>
                         <input type="text" name="name"
-                            value="{{ $user->name }}"
+                            value="{{ old('name', $user->name) }}"
                             placeholder="نام خود را وارد کنید"
-                            required
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+                            class="w-full bg-gray-50 border {{ $errors->has('name') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+
+                        @error('name')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
+                    {{-- نام خانوادگی --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             نام خانوادگی
                         </label>
                         <input type="text" name="family"
-                            value="{{ $user->family }}"
+                            value="{{ old('family', $user->family) }}"
                             placeholder="نام خانوادگی خود را وارد کنید"
-                            required
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+                            class="w-full bg-gray-50 border {{ $errors->has('family') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+
+                        @error('family')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
+                    {{-- شماره تلفن --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             شماره تلفن
                         </label>
-                        <input type="number" name="phoneNumber"
-                            value="{{ $user->phoneNumber }}"
+                        <input type="text" inputmode="numeric" name="phoneNumber"
+                            value="{{ old('phoneNumber', $user->phoneNumber) }}"
                             placeholder="شماره تلفن"
                             required
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+                            class="w-full bg-gray-50 border {{ $errors->has('phoneNumber') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+
+                        @error('phoneNumber')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
+                    {{-- ایمیل --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             ایمیل
                         </label>
                         <input type="email" name="email"
-                            value="{{ $user->email }}"
+                            value="{{ old('email', $user->email) }}"
                             placeholder="example@email.com"
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+                            class="w-full bg-gray-50 border {{ $errors->has('email') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+
+                        @error('email')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
                 </div>
@@ -96,31 +127,43 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
+                    {{-- رمز عبور --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             رمز عبور جدید
                         </label>
                         <input type="password" name="password"
                             placeholder="در صورت تغییر وارد کنید"
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+                            class="w-full bg-gray-50 border {{ $errors->has('password') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15">
+
                         <p class="text-xs text-gray-400 mt-2">
                             اگر قصد تغییر رمز را ندارید، این قسمت را خالی بگذارید.
                         </p>
+
+                        @error('password')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
+                    {{-- نقش کاربری --}}
                     <div>
                         <label class="block text-sm text-gray-600 mb-2">
                             نقش کاربری
                         </label>
                         <select name="role"
-                            class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15 cursor-pointer">
+                            class="w-full bg-gray-50 border {{ $errors->has('role') ? 'border-red-400' : 'border-gray-200' }} rounded-xl px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#6AA28D] focus:bg-white focus:ring-2 focus:ring-[#6AA28D]/15 cursor-pointer">
+
                             @foreach ($roles as $role)
                                 <option value="{{ $role->id }}"
-                                    @if ($role->id == $user->roles[0]->id) selected @endif>
+                                    @selected(old('role', $user->roles->first()?->id) == $role->id)>
                                     {{ $role->fa_title }}
                                 </option>
                             @endforeach
                         </select>
+
+                        @error('role')
+                            <p class="text-xs text-red-500 mt-2">{{ $message }}</p>
+                        @enderror
                     </div>
 
                 </div>
@@ -135,6 +178,7 @@
                 class="px-6 py-3 rounded-xl border border-gray-200 bg-white text-gray-600 text-sm hover:bg-gray-100 transition">
                 لغو تغییرات
             </button>
+
             @can('access',['edit_user'])
                 <button type="submit"
                     class="px-7 py-3 rounded-xl bg-[#1E3F34] text-white text-sm font-medium hover:bg-[#2B5949] transition shadow-sm">

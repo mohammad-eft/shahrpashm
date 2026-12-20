@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use IPPanel\Models\Response;
 use Log;
+use Illuminate\Validation\Rule;
+
 class UserController extends Controller
 {
     // public function home()
@@ -57,9 +59,9 @@ class UserController extends Controller
                 'phoneNumber' => $request->phoneNumber,
                 'password' => $password,
             ], ['phoneNumber'], ['password']);
-            $user_id = User::where('phoneNumber', $request->phoneNumber)->first();
-            role_user::create(['role_id' => 2, 'user_id' => $user_id->id]);
-            Auth::loginUsingId($user_id);
+            $user = User::where('phoneNumber', $request->phoneNumber)->first();
+            role_user::create(['role_id' => 2, 'user_id' => $user->id]);
+            Auth::login($user);
             return to_route('home');
         }
         return to_route('signup');
@@ -222,9 +224,42 @@ class UserController extends Controller
         return view('admin.users.edit', ['user' => $user, 'roles' => $roles, 'setting'=>$setting]);
     }
 
+
     public function update(Request $request)
     {
-        $user = User::find($request->id);
+        $user = User::findOrFail($request->id);
+
+        $request->validate([
+            'name' => ['nullable', 'string'],
+            'family' => ['nullable', 'string'],
+            'email' => ['nullable', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'phoneNumber' => [
+                'required',
+                Rule::unique('users', 'phoneNumber')->ignore($user->id),
+            ],
+            'password' => ['nullable', 'string', 'min:4'],
+            'role' => ['required'],
+            'main_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'name.string' => 'نام باید متن معتبر باشد.',
+            'family.string' => 'نام خانوادگی باید متن معتبر باشد.',
+
+            'email.email' => 'فرمت ایمیل معتبر نیست.',
+            'email.unique' => 'این ایمیل قبلاً ثبت شده است.',
+
+            'phoneNumber.required' => 'وارد کردن شماره تماس الزامی است.',
+            'phoneNumber.unique' => 'این شماره تماس قبلاً ثبت شده است.',
+
+            'password.min' => 'رمز عبور باید حداقل 4 کاراکتر باشد.',
+
+            'role.required' => 'انتخاب نقش کاربر الزامی است.',
+
+            'main_image.image' => 'فایل انتخاب‌شده باید تصویر باشد.',
+            'main_image.mimes' => 'فرمت تصویر باید jpg، jpeg، png یا webp باشد.',
+            'main_image.max' => 'حجم تصویر نباید بیشتر از ۲ مگابایت باشد.',
+        ]);
+
+     $user = User::find($request->id);
         if (isset($request->role)) {
             $role = role_user::where('user_id', $user->id)->delete();
             role_user::create([
@@ -330,24 +365,44 @@ class UserController extends Controller
 
     public function store_user(Request $request)
     {
+        $request->validate([
+            'name' => ['nullable', 'string'],
+            'family' => ['nullable', 'string'],
+
+            'phoneNumber' => [
+                'required',
+                Rule::unique('users', 'phoneNumber'),
+            ],
+
+            'password' => ['required', 'string', 'min:4'],
+            'role' => ['required'],
+        ], [
+            'name.string' => 'نام باید متن معتبر باشد.',
+            'family.string' => 'نام خانوادگی باید متن معتبر باشد.',
+
+            'phoneNumber.required' => 'وارد کردن شماره تماس الزامی است.',
+            'phoneNumber.unique' => 'این شماره تماس قبلاً ثبت شده است.',
+
+            'password.required' => 'وارد کردن رمز عبور الزامی است.',
+            'password.min' => 'رمز عبور باید حداقل 4 کاراکتر باشد.',
+
+            'role.required' => 'انتخاب نقش کاربر الزامی است.',
+        ]);
+
         $password = Hash::make($request->password);
-        // $path = null;
-        // if (isset($request->main_image)) {
-        //     $name = $request->main_image->getClientOriginalName();
-        //     $fullName = time()."_".$name;
-        //     $path = $request->file('main_image')->storeAs('images', $fullName, 'public');
-        // }
+
         $user_id = User::insertGetId([
             'name' => $request->name,
             'family' => $request->family,
             'phoneNumber' => $request->phoneNumber,
-            'email' => $request->email,
             'password' => $password,
         ]);
+
         role_user::create([
             'user_id' => $user_id,
             'role_id' => $request->role
         ]);
+
         return to_route('user.list');
     }
 
