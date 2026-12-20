@@ -261,6 +261,99 @@
         .vafadar-input { padding: 9px 12px; font-size: 12px; }
         .vafadar-submit-btn { padding: 12px; font-size: 14px; }
     }
+
+    /* ===== Upload field ===== */
+    .story-upload {
+        position: relative;
+        display: block;
+        width: 100%;
+        min-height: 174px;
+        padding: 22px;
+        border: 1.5px dashed var(--ecommerce-border-dashed, #D8D0C5);
+        border-radius: 16px;
+        background: linear-gradient(145deg, #FBFCFA 0%, #F4F7F4 100%);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+        overflow: hidden;
+    }
+    .story-upload:hover,
+    .story-upload.is-dragover {
+        border-color: var(--ecommerce-primary, #4C6B62);
+        background: #EDF3EF;
+        box-shadow: 0 0 0 4px rgba(76,107,98,.08);
+    }
+    .story-upload input[type="file"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .story-upload-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ecommerce-primary, #4C6B62);
+        background: #E5EEE8;
+        border-radius: 14px;
+    }
+    .story-upload-title {
+        display: block;
+        color: var(--ecommerce-text, #344B43);
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+    .story-upload-subtitle {
+        display: block;
+        color: var(--ecommerce-text-muted, #87978F);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+    .story-upload-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 12px;
+        padding: 8px 16px;
+        border-radius: 9px;
+        background: var(--ecommerce-primary, #4C6B62);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .story-upload-filename {
+        display: none;
+        margin: 12px auto 0;
+        max-width: 100%;
+        padding: 8px 12px;
+        border-radius: 9px;
+        background: #fff;
+        border: 1px solid var(--ecommerce-border-soft, #DCE8DF);
+        color: var(--ecommerce-text-secondary, #465F56);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+    .story-upload-filename.is-visible { display: block; }
+    .story-upload-hint {
+        margin-top: 9px;
+        color: var(--ecommerce-text-muted, #87978F);
+        font-size: 11px;
+        line-height: 1.9;
+    }
+    @media (max-width: 480px) {
+        .story-upload { min-height: 158px; padding: 18px 12px; }
+    }
+
 </style>
 
 <div class="w-full flex justify-center py-6 px-4">
@@ -350,18 +443,34 @@
             <div class="mb-4">
                 <label class="vafadar-label">عکس</label>
 
-                <input
-                    type="file"
-                    name="img"
-                    class="vafadar-input"
-                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                >
-
-                <p class="vafadar-hint">
-                    فرمت‌های مجاز: JPG، JPEG، PNG و WEBP
-                    <br>
-                    حداکثر حجم تصویر: ۳۰ مگابایت
-                </p>
+                <label class="story-upload" for="story-upload-file">
+                    <input
+                        id="story-upload-file"
+                        type="file"
+                        name="img"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        required
+                    >
+                    <span class="story-upload-icon" aria-hidden="true">
+                        <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.7"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m20 15-5-5L5 20"/>
+                        </svg>
+                    </span>
+                    <span class="story-upload-title">تصویر استوری را انتخاب کنید</span>
+                    <span class="story-upload-subtitle">فایل را اینجا رها کنید یا از دکمه زیر انتخاب کنید</span>
+                    <span class="story-upload-action">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+                        </svg>
+                        انتخاب فایل
+                    </span>
+                    <span class="story-upload-filename" aria-live="polite"></span>
+                </label>
+                <p class="story-upload-hint">فرمت‌های مجاز: JPG، JPEG، PNG و WEBP · حداکثر حجم: ۳۰ مگابایت</p>
 
                 @error('img')
                     <p class="vafadar-error-text">{{ $message }}</p>
@@ -391,6 +500,57 @@
             messageElement.classList.add('opacity-0');
         }, 4000);
     }
+</script>
+
+
+<script>
+    (function () {
+        const uploadBox = document.querySelector('.story-upload');
+        if (!uploadBox) return;
+
+        const fileInput = uploadBox.querySelector('input[type="file"]');
+        const fileName = uploadBox.querySelector('.story-upload-filename');
+
+        function showSelectedFile(file) {
+            if (!file) {
+                fileName.textContent = '';
+                fileName.classList.remove('is-visible');
+                return;
+            }
+            fileName.textContent = 'فایل انتخاب‌شده: ' + file.name;
+            fileName.classList.add('is-visible');
+        }
+
+        fileInput.addEventListener('change', function () {
+            showSelectedFile(this.files && this.files[0]);
+        });
+
+        ['dragenter', 'dragover'].forEach(function (eventName) {
+            uploadBox.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                uploadBox.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function (eventName) {
+            uploadBox.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                uploadBox.classList.remove('is-dragover');
+            });
+        });
+
+        uploadBox.addEventListener('drop', function (event) {
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || !files.length) return;
+
+            try {
+                fileInput.files = files;
+                showSelectedFile(files[0]);
+            } catch (error) {
+                // In browsers that prevent assigning dropped files, the user can use the picker.
+            }
+        });
+    })();
 </script>
 
 @endsection
