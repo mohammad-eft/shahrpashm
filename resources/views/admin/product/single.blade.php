@@ -313,7 +313,7 @@
 
                                     @if ($showInquiryButton)
                                         <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-2 w-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
-                                            جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+                                            {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
                                         </a>
                                     @else
                                         <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }}
@@ -496,7 +496,7 @@
 
                 @if ($showInquiryButton)
                     <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-1.5 w-full h-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
-                        جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+                        {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
                     </a>
                 @else
                     <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }} onclick="addToCart(this)" data-product-id="{{ $product->id }}"
@@ -627,10 +627,13 @@
                     // قیمت معتبر = قیمت سوم (حتی صفر) یا قیمت نهایی بزرگ‌تر از صفر
                     if (stock >= 1 && (hasThird || finalPrice > 0)) return;
 
+                    const inquiryLabel = finalPrice <= 0 && !hasThird
+                        ? ' استعلام کلیک کنید'
+                        : ` استعلام قیمت ${inquiryPhone}`;
                     control.innerHTML = `
-                        <a href="tel:${inquiryPhone}" aria-label="جهت استعلام قیمت ${inquiryPhone}" title="جهت استعلام قیمت ${inquiryPhone}"
+                        <a href="tel:${inquiryPhone}" aria-label="${inquiryLabel}" title="${inquiryLabel}"
                            class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
-                            <span class="text-xs font-bold">جهت استعلام قیمت ${inquiryPhone}</span>
+                            <span class="text-xs font-bold">${inquiryLabel}</span>
                         </a>`;
                 });
             }
@@ -743,115 +746,107 @@
                 const valueId = isLeaf ? value.id : '';
                 const cartKey = isLeaf ? `${window.productId}:${valueId}` : '';
                 const selectedFeatures = isLeaf ? path : [];
-                // قیمت نهایی ترکیب؛ صفر یعنی غیرقابل خرید
-                const hasThird = isLeaf && value.third_price !== null && value.third_price !== undefined && value.third_price !== '';
+
+                const hasThird = isLeaf && value.third_price !== null &&
+                    value.third_price !== undefined && value.third_price !== '';
                 const thirdPrice = hasThird ? Number(value.third_price) : null;
-                const freeByThird = hasThird && thirdPrice === 0;
                 const primaryPrice = isLeaf ? Number(value.original_price || 0) : 0;
                 const leafPrice = isLeaf
-                    ? (hasThird ? thirdPrice : (Number(value.special_price || 0) > 0 ? Number(value.special_price) : primaryPrice))
+                    ? (hasThird
+                        ? thirdPrice
+                        : (Number(value.special_price || 0) > 0
+                            ? Number(value.special_price)
+                            : primaryPrice))
                     : 0;
                 const noPrice = isLeaf && leafPrice <= 0 && !hasThird;
+                const needsInquiry = isLeaf && (stock < 1 || noPrice);
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
-                    if (isLeaf) {
-                        const inCart = findInCart(cartKey);
-
-                        if (inCart && typeof renderProductQuantityControl === 'function') {
-                            renderProductQuantityControl(control, inCart);
-                        } else if (typeof restoreProductAddButton === 'function') {
-                            restoreProductAddButton(control);
-                        } else {
-                            control.innerHTML = `
-                            <button type="button"
-                                    onclick="addToCart(this)"
-                                    aria-label="افزودن به سبد خرید"
-                                    title="افزودن به سبد خرید"
-                                    class="${ADD_BTN_CLASS}">
-                                ${CART_ICON}
-                            </button>`;
-                        }
-                    } else if (typeof restoreProductAddButton === 'function') {
-                        restoreProductAddButton(control);
-                    }
-
+                    // ابتدا مشخصات متغیر انتخاب‌شده را ثبت می‌کنیم تا توابع سبد خرید
+                    // هیچ‌وقت با dataset متغیر قبلی اجرا نشوند.
                     control.dataset.productId = String(window.productId);
                     control.dataset.featureValueId = isLeaf ? String(valueId) : '';
                     control.dataset.cartKey = cartKey;
                     control.dataset.count = String(stock);
                     control.dataset.noPrice = noPrice ? '1' : '';
-
-                    control.dataset.originalPrice = isLeaf && value.original_price != null ?
-                        String(value.original_price) :
-                        '';
-
-                    control.dataset.specialPrice = isLeaf && value.special_price != null ?
-                        String(value.special_price) :
-                        '';
-
-                    control.dataset.thirdPrice = isLeaf && value.third_price != null ?
-                        String(value.third_price) :
-                        '';
-                        
+                    control.dataset.originalPrice = isLeaf && value.original_price != null
+                        ? String(value.original_price)
+                        : '';
+                    control.dataset.specialPrice = isLeaf && value.special_price != null
+                        ? String(value.special_price)
+                        : '';
+                    control.dataset.thirdPrice = isLeaf && value.third_price != null
+                        ? String(value.third_price)
+                        : '';
                     control.dataset.weight = isLeaf && value.weight != null
                         ? String(value.weight)
-                        : ''
-
+                        : '';
                     control.dataset.selectedFeatures = JSON.stringify(selectedFeatures);
-
                     control.dataset.valueIds = JSON.stringify(
                         isLeaf ? path.map(item => Number(item.id)) : []
                     );
 
-                    const quantityInput = control.querySelector('input[type="number"]');
-                    const plusButton = control.querySelector('button[data-state="+"]');
+                    // اگر همین ترکیب از قبل در سبد است، کنترل تعداد آن حفظ شود.
+                    const inCart = isLeaf ? findInCart(cartKey) : null;
+                    if (inCart && typeof renderProductQuantityControl === 'function') {
+                        renderProductQuantityControl(control, inCart);
 
-                    if (quantityInput && plusButton) {
-                        const currentQuantity = Number(quantityInput.value || 0);
-                        const reachedStock = stock < 1 || currentQuantity >= stock;
-
-                        plusButton.disabled = reachedStock;
-                        plusButton.classList.toggle('cursor-no-drop', reachedStock);
-                        plusButton.classList.toggle('opacity-50', reachedStock);
-                        plusButton.classList.toggle('cursor-pointer', !reachedStock);
+                        const quantityInput = control.querySelector('input[type="number"]');
+                        const plusButton = control.querySelector('button[data-state="+"]');
+                        if (quantityInput && plusButton) {
+                            const currentQuantity = Number(quantityInput.value || 0);
+                            const reachedStock = stock < 1 || currentQuantity >= stock;
+                            plusButton.disabled = reachedStock;
+                            plusButton.classList.toggle('cursor-no-drop', reachedStock);
+                            plusButton.classList.toggle('opacity-50', reachedStock);
+                            plusButton.classList.toggle('cursor-pointer', !reachedStock);
+                        }
+                        return;
                     }
 
-                    // اگر کنترل +/- نمایش داده می‌شود، دیگر دکمه‌ی افزودن را دست نزن
-                    if (quantityInput) return;
-
-                    const button = control.querySelector('button');
-                    if (!button) return;
-
-                    const blocked = !isLeaf || stock < 1 || noPrice;
-
-                    button.disabled = blocked;
-                    button.classList.toggle('opacity-50', blocked);
-                    button.classList.toggle('cursor-not-allowed', blocked);
+                    // وضعیت هر انتخاب از نو ساخته می‌شود؛ بنابراین اگر قبلاً لینک
+                    // استعلام بوده، انتخاب بعدی به‌درستی می‌تواند دکمه خرید شود.
+                    if (needsInquiry) {
+                        const inquiryLabel = noPrice
+                            ? ' استعلام کلیک کنید'
+                            : ` استعلام قیمت ${inquiryPhone}`;
+                        control.innerHTML = `
+                            <a href="tel:${inquiryPhone}"
+                               aria-label="${inquiryLabel}"
+                               title="${inquiryLabel}"
+                               class="${ADD_BTN_CLASS} cursor-pointer">
+                                <span class="text-xs font-bold">${inquiryLabel}</span>
+                            </a>`;
+                        return;
+                    }
 
                     if (!isLeaf) {
-                        button.innerHTML = `
-                        <span class="text-xs font-bold">
-                            ابتدا زیرمجموعه را انتخاب کنید
-                        </span>`;
-
-                        button.removeAttribute('onclick');
-                    } else if (stock < 1 || noPrice) {
-                        button.outerHTML = `<a href="tel:${inquiryPhone}" aria-label="جهت استعلام قیمت ${inquiryPhone}" title="جهت استعلام قیمت ${inquiryPhone}" class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed"><span class="text-xs font-bold">جهت استعلام قیمت ${inquiryPhone}</span></a>`;
-                    } else {
-                        button.innerHTML = CART_ICON;
-                        button.setAttribute('onclick', 'addToCart(this)');
-                        button.setAttribute('aria-label', 'افزودن به سبد خرید');
-                        button.setAttribute('title', 'افزودن به سبد خرید');
+                        control.innerHTML = `
+                            <button type="button" disabled
+                                    aria-label="ابتدا زیرمجموعه را انتخاب کنید"
+                                    title="ابتدا زیرمجموعه را انتخاب کنید"
+                                    class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
+                                <span class="text-xs font-bold">ابتدا زیرمجموعه را انتخاب کنید</span>
+                            </button>`;
+                        return;
                     }
+
+                    control.innerHTML = `
+                        <button type="button"
+                                onclick="addToCart(this)"
+                                aria-label="افزودن به سبد خرید"
+                                title="افزودن به سبد خرید"
+                                class="${ADD_BTN_CLASS} cursor-pointer">
+                            ${CART_ICON}
+                        </button>`;
                 });
 
                 document.querySelectorAll('[data-feature-stock-message]').forEach(stockMessage => {
-                    stockMessage.textContent = isLeaf ?
-                        (stock > 0 ?
-                            `موجودی: ${stock.toLocaleString('fa-IR')} عدد` :
-                            'این ترکیب در حال حاضر موجود نیست.') :
-                        '';
-
+                    stockMessage.textContent = isLeaf
+                        ? (stock > 0
+                            ? `موجودی: ${stock.toLocaleString('fa-IR')} عدد`
+                            : 'این ترکیب در حال حاضر موجود نیست.')
+                        : '';
                     stockMessage.classList.toggle('hidden', !isLeaf);
                 });
 

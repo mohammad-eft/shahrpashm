@@ -805,7 +805,7 @@
                                     {{-- قیمت ثبت نشده یا موجودی صفر: به جای «ناموجود» شماره‌ی استعلام قیمت --}}
                                     <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
                                         class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
-                                        جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+                                        {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
                                     </a>
                                 @endif
 
@@ -1301,13 +1301,13 @@
             else if (index < 0) currentSlide = totalSlides - 1;
             else currentSlide = index;
             
-            // تغییر جهت حرکت به راست (مثبت) برای RTL
+            // تغییر  حرکت به راست (مثبت) برای RTL
             slides.style.transform = `translateX(${currentSlide * 100}%)`;
         }
         // معکوس کردن عملکرد دکمه‌ها برای RTL
         document.querySelector('.next').addEventListener('click', () => showSlide(currentSlide - 1));
         document.querySelector('.prev').addEventListener('click', () => showSlide(currentSlide + 1));
-        // تغییر جهت حرکت اتوماتیک
+        // تغییر  حرکت اتوماتیک
         setInterval(() => showSlide(currentSlide - 1), 5000);
 
         // مقداردهی اولیه

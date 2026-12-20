@@ -5,7 +5,7 @@ function getSingleProductInquiryText() {
         ?? document.querySelector('[data-footer-phone]')?.dataset.footerPhone
         ?? '';
     const cleanPhone = String(phone || '').trim();
-    return cleanPhone ? `جهت استعلام قیمت ${cleanPhone}` : 'جهت استعلام قیمت';
+    return cleanPhone ? ` استعلام قیمت ${cleanPhone}` : ' استعلام قیمت';
 }
 
 function escapeSingleHtml(value) {
@@ -63,8 +63,18 @@ if (!hasFeatureSelector) {
 
             // قیمت سوم = ۰ یعنی رایگان و خرید مجاز است؛ بدون قیمت سوم و با قیمت ۰ یعنی استعلام قیمت
             const noPrice = finalPrice <= 0 && !hasThirdPrice;
-            if (noPrice || stock < 1) {
-                // بدون قیمت یا موجودی صفر: به جای «ناموجود» همیشه «جهت استعلام قیمت + شماره»
+            if (noPrice) {
+                const label = ' استعلام کلیک کنید';
+                const safeLabel = escapeSingleHtml(label);
+                const phone = String(window.footerPhone || window.settingFooterPhone || '').trim();
+                btn.innerHTML = `
+                    <a href="tel:${phone}"
+                       aria-label="${safeLabel}" title="${safeLabel}"
+                       class="w-full h-full px-4 bg-(--pastel-pink) flex gap-2 justify-center items-center rounded-xl transition-all duration-300 cursor-pointer">
+                        <span class="lg:text-sm text-[10px] text-white font-bold transition-all duration-300">${safeLabel}</span>
+                    </a>
+                `;
+            } else if (stock < 1) {
                 const label = escapeSingleHtml(getSingleProductInquiryText());
                 btn.innerHTML = `
                     <button type="button" disabled aria-label="${label}" title="${label}"
@@ -151,7 +161,7 @@ allVariants.forEach(variant => {
         const showOldPrice = primaryPrice > 0 && (hasSecondary || hasThird) && finalPrice < primaryPrice && !isInquiry;
         const priceLabel = isFree
             ? 'رایگان'
-            : (isInquiry ? getSingleProductInquiryText() : finalPrice.toLocaleString('fa-IR'));
+            : (isInquiry ? ' استعلام کلیک کنید' : finalPrice.toLocaleString('fa-IR'));
 
         priceBox.classList.remove('hidden');
         priceBox.classList.add('flex');
