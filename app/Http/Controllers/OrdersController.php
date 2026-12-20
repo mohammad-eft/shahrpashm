@@ -103,18 +103,17 @@ class OrdersController extends Controller
      */
     private function resolveOrderUnitPrice(product $product, ?ProductFeatureValue $featureValue): int
     {
-        // محصول متغیر: قیمت ترکیب (فقط اگر واقعاً قیمت داشته باشد)
+        // محصول متغیر: ابتدا قیمت ویژه همان ترکیب
         if ($featureValue) {
-            $price = $this->positivePrice($featureValue->special_price)
-                ?? $this->positivePrice($featureValue->original_price);
-
-            if ($price !== null) {
-                return $price;
-            }
+            return $this->positivePrice($featureValue->third_price)
+                ?? $this->positivePrice($featureValue->special_price)
+                ?? $this->positivePrice($featureValue->original_price)
+                ?? 0;
         }
 
-        // محصول ثابت: قیمت خود محصول
-        return $this->positivePrice($product->secondary_price)
+        // محصول ساده: ابتدا قیمت ویژه محصول
+        return $this->positivePrice($product->third_price)
+            ?? $this->positivePrice($product->secondary_price)
             ?? $this->positivePrice($product->primary_price)
             ?? 0;
     }
@@ -125,12 +124,14 @@ class OrdersController extends Controller
     private function resolveOriginalUnitPrice(product $product, ?ProductFeatureValue $featureValue, int $finalUnitPrice): int
     {
         $featureHasPrice = $featureValue && (
+            $this->positivePrice($featureValue->third_price) ||
             $this->positivePrice($featureValue->special_price) ||
             $this->positivePrice($featureValue->original_price)
         );
 
         $original = $featureHasPrice
             ? $this->positivePrice($featureValue->original_price)
+                ?? $this->positivePrice($product->primary_price)
             : $this->positivePrice($product->primary_price);
 
         return max($original ?? $finalUnitPrice, $finalUnitPrice);
@@ -179,7 +180,7 @@ class OrdersController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
         $request->validate([
             'name' => ['required', 'string', 'max:191'],
             'family' => ['required', 'string', 'max:191'],
@@ -593,17 +594,12 @@ class OrdersController extends Controller
                     }
 
                     // قیمت اصلی پکیج
-                    $originalUnitPrice = (int) (
-                        $pack->primary_price ?? 0
-                    );
+                    $originalUnitPrice = (int) ($pack->primary_price ?? 0);
 
-                    // قیمت نهایی پکیج
-                    $unitPrice = (
-                        $pack->secondary_price !== null &&
-                        (int) $pack->secondary_price > 0
-                    )
-                        ? (int) $pack->secondary_price
-                        : $originalUnitPrice;
+                    // قیمت نهایی پکیج: ابتدا قیمت ویژه
+                    $unitPrice = $this->positivePrice($pack->third_price)
+                        ?? $this->positivePrice($pack->secondary_price)
+                        ?? $originalUnitPrice;
 
                     $originalUnitPrice = max(
                         $originalUnitPrice,
@@ -778,20 +774,27 @@ class OrdersController extends Controller
                 // قیمت ذخیره‌شده هنگام ثبت سفارش
                 $finalUnitPrice = (int) $cart->unit_price;
             } elseif ($pack) {
-                // قیمت پکیج
-                $finalUnitPrice = (int) ($pack->primary_price ?? 0);
+                // قیمت پکیج: ابتدا قیمت ویژه
+                $finalUnitPrice = $this->positivePrice($pack->third_price)
+                    ?? $this->positivePrice($pack->secondary_price)
+                    ?? $this->positivePrice($pack->primary_price)
+                    ?? 0;
             } elseif ($featureValue) {
-                // قیمت محصول متغیر
-                $finalUnitPrice = (int) (
-                    $featureValue->special_price
-                        ?? $featureValue->price
-                        ?? $featureValue->original_price
-                        ?? $product?->primary_price
-                        ?? 0
-                );
+                // محصول متغیر: ابتدا قیمت ویژه ترکیب
+                $finalUnitPrice = $this->positivePrice($featureValue->third_price)
+                    ?? $this->positivePrice($featureValue->special_price)
+                    ?? $this->positivePrice($featureValue->price)
+                    ?? $this->positivePrice($featureValue->original_price)
+                    ?? $this->positivePrice($product?->third_price)
+                    ?? $this->positivePrice($product?->secondary_price)
+                    ?? $this->positivePrice($product?->primary_price)
+                    ?? 0;
             } else {
-                // قیمت محصول ساده
-                $finalUnitPrice = (int) ($product?->primary_price ?? 0);
+                // محصول ساده: ابتدا قیمت ویژه
+                $finalUnitPrice = $this->positivePrice($product?->third_price)
+                    ?? $this->positivePrice($product?->secondary_price)
+                    ?? $this->positivePrice($product?->primary_price)
+                    ?? 0;
             }
 
             // محاسبه مبلغ نهایی ردیف
@@ -830,10 +833,13 @@ class OrdersController extends Controller
             $orderTotal - $productsFinalTotal
         );
 
-        // هزینه ارسال
-        // $shippingCost = 0;
-        // هزینه ارسال: سفارش‌های قدیمی (بدون total_weight) هزینه ارسال نداشتن
-        if ($order->total_weight === null || $order->carts->isEmpty()) {
+        // هزینه ارسال: در صورت رایگان بودن ارسال، مبلغ صفر است.
+        if (
+            ($order->is_free_shipping ?? false) ||
+            ($order->free_shipping ?? false) ||
+            $order->total_weight === null ||
+            $order->carts->isEmpty()
+        ) {
             $shippingCost = 0;
         } else {
             $setting = homeSetting::document();

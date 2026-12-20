@@ -3,6 +3,23 @@
 شهرپشم | {{ $pack->title }}
 @endsection
 @section('content')
+@php
+    $packPrimary = (float) ($pack->primary_price ?? 0);
+    $packSecondary = (float) ($pack->secondary_price ?? 0);
+    $packHasThird = $pack->third_price !== null && $pack->third_price !== '';
+    $packThird = $packHasThird ? (float) $pack->third_price : 0;
+    // اولویت: قیمت سوم (حتی صفر = رایگان) ← قیمت دوم ← قیمت اصلی
+    $packFinal = $packHasThird ? $packThird : ($packSecondary > 0 ? $packSecondary : $packPrimary);
+    $packFree = $packHasThird && $packThird == 0.0;
+    $packNeedsInquiry = !$packHasThird && $packFinal <= 0;
+    $packShowOld = !$packNeedsInquiry && $packPrimary > 0 && $packFinal < $packPrimary;
+    $packPercent = $packShowOld ? (int) round((1 - $packFinal / $packPrimary) * 100) : 0;
+    $packStock = (int) ($stock ?? 0);
+    // قیمت نداشتن یا موجودی صفر: به جای «ناموجود» شماره‌ی استعلام قیمت
+    $packShowInquiry = $packNeedsInquiry || $packStock < 1;
+    $packSaving = $packNeedsInquiry ? 0 : max(0, (float) ($itemsTotal ?? 0) - $packFinal);
+@endphp
+<script>window.footerPhone = @json($setting['footerPhone'] ?? '');</script>
 <style>
     .cart_shdow {
         box-shadow: 0 0 3px 2px rgb(239, 238, 238);
@@ -85,10 +102,10 @@
             </div>
         </div>
 
-        @if ($saving > 0)
+        @if ($packSaving > 0)
         <div class="w-full bg-[#CFECD2] text-[#0B4D32] rounded-xl p-3 text-sm font-bold text-center">
             با خرید این پک
-            <span class="in-fa">{{ number_format($saving) }}</span>
+            <span class="in-fa">{{ number_format($packSaving) }}</span>
             تومان نسبت به خرید جداگانه صرفه‌جویی می‌کنید
         </div>
         @endif
@@ -155,27 +172,30 @@
         </div>
         <div class="w-full flex flex-col gap-5 justify-between items-center">
             <div class="w-full flex flex-col gap-2 justify-center items-end max-lg:order-1">
-                @if ($pack->secondary_price)
-                <div class="flex gap-1 justify-start items-start text-[#0B4D32] font-bold">
-                    <span class="in-fa">{{ number_format($pack->secondary_price) }}</span>
-                    <span>تومان</span>
-                </div>
-                <div class="flex gap-1 justify-start items-center">
-                    <del class="flex gap-1 justify-start items-start text-xs text-[#BBBABC]">
-                        <span class="in-fa">{{ number_format($pack->primary_price) }}</span>
-                        <span>تومان</span>
-                    </del>
-                    <div
-                        class="flex gap-1 justify-start items-start bg-[#CFECD2] text-xs text-[#0B4D32] font-bold p-1 rounded-full">
-                        {{-- <span>تخفیف</span>  --}}
-                        <span class="in-fa">{{ $pack->percent }} %</span>
-                    </div>
-                </div>
+                @if ($packNeedsInquiry)
+                    {{-- متن «جهت استعلام قیمت» فقط یک بار و روی دکمه نمایش داده می‌شود --}}
                 @else
-                <div class="flex gap-1 justify-start items-start text-[#0B4D32] font-bold">
-                    <span class="in-fa">{{ number_format($pack->primary_price) }}</span>
-                    <span>تومان</span>
-                </div>
+                    @if ($packShowOld)
+                    <div class="flex gap-1 justify-start items-center">
+                        <del class="flex gap-1 justify-start items-start text-xs text-[#BBBABC]">
+                            <span class="in-fa">{{ number_format($packPrimary) }}</span>
+                            <span>تومان</span>
+                        </del>
+                        <div class="flex gap-1 justify-start items-start bg-[#CFECD2] text-xs text-[#0B4D32] font-bold p-1 rounded-full">
+                            <span class="in-fa">{{ $packPercent }} %</span>
+                        </div>
+                    </div>
+                    @endif
+                    @if ($packFree)
+                    <div class="flex gap-1 justify-start items-start text-emerald-700 font-bold">
+                        <span>رایگان</span>
+                    </div>
+                    @else
+                    <div class="flex gap-1 justify-start items-start text-[#0B4D32] font-bold">
+                        <span class="in-fa">{{ number_format($packFinal) }}</span>
+                        <span>تومان</span>
+                    </div>
+                    @endif
                 @endif
             </div>
 
@@ -188,7 +208,16 @@
         </div>
     </div>
     @else --}}
-    <div class="w-full addPackToCartBtn" data-pack-id="{{ $pack->id }}" data-count="{{ $stock }}" data-price="{{ (int) $packPrice }}">
+    <div class="w-full h-12 addPackToCartBtn" data-pack-id="{{ $pack->id }}" data-count="{{ $packStock }}" data-price="{{ (int) $packFinal }}"
+        data-original-price="{{ $pack->primary_price ?? 0 }}"
+        data-special-price="{{ $pack->secondary_price ?? '' }}"
+        data-third-price="{{ $pack->third_price ?? '' }}">
+        @if ($packShowInquiry)
+        <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
+            class="w-full px-2 h-12 flex gap-2 justify-center items-center rounded-xl bg-(--light-green-btn) opacity-50 text-(--primary-text-color) text-xs lg:text-sm font-bold">
+            جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+        </a>
+        @else
         <button onclick="addPackToCart(this)" class="w-full px-2 h-12 transition-all duration-300 hover:bg-(--green-btn) cursor-pointer group bg-(--light-green-btn) flex gap-2 justify-center items-center rounded-xl" data-pack-id="{{ $pack->id }}">
             <div>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"
@@ -200,6 +229,7 @@
             </div>
             <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 group-hover:text-white">افزودن به سبد خرید</span>
         </button>
+        @endif
     </div>
     {{-- @endif --}}
 

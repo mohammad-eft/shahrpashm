@@ -28,8 +28,6 @@ let addToCartBtns = document.querySelectorAll('.addToCartBtns');
 const hasFeatureSelector = !!document.getElementById('productFeatureSelector');
 
 // بازیابی سبد خرید برای محصولات ساده
-// صفحه محصولات متغیر توسط اسکریپت اختصاصی خودش مدیریت می‌شود
-// بازیابی سبد خرید برای محصولات ساده
 // محصولات متغیر توسط اسکریپت اختصاصی خودشان مدیریت می‌شوند
 if (!hasFeatureSelector) {
 
@@ -66,8 +64,8 @@ if (!hasFeatureSelector) {
             // قیمت سوم = ۰ یعنی رایگان و خرید مجاز است؛ بدون قیمت سوم و با قیمت ۰ یعنی استعلام قیمت
             const noPrice = finalPrice <= 0 && !hasThirdPrice;
             if (noPrice || stock < 1) {
-                // اولویت با استعلام قیمت است؛ «ناموجود» فقط وقتی قیمت معتبر دارد و موجودی تمام شده
-                const label = escapeSingleHtml(noPrice ? getSingleProductInquiryText() : 'ناموجود');
+                // بدون قیمت یا موجودی صفر: به جای «ناموجود» همیشه «جهت استعلام قیمت + شماره»
+                const label = escapeSingleHtml(getSingleProductInquiryText());
                 btn.innerHTML = `
                     <button type="button" disabled aria-label="${label}" title="${label}"
                         class="w-full px-4 h-full bg-(--pastel-pink) flex gap-2 justify-center items-center rounded-xl relative after:absolute after:w-full after:h-full after:content-[''] after:top-0 after:right-0 after:bg-white/30 after:rounded-xl transition-all duration-300 cursor-not-allowed opacity-50">
@@ -138,8 +136,8 @@ allVariants.forEach(variant => {
         const hasThird = hasThirdPrice;
 
         // قیمت انتخاب‌شده باید دقیقاً با همان ترکیب به addToCart برسد.
-        const selectedCartButton = document.querySelector('.addToCartBtns');
-        if (selectedCartButton) {
+        // همه‌ی دکمه‌ها (دسکتاپ + نوار موبایل) باید همین قیمت‌ها را داشته باشند.
+        document.querySelectorAll('.addToCartBtns').forEach(selectedCartButton => {
             selectedCartButton.dataset.originalPrice = String(primaryPrice);
             selectedCartButton.dataset.specialPrice = String(specialPrice);
             if (hasThirdPrice) {
@@ -147,7 +145,7 @@ allVariants.forEach(variant => {
             } else {
                 delete selectedCartButton.dataset.thirdPrice;
             }
-        }
+        });
         const isFree = hasThird && finalPrice === 0;          // قیمت سوم صفر = رایگان
         const isInquiry = !hasThird && finalPrice <= 0;       // قیمت صفر و بدون قیمت سوم = استعلام قیمت
         const showOldPrice = primaryPrice > 0 && (hasSecondary || hasThird) && finalPrice < primaryPrice && !isInquiry;

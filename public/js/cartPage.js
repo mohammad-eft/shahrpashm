@@ -285,11 +285,10 @@
 
                 <div class="w-16 h-20 sm:w-20 sm:h-24 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-xl flex items-center justify-center text-2xl shrink-0 overflow-hidden">
 
-                    ${
-                        image
-                            ? `<img src="${escapeHtml(getImagePath(image))}" class="size-full object-cover" alt="">`
-                            : ''
-                    }
+                    ${image
+                ? `<img src="${escapeHtml(getImagePath(image))}" class="size-full object-cover" alt="">`
+                : ''
+            }
 
                 </div>
 
@@ -302,20 +301,18 @@
                         ${hasThirdPrice(product) ? '<span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200 px-2.5 py-1 text-[10px] font-extrabold text-amber-700 shadow-sm">★ قیمت ویژه</span>' : ''}
                     </div>
 
-                    ${
-                        description
-                            ? `<p class="text-xs text-gray-500 mt-0.5 mb-2">${escapeHtml(description)}</p>`
-                            : ''
-                    }
+                    ${description
+                ? `<p class="text-xs text-gray-500 mt-0.5 mb-2">${escapeHtml(description)}</p>`
+                : ''
+            }
 
-                    ${
-                        featureHtml
-                            ? `<div class="flex flex-wrap items-center gap-2 text-xs text-indigo-700 mb-3">${featureHtml}</div>`
-                            : ''
-                    }
+                    ${featureHtml
+                ? `<div class="flex flex-wrap items-center gap-2 text-xs text-indigo-700 mb-3">${featureHtml}</div>`
+                : ''
+            }
 
                     <div
-                        class="w-full lg:w-1/4 p-2 flex gap-2 justify-center items-center rounded-xl addToCartBtns"
+                        class="w-full lg:w-1/3 min-w-[130px] h-11 p-2 flex gap-2 justify-center items-center rounded-xl bg-[#07563D] hover:bg-[#0B3F2F] text-white transition-all duration-300 addToCartBtns"
                         data-product-id="${escapeHtml(productId)}"
                         data-cart-key="${escapeHtml(key)}"
                         data-feature-value-id="${escapeHtml(product.feature_value_id || '')}"
@@ -329,7 +326,7 @@
                         <button
                             type="button"
                             onclick="setCount(this)"
-                            class="w-1/3 text-lg font-bold text-white flex justify-center items-center ${quantity >= stock ? 'cursor-no-drop' : 'cursor-pointer'}"
+                            class="w-1/3 text-lg font-bold text-white flex justify-center items-center ${quantity >= stock ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
                             ${quantity >= stock ? 'disabled' : ''}
                             data-state="+">
                             +
@@ -337,7 +334,7 @@
 
                         <input
                             type="number"
-                            class="w-1/3 text-sm text-center outline-none text-white"
+                            class="w-1/3 text-sm text-center outline-none bg-transparent text-white in-fa"
                             readonly
                             value="${quantity}"
                         >
@@ -409,11 +406,10 @@
 
                 <div class="w-16 h-20 sm:w-20 sm:h-24 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-xl flex items-center justify-center text-2xl shrink-0 overflow-hidden">
 
-                    ${
-                        image
-                            ? `<img src="${escapeHtml(getImagePath(image))}" class="size-full object-cover" alt="">`
-                            : ''
-                    }
+                    ${image
+                ? `<img src="${escapeHtml(getImagePath(image))}" class="size-full object-cover" alt="">`
+                : ''
+            }
 
                 </div>
 
@@ -426,21 +422,20 @@
                         ${hasThirdPrice(pack) ? '<span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200 px-2.5 py-1 text-[10px] font-extrabold text-amber-700 shadow-sm">★ ویژه</span>' : ''}
                     </div>
 
-                    ${
-                        description
-                            ? `<p class="text-xs text-gray-500 mt-0.5 mb-3">${escapeHtml(description)}</p>`
-                            : ''
-                    }
+                    ${description
+                ? `<p class="text-xs text-gray-500 mt-0.5 mb-3">${escapeHtml(description)}</p>`
+                : ''
+            }
 
                     <div
-                        class="w-full lg:w-1/4 p-2 flex gap-2 justify-center transition-all duration-300 hover:bg-(--green-btn) group cursor-pointer bg-(--light-green-btn) items-center rounded-xl addPackToCartBtn"
+                        class="w-full lg:w-1/3 min-w-[130px] h-11 p-2 flex gap-2 justify-center transition-all duration-300 bg-[#07563D] hover:bg-[#0B3F2F] text-white items-center rounded-xl addPackToCartBtn"
                         data-pack-id="${escapeHtml(packId)}"
                     >
 
                         <button
                             type="button"
                             onclick="setPackCount(this)"
-                            class="w-1/3 text-lg font-bold transition-all duration-300 text-(--primary-text-color) group-hover:text-white flex justify-center items-center ${quantity >= stock ? 'cursor-no-drop' : 'cursor-pointer'}"
+                            class="w-1/3 text-lg font-bold transition-all duration-300 text-white flex justify-center items-center ${quantity >= stock ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}"
                             ${quantity >= stock ? 'disabled' : ''}
                             data-state="+">
                             +
@@ -448,7 +443,7 @@
 
                         <input
                             type="number"
-                            class="w-1/3 text-sm text-center outline-none transition-all duration-300 text-(--primary-text-color) group-hover:text-white in-fa"
+                            class="w-1/3 text-sm text-center outline-none bg-transparent transition-all duration-300 text-white in-fa"
                             readonly
                             value="${quantity}"
                         >
@@ -456,7 +451,7 @@
                         <button
                             type="button"
                             onclick="setPackCount(this)"
-                            class="w-1/3 text-lg font-bold transition-all duration-300 text-(--primary-text-color) group-hover:text-white flex justify-center items-center cursor-pointer"
+                            class="w-1/3 text-lg font-bold transition-all duration-300 text-white flex justify-center items-center cursor-pointer"
                             data-state="-">
                             -
                         </button>
@@ -505,6 +500,7 @@
 
         if (discountEl) {
             discountEl.innerText = `${formatPrice(totalDiscount)} تومان`;
+            discountEl.dataset.discount = totalDiscount;
         }
 
         if (discountBlock) {

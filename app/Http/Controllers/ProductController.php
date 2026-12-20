@@ -755,6 +755,7 @@ class ProductController extends Controller
                             'name' => $value->name,
                             'original_price' => $value->original_price,
                             'special_price' => $value->special_price,
+                            'third_price' => $value->third_price,
                             'count' => (int) ($value->count ?? 0),
                             'weight' => $value->weight,                      // ← اضافه شد
                             'is_default' => (bool) ($value->is_default ?? false),

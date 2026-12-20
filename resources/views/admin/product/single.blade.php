@@ -13,7 +13,12 @@
         $isFreeByThirdPrice = $hasThirdPrice && $thirdPrice == 0;
         $finalProductPrice = $hasThirdPrice ? $thirdPrice : ($secondaryPrice > 0 ? $secondaryPrice : $primaryPrice);
         $needsPriceInquiry = !$hasThirdPrice && $finalProductPrice <= 0;
-        $hasDisplayedDiscount = !$isFreeByThirdPrice && $finalProductPrice > 0 && $primaryPrice > $finalProductPrice;
+        // اگر قیمت ویژه (third_price) یا قیمت دوم باشد، قیمت اصلی خط می‌خورد (برای رایگان هم قیمت اصلی خط می‌خورد)
+        // محصول متغیر موجودی را از خود ترکیب می‌گیرد (با جاوااسکریپت)؛ موجودی صفر فقط برای محصول ساده اینجا بررسی می‌شود
+        $isVariableProduct = count($product->product_features ?? []) > 0;
+        $outOfStockSimple = !$isVariableProduct && ((int) ($product->count ?? 0)) < 1;
+        $showInquiryButton = $needsPriceInquiry || $outOfStockSimple;
+        $hasDisplayedDiscount = !$needsPriceInquiry && $primaryPrice > 0 && $finalProductPrice < $primaryPrice;
     @endphp
     <!-- breadcrumb -->
     <section
@@ -279,7 +284,7 @@
                             </div>
 
                             <div class="py-4 products" data-product-id="{{ $product->id }}">
-                                <div class="flex flex-row justify-end mb-3" id="priceBox">
+                                <div class="flex flex-row justify-end mb-3 {{ $needsPriceInquiry ? 'hidden' : '' }}" id="priceBox">
                                     <div class="text-left">
                                         <div class="{{ $hasDisplayedDiscount ? 'flex' : 'hidden' }} flex-row items-end gap-3 secondary-price"
                                              id="featureOldPriceWrap">
@@ -292,7 +297,7 @@
 
                                         <div class="flex flex-row gap-1 mt-1 items-end">
                                             <span class="text-lg font-bold in-fa mainPrice"
-                                                  id="featureMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? 'جهت استعلام قیمت ' . ($setting['footerPhone'] ?? '') : number_format($finalProductPrice)) }}</span>
+                                                  id="featureMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? '' : number_format($finalProductPrice)) }}</span>
                                             <span class="text-xs pb-1.5" id="featurePriceUnit">{{ (!$isFreeByThirdPrice && !$needsPriceInquiry) ? 'تومان' : '' }}</span>
                                         </div>
                                     </div>
@@ -306,7 +311,7 @@
                                      data-third-price="{{ $product->third_price ?? '' }}"
                                      data-selected-features="[]">
 
-                                    @if ($needsPriceInquiry)
+                                    @if ($showInquiryButton)
                                         <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-2 w-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
                                             جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
                                         </a>
@@ -484,12 +489,12 @@
     <div
             class="w-full px-2 py-3 bg-[#FBF6EF] fixed bottom-0 right-0 lg:hidden border-t border-[#D5DFE4] text-(--primary-text-color) shadow-[0_-6px_20px_rgba(76,107,98,0.08)] z-40">
         <div class="flex flex-row justify-between items-center py-2 gap-3">
-            <div class="w-1/2 h-12 addToCartBtns pr-5" data-product-id="{{ $product->id }}" data-weight="{{ $product->weight ?? 0 }}"
+            <div class="{{ $needsPriceInquiry ? 'w-full' : 'w-1/2' }} h-12 addToCartBtns pr-5" id="mobileCartControl" data-product-id="{{ $product->id }}" data-weight="{{ $product->weight ?? 0 }}"
                  data-count="{{ $product->count ?? 0 }}" data-value-ids="[]" data-feature-value-id=""
                  data-cart-key="product:{{ $product->id }}" data-original-price="{{ $product->primary_price ?? 0 }}"
                  data-special-price="{{ $product->secondary_price ?? '' }}" data-third-price="{{ $product->third_price ?? '' }}" data-selected-features="[]">
 
-                @if ($needsPriceInquiry)
+                @if ($showInquiryButton)
                     <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-1.5 w-full h-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
                         جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
                     </a>
@@ -501,11 +506,11 @@
                 @endif
             </div>
 
-            <div class="flex flex-row items-center gap-2 text-sm" id="footer-price">
+            <div class="{{ $needsPriceInquiry ? 'hidden' : 'flex' }} flex-row items-center gap-2 text-sm" id="footer-price">
                 <span class="{{ $hasDisplayedDiscount ? '' : 'hidden' }} font-bold text-xs text-[#8c908e] in-fa line-through abolished"
                       id="mobileOldPrice">{{ $hasDisplayedDiscount ? number_format($primaryPrice) : '' }}</span>
                 <span class="font-bold in-fa mainPrice"
-                      id="mobileMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? 'جهت استعلام قیمت ' . ($setting['footerPhone'] ?? '') : number_format($finalProductPrice)) }}</span>
+                      id="mobileMainPrice">{{ $isFreeByThirdPrice ? 'رایگان' : ($needsPriceInquiry ? '' : number_format($finalProductPrice)) }}</span>
                 <span class="font-medium text-xs" id="mobilePriceUnit">{{ (!$isFreeByThirdPrice && !$needsPriceInquiry) ? 'تومان' : '' }}</span>
             </div>
         </div>
@@ -515,6 +520,7 @@
         window.productId = @json((string) $product->id);
         window.productFeatureTree = @json($product->product_features ?? []);
         const inquiryPhone = @json($setting['footerPhone'] ?? '');
+        window.footerPhone = inquiryPhone;
 
         // ---------- گالری ----------
         document.querySelectorAll('.gallery').forEach(item => {
@@ -615,7 +621,11 @@
                     const freeByThird = hasThird && thirdPrice === 0;
                     const finalPrice = hasThird ? thirdPrice : (specialPrice > 0 ? specialPrice : originalPrice);
 
-                    if (stock >= 1 && (freeByThird || originalPrice > 0)) return;
+                    // کنترل + / تعداد / − (محصول داخل سبد) نباید پاک شود
+                    if (control.querySelector('input[type="number"]')) return;
+
+                    // قیمت معتبر = قیمت سوم (حتی صفر) یا قیمت نهایی بزرگ‌تر از صفر
+                    if (stock >= 1 && (hasThird || finalPrice > 0)) return;
 
                     control.innerHTML = `
                         <a href="tel:${inquiryPhone}" aria-label="جهت استعلام قیمت ${inquiryPhone}" title="جهت استعلام قیمت ${inquiryPhone}"
@@ -672,8 +682,9 @@
                 const freeByThird = hasThird && third === 0;
                 const finalPrice = hasThird ? third : (special > 0 ? special : primary);
                 const needsInquiry = !hasThird && finalPrice <= 0;
-                const showOldPrice = !freeByThird && !needsInquiry && finalPrice > 0 && primary > 0;
-                const hasDiscount = showOldPrice && primary > finalPrice;
+                // قیمت اصلی هر وقت قیمت ویژه (حتی رایگان) از آن کمتر باشد خط می‌خورد
+                const showOldPrice = !needsInquiry && primary > 0 && finalPrice < primary;
+                const hasDiscount = showOldPrice;
 
                 const oldWrap = document.getElementById('featureOldPriceWrap');
                 const oldPrice = document.getElementById('featureOldPrice');
@@ -682,8 +693,22 @@
                 const mobileOld = document.getElementById('mobileOldPrice');
                 const mobileMain = document.getElementById('mobileMainPrice');
 
-                if (main) main.textContent = freeByThird ? 'رایگان' : (needsInquiry ? `جهت استعلام قیمت ${inquiryPhone}` : money(finalPrice));
-                if (mobileMain) mobileMain.textContent = freeByThird ? 'رایگان' : (needsInquiry ? `جهت استعلام قیمت ${inquiryPhone}` : money(finalPrice));
+                // وقتی قیمت ندارد، متن «جهت استعلام قیمت» فقط روی دکمه می‌آید؛ بخش قیمت کامل مخفی می‌شود
+                const priceBoxEl = document.getElementById('priceBox');
+                const footerPriceEl = document.getElementById('footer-price');
+                const mobileControl = document.getElementById('mobileCartControl');
+                if (priceBoxEl) priceBoxEl.classList.toggle('hidden', needsInquiry);
+                if (footerPriceEl) {
+                    footerPriceEl.classList.toggle('hidden', needsInquiry);
+                    footerPriceEl.classList.toggle('flex', !needsInquiry);
+                }
+                if (mobileControl) {
+                    mobileControl.classList.toggle('w-full', needsInquiry);
+                    mobileControl.classList.toggle('w-1/2', !needsInquiry);
+                }
+
+                if (main) main.textContent = freeByThird ? 'رایگان' : (needsInquiry ? '' : money(finalPrice));
+                if (mobileMain) mobileMain.textContent = freeByThird ? 'رایگان' : (needsInquiry ? '' : money(finalPrice));
                 const unit = document.getElementById('featurePriceUnit');
                 const mobileUnit = document.getElementById('mobilePriceUnit');
                 if (unit) unit.textContent = (!freeByThird && !needsInquiry) ? 'تومان' : '';
@@ -694,11 +719,11 @@
                     oldWrap.classList.toggle('flex', showOldPrice);
                 }
 
-                if (oldPrice) oldPrice.textContent = money(primary);
+                if (oldPrice) oldPrice.textContent = showOldPrice ? money(primary) : '';
 
                 if (mobileOld) {
-                    mobileOld.textContent = money(primary);
-                    mobileOld.classList.toggle('hidden', !hasDiscount);
+                    mobileOld.textContent = showOldPrice ? money(primary) : '';
+                    mobileOld.classList.toggle('hidden', !showOldPrice);
                 }
 
                 if (discount) {
@@ -1021,24 +1046,7 @@
                 document.getElementById('productFeatureSelector')?.classList.add('hidden');
 
             } else {
-                document.querySelectorAll('.addToCartBtns').forEach(control => {
-                    const stock = Number(control.dataset.count || 0);
-                    const button = control.querySelector('button');
-
-                    if (!button) return;
-
-                    if (stock < 1) {
-                        button.disabled = true;
-                        button.removeAttribute('onclick');
-
-                        button.classList.add('opacity-50', 'cursor-not-allowed');
-                        button.classList.remove('cursor-pointer', 'hover:bg-(--green-btn)', 'group');
-
-                        button.innerHTML = `<span class="text-xs flex items-center justify-center"><svg class="size-4 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6"/>
-                        </svg></span>`;
-                    }
-                });
+                // محصول ساده: موجودی صفر / بدون قیمت در applySimpleProductStock به «جهت استعلام قیمت» تبدیل می‌شود
             }
             applySimpleProductStock();
             // ---------- همگام‌سازی نهایی با سبد خرید ----------

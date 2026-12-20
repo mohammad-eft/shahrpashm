@@ -762,7 +762,7 @@ class DiscuntCodeController extends Controller
     private function leafValuesQuery()
     {
         return DB::table('product_feature_values')->whereNotIn(
-            'id',
+            'product_feature_values.id',
             DB::table('product_features')->whereNotNull('parent_value_id')->select('parent_value_id')
         );
     }
@@ -948,10 +948,46 @@ class DiscuntCodeController extends Controller
         ));
     }
 
-    /** لیست مواردِ دارای قیمت ویژه (همان صفحه ویرایش) */
+    /** لیست مواردی که در حال حاضر قیمت ویژه دارند */
+
     public function add_discunt_to_products_list()
     {
-        return $this->add_discunt_to_products_edit();
+        // محصولاتی که در حال حاضر قیمت ویژه دارند
+        $selected = $this->currentSpecialSelection();
+
+        // محصولات ساده دارای قیمت سوم
+        $specialProducts = product::whereNotNull('third_price')
+            ->whereNotIn('id', $this->variableProductIds())
+            ->get();
+
+        // ترکیب‌های محصولات متغیر دارای قیمت سوم
+        $specialVariants = $this->leafValuesQuery()
+            ->whereNotNull('product_feature_values.third_price')
+            ->join('product_features', 'product_features.id', '=', 'product_feature_values.product_feature_id')
+            ->join('products', 'products.id', '=', 'product_features.product_id')
+            ->select(
+                'product_feature_values.*',
+                'product_features.product_id',
+                'products.title as product_title',
+                'product_features.name as feature_name'
+            )
+            ->get();
+
+        // پک‌های دارای قیمت سوم
+        $specialPacks = pack::whereNotNull('third_price')->get();
+
+        // ارسال اطلاعات به صفحه لیست قیمت‌های ویژه
+        return view('admin.discunt_code.spechial_discunt_productsList', array_merge(
+            $this->specialDiscountFormData(),
+            $selected,
+            [
+                'specialProducts' => $specialProducts,
+                'specialVariants' => $specialVariants,
+                'specialPacks' => $specialPacks,
+                'isEdit' => false,
+                'isList' => true,
+            ]
+        ));
     }
 
     /**
@@ -1008,46 +1044,103 @@ class DiscuntCodeController extends Controller
     }
 
     /** حذف قیمت ویژه از موارد انتخاب‌شده (third_price = null) */
+
     public function add_discunt_to_products_delete(Request $request)
     {
-        $data = $request->validate([
-            'products'             => 'nullable|array',
-            'products.*'           => 'required|exists:products,id',
-            'product_variants'     => 'nullable|array',
-            'product_variants.*'   => 'array',
-            'product_variants.*.*' => 'required|exists:product_feature_values,id',
-            'packs'                => 'nullable|array',
-            'packs.*'              => 'required|exists:packs,id',
+        // دریافت و اعتبارسنجی اطلاعات فرم
+        $request->validate([
+            'products' => 'nullable|array',
+            'products.*' => 'integer',
+
+            'product_variants' => 'nullable|array',
+            'product_variants.*' => 'array',
+            'product_variants.*.*' => 'integer',
+
+            'packs' => 'nullable|array',
+            'packs.*' => 'integer',
         ]);
 
-        $productIds = $data['products'] ?? [];
-        $variantIds = $this->flattenVariantIds($data);
-        $packIds    = $data['packs'] ?? [];
+        // دریافت شناسه محصولات ساده
+        $productIds = $request->input('products', []);
 
-        if (!$productIds && !$variantIds && !$packIds) {
-            return back()->with('error', 'هیچ موردی برای حذف قیمت ویژه انتخاب نشده است.');
+        // دریافت شناسه پک‌ها
+        $packIds = $request->input('packs', []);
+
+        // دریافت شناسه ترکیب‌های محصولات متغیر
+        $variantIds = collect($request->input('product_variants', []))
+            ->flatten()
+            ->unique()
+            ->values()
+            ->all();
+
+        // اگر هیچ موردی انتخاب نشده باشد
+        if (
+            empty($productIds) &&
+            empty($variantIds) &&
+            empty($packIds)
+        ) {
+            return back()->with('error', 'هیچ موردی برای حذف انتخاب نشده است.');
         }
 
-        try {
-            DB::transaction(function () use ($productIds, $variantIds, $packIds) {
-                if ($productIds) {
-                    product::whereIn('id', $productIds)->update(['third_price' => null]);
-                }
-                if ($variantIds) {
-                    DB::table('product_feature_values')->whereIn('id', $variantIds)->update(['third_price' => null]);
-                }
-                if ($packIds) {
-                    pack::whereIn('id', $packIds)->update(['third_price' => null]);
-                }
-            });
+        // تعداد موارد حذف شده
+        $deletedProducts = 0;
+        $deletedVariants = 0;
+        $deletedPacks = 0;
 
-            $total = count($productIds) + count($variantIds) + count($packIds);
+        // انجام عملیات داخل تراکنش
+        \DB::transaction(function () use (
+            $productIds,
+            $variantIds,
+            $packIds,
+            &$deletedProducts,
+            &$deletedVariants,
+            &$deletedPacks
+        ) {
 
-            return back()->with('success', 'قیمت ویژه از ' . number_format($total) . ' مورد حذف شد.');
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('Special price delete error: ' . $e->getMessage());
+            // حذف قیمت ویژه محصولات ساده
+            if (!empty($productIds)) {
 
-            return back()->with('error', 'هنگام حذف قیمت ویژه مشکلی رخ داد. لطفاً دوباره تلاش کنید.');
+                $deletedProducts = product::whereIn('id', $productIds)
+                    ->whereNotNull('third_price')
+                    ->whereNotIn('id', $this->variableProductIds())
+                    ->update([
+                        'third_price' => null
+                    ]);
+            }
+
+            // حذف قیمت ویژه ترکیب‌های محصولات متغیر
+            if (!empty($variantIds)) {
+
+                $deletedVariants = $this->leafValuesQuery()
+                    ->whereIn('product_feature_values.id', $variantIds)
+                    ->whereNotNull('product_feature_values.third_price')
+                    ->update([
+                        'third_price' => null
+                    ]);
+            }
+
+            // حذف قیمت ویژه پک‌ها
+            if (!empty($packIds)) {
+
+                $deletedPacks = pack::whereIn('id', $packIds)
+                    ->whereNotNull('third_price')
+                    ->update([
+                        'third_price' => null
+                    ]);
+            }
+        });
+
+        // محاسبه تعداد کل مواردی که قیمت ویژه‌شان حذف شده
+        $totalDeleted = $deletedProducts + $deletedVariants + $deletedPacks;
+
+        if ($totalDeleted > 0) {
+            return back()->with(
+                'success',
+                $totalDeleted . ' مورد با موفقیت از لیست قیمت‌های ویژه حذف شد.'
+            );
         }
+
+        return back()->with('error', 'قیمت ویژه موارد انتخاب‌شده پیدا نشد.');
     }
+
 }

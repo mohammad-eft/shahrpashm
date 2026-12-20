@@ -26,9 +26,9 @@
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 lg:sticky lg:top-6">
                         <h2 class="font-bold text-gray-800 mb-4">خلاصه سفارش</h2>
 
-                        <div class="space-y-2.5 text-sm discountBlock">
+                        <div class="space-y-2.5 text-sm discountBlock hidden">
                            
-                                <div class="justify-between text-emerald-600 hidden">
+                                <div class="flex justify-between text-emerald-600">
                                     <span>تخفیف</span>
                                     <span class="in-fa" id="discountEl">0</span>
                                 </div>
@@ -58,6 +58,7 @@
         </main>
         <script>
                 window.currentPage = 'cart'
+                window.footerPhone = @json($setting['footerPhone'] ?? '');
         </script>
 <script src="{{ asset('js/cartPage.js') }}"></script>
 @endsection
