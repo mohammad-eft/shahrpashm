@@ -32,7 +32,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                     <label for="packTitle" class="text-sm font-medium text-gray-700 md:pt-2.5">عنوان اصلی</label>
                     <div class="md:col-span-2">
-                        <input type="text" id="packTitle" name="setting[packTitle]" placeholder="پک های آماده برای هر موقعیت" value="{{ $packTitle->meta_value }}"
+                        <input type="text" id="packTitle" name="setting[packTitle]" placeholder="پک های آماده برای هر موقعیت" value="{{ $packTitle ? $packTitle->meta_value : '' }}"
                             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
                     </div>
                 </div>
@@ -42,21 +42,21 @@
                     <label for="packSubtitle" class="text-sm font-medium text-gray-700 md:pt-2.5">عنوان فرعی</label>
                     <div class="md:col-span-2">
                         <input type="text" id="packSubtitle" name="setting[packSubtitle]" placeholder="با انتخاب هر پک، مجموعه ای از محصولات کاربردی و مرتبط با موضوع را در یک بسته دریافت کنید"
-                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packSubtitle->meta_value }}">
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packSubtitle ? $packSubtitle->meta_value : '' }}">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                     <label for="packLinkTitle" class="text-sm font-medium text-gray-700 md:pt-2.5">متن دکمه</label>
                     <div class="md:col-span-2">
-                        <input type="text" id="packLinkTitle" placeholder="مشاهده همه"
-                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packLinkTitle->meta_value }}">
+                        <input type="text" id="packLinkTitle" placeholder="مشاهده همه" name="setting[packLinkTitle]"
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packLinkTitle ? $packLinkTitle->meta_value : '' }}">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                     <label for="packLinkUrl" class="text-sm font-medium text-gray-700 md:pt-2.5">متن دکمه</label>
                     <div class="md:col-span-2">
                         <input type="text" dir="ltr" id="packLinkUrl" name="setting[packLinkUrl]" placeholder="مشاهده همه"
-                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packLinkUrl->meta_value }}">
+                            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition resize-none" value="{{ $packLinkUrl ? $packLinkUrl->meta_value : '' }}">
                     </div>
                 </div>
 
@@ -65,7 +65,7 @@
                         <label class="text-sm font-medium text-gray-700 md:pt-2.5">تصویر سکشن پک</label>
                         <div class="md:col-span-2">
                             <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition">
-                                <img id="packPreview" src="{{ asset('storage/'.$packImage->meta_value) }}" alt="" class="w-full h-40 object-cover rounded-lg mb-3 @if(!$packImage) hidden @endif">
+                                <img id="packPreview" src="{{ asset('storage/'.$packImage ? $packImage->meta_value : '') }}" alt="" class="w-full h-40 object-cover rounded-lg mb-3 @if(!$packImage) hidden @endif">
                 <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -82,7 +82,7 @@
 {{-- <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                         <label for="packLabelText" class="text-sm font-medium text-gray-700">متن لیبل </label>
                         <div class="md:col-span-2">
-                            <input type="text" id="packLabelText" name="setting[packLabelText]" value="{{ $packLabelText->meta_value }}" placeholder="پک های پیشنهادی"
+                            <input type="text" id="packLabelText" name="setting[packLabelText]" value="{{ $packLabelText ? $packLabelText->meta_value : '' }}" placeholder="پک های پیشنهادی"
 class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
 </div>
 </div>
@@ -90,7 +90,7 @@ class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-
     <label class="text-sm font-medium text-gray-700 md:pt-2.5">آیکون لیبل</label>
     <div class="md:col-span-2">
         <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-400 transition">
-            <img id="iconPreview" src="{{ asset('storage/'.$packLabelIcon->meta_value) }}" alt="" class="w-full h-40 object-cover rounded-lg mb-3 @if(!$packLabelIcon) hidden @endif">
+            <img id="iconPreview" src="{{ asset('storage/'.$packLabelIcon ? $packLabelIcon->meta_value : '') }}" alt="" class="w-full h-40 object-cover rounded-lg mb-3 @if(!$packLabelIcon) hidden @endif">
             <svg class="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -105,28 +105,28 @@ class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
     <label for="packLabelColor" class="text-sm font-medium text-gray-700">رنگ پس زمینه لیبل</label>
     <div class="md:col-span-2">
-        <input type="color" id="packLabelColor" name="setting[packLabelColor]" value="{{ $packLabelColor->meta_value }}"
+        <input type="color" id="packLabelColor" name="setting[packLabelColor]" value="{{ $packLabelColor ? $packLabelColor->meta_value : '' }}"
             class="w-full px-4 py-2.5 rounded-lg h-[60px] border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
     </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
     <label for="packLabelColorHex" class="text-sm font-medium text-gray-700">کد رنگی</label>
     <div class="md:col-span-2">
-        <input type="text" id="packLabelColorHex" value="{{ $packLabelColor->meta_value }}" dir="ltr"
+        <input type="text" id="packLabelColorHex" value="{{ $packLabelColor ? $packLabelColor->meta_value : '' }}" dir="ltr"
             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
     </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
     <label for="packTextColor" class="text-sm font-medium text-gray-700">رنگ لیبل</label>
     <div class="md:col-span-2">
-        <input type="color" id="packTextColor" name="setting[packTextColor]" value="{{ $packTextColor->meta_value }}"
+        <input type="color" id="packTextColor" name="setting[packTextColor]" value="{{ $packTextColor ? $packTextColor->meta_value : '' }}"
             class="w-full px-4 py-2.5 rounded-lg h-[60px] border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
     </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
     <label for="packTextColorHex" class="text-sm font-medium text-gray-700">کد رنگی</label>
     <div class="md:col-span-2">
-        <input type="text" id="packTextColorHex" value="{{ $packTextColor->meta_value }}" dir="ltr"
+        <input type="text" id="packTextColorHex" value="{{ $packTextColor ? $packTextColor->meta_value : '' }}" dir="ltr"
             class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
     </div>
 </div>

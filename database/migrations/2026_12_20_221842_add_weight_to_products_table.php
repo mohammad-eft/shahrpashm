@@ -12,9 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->dropColumn('publication');
-            $table->dropColumn('writer');
-            $table->string('weight')->nullable()->after('show_in_home');
+            $table->string('weight')->nullable();
         });
     }
 

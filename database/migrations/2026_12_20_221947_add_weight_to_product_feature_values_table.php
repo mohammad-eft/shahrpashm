@@ -12,8 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('product_feature_values', function (Blueprint $table) {
-            // $table->dropColumn('shipping_reate_id');
-            $table->string('weight')->nullable()->after('sort_order');
+            $table->string('weight')->nullable();
         });
     }
 
