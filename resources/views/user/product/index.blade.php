@@ -2,7 +2,7 @@
 @section('title', 'شهرپشم | همه محصولات')
 @section('content')
     <script src="{{ asset('js/filters.js') }}"></script>
-    <main class="max-w-[1280px] mx-auto my-4 md:my-14 px-3 md:px-5">
+    <main class="max-w-[1280px] mx-auto my-4 md:my-14 px-3 md:px-5 pt-12">
         <div class="text-[#71717a] text-xs mb-[18px]">خانه / <b class="text-[#333]">جستجو</b></div>
 
         <div class="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-[18px]">
