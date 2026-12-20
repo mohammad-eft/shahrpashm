@@ -1,35 +1,57 @@
-
 @extends('admin.app.dashboard')
 @section('content')
 
 <style>
+    /* ===== پالت رنگی Ecommerce ===== */
     :root {
-        --gold: #FBC830;
-        --navy: #0E2E48;
-        --white: #FFFFFF;
-        --gold-soft: #FDD968;
-        --gold-deep: #E0A800;
-        --gold-glow: rgba(251, 200, 48, 0.25);
-        --navy-line: rgba(14, 46, 72, 0.08);
-        --text-primary: #0E2E48;
-        --text-muted: #5A6B7B;
-        --text-placeholder: #9AA5B1;
-        --bg-page: #FFFFFF;
-        --bg-soft: #F7F8FA;
-        --shadow-sm: 0 2px 8px rgba(14, 46, 72, 0.06);
-        --shadow-md: 0 8px 24px rgba(14, 46, 72, 0.10);
-        --shadow-gold: 0 8px 24px rgba(251, 200, 48, 0.30);
-        --radius-sm: 10px;
-        --radius-md: 14px;
-        --radius-lg: 20px;
+        --ecommerce-primary: #4C6B62;
+        --ecommerce-primary-dark: #3B554D;
+        --ecommerce-sage: #95ADA2;
+        --ecommerce-primary-soft: #EDF3EF;
+        --ecommerce-primary-muted: #DCE8DF;
+
+        --ecommerce-accent: #EA9CA1;
+        --ecommerce-accent-soft: #F5E8E6;
+        --ecommerce-lavender: #B4A0D4;
+        --ecommerce-danger: #C65D6D;
+        --ecommerce-danger-soft: #FBEAEC;
+        --ecommerce-danger-hover: #F6DADD;
+
+        --ecommerce-bg: #f8f9fb;
+        --ecommerce-surface: #FFFFFF;
+        --ecommerce-surface-warm: #FBF6EF;
+        --ecommerce-border: #E9E2D9;
+        --ecommerce-border-light: #F0EAE2;
+        --ecommerce-border-input: #E8E3DA;
+        --ecommerce-border-dashed: #D8D0C5;
+        --ecommerce-border-soft: #DCE8DF;
+
+        --ecommerce-text: #344B43;
+        --ecommerce-text-secondary: #465F56;
+        --ecommerce-text-muted: #87978F;
+        --ecommerce-text-placeholder: #A6ADA6;
+        --ecommerce-text-light: #718078;
+
+        --ecommerce-success: #4C6B62;
+        --ecommerce-success-bg: #EDF3EF;
+        --ecommerce-error: #D96F7D;
+        --ecommerce-error-bg: #FBEAEC;
+
+        --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+        --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+        --ecommerce-shadow-lg: 0 12px 28px rgba(76, 107, 98, .16);
+        --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
+
+        --ecommerce-badge-bg: #e8eeff;
+        --ecommerce-focus-ring: rgba(76, 107, 98, .12);
     }
 
     .vafadar-user-card {
-        background: var(--white);
-        border: 1px solid var(--navy-line);
-        border-radius: var(--radius-lg);
+        background: var(--ecommerce-surface);
+        border: 1px solid var(--ecommerce-border);
+        border-radius: 20px;
         padding: 0;
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--ecommerce-shadow-sm);
         transition: box-shadow 0.3s ease;
         max-width: 100%;
         margin: 0 auto;
@@ -42,16 +64,16 @@
         position: absolute;
         top: 0; left: 0; right: 0;
         height: 4px;
-        background: linear-gradient(90deg, var(--gold) 0%, var(--gold-deep) 100%);
+        background: linear-gradient(90deg, var(--ecommerce-primary) 0%, var(--ecommerce-primary-dark) 100%);
         z-index: 1;
     }
 
     .vafadar-user-card:hover {
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--ecommerce-shadow-md);
     }
 
     .vafadar-form-header {
-        background: var(--navy);
+        background: var(--ecommerce-primary-dark);
         padding: 24px 32px;
         position: relative;
         overflow: hidden;
@@ -62,12 +84,12 @@
         position: absolute;
         top: -40px; left: -40px;
         width: 160px; height: 160px;
-        background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(149, 173, 162, 0.35) 0%, transparent 70%);
         pointer-events: none;
     }
 
     .vafadar-form-header h2 {
-        color: var(--white);
+        color: #fff;
         font-size: 20px;
         font-weight: 700;
         display: flex;
@@ -80,18 +102,22 @@
 
     .vafadar-form-header .header-icon {
         width: 46px; height: 46px;
-        background: var(--gold);
-        border-radius: var(--radius-md);
+        background: var(--ecommerce-primary);
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--navy);
-        box-shadow: 0 6px 20px rgba(251, 200, 48, 0.35);
+        color: #fff;
+        box-shadow: 0 6px 20px rgba(76, 107, 98, 0.35);
         flex-shrink: 0;
     }
 
+    .vafadar-form-header .header-icon svg {
+        stroke: #fff !important;
+    }
+
     .vafadar-form-header p {
-        color: rgba(255, 255, 255, 0.6) !important;
+        color: rgba(255, 255, 255, 0.65) !important;
         font-size: 14px;
         margin-top: 4px;
         margin-right: 60px;
@@ -102,7 +128,7 @@
     }
 
     .vafadar-label {
-        color: var(--navy);
+        color: var(--ecommerce-text);
         font-size: 13px;
         font-weight: 600;
         display: block;
@@ -114,7 +140,7 @@
         content: '';
         display: inline-block;
         width: 5px; height: 5px;
-        background: var(--gold);
+        background: var(--ecommerce-primary);
         border-radius: 50%;
         margin-right: 6px;
         vertical-align: middle;
@@ -124,109 +150,62 @@
     .vafadar-input {
         width: 100%;
         padding: 12px 16px;
-        background: var(--bg-soft);
-        border: 1.5px solid transparent;
-        border-radius: var(--radius-sm);
-        color: var(--navy);
+        background: var(--ecommerce-bg);
+        border: 1.5px solid var(--ecommerce-border-input);
+        border-radius: 10px;
+        color: var(--ecommerce-text);
         font-size: 14px;
         transition: all 0.25s ease;
         outline: none;
     }
 
     .vafadar-input::placeholder {
-        color: var(--text-placeholder);
+        color: var(--ecommerce-text-placeholder);
         font-size: 13px;
     }
 
     .vafadar-input:hover {
-        background: var(--white);
-        border-color: var(--navy-line);
+        background: var(--ecommerce-surface);
+        border-color: var(--ecommerce-sage);
     }
 
     .vafadar-input:focus {
-        background: var(--white);
-        border-color: var(--gold);
-        box-shadow: 0 0 0 4px rgba(251, 200, 48, 0.15);
+        background: var(--ecommerce-surface);
+        border-color: var(--ecommerce-primary);
+        box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
     }
 
-    .vafadar-checkbox-wrap {
-        background: var(--bg-soft);
-        border: 1.5px solid transparent;
-        border-radius: var(--radius-sm);
-        padding: 6px 4px;
-        max-height: 130px;
-        overflow-y: auto;
-        transition: all 0.3s ease;
-        scrollbar-width: thin;
-        scrollbar-color: var(--gold) transparent;
-    }
-
-    .vafadar-checkbox-wrap:hover {
-        border-color: var(--navy-line);
-    }
-
-    .vafadar-checkbox-wrap:focus-within {
-        border-color: var(--gold);
-        background: var(--white);
-        box-shadow: 0 0 0 4px rgba(251, 200, 48, 0.12);
-    }
-
-    .vafadar-checkbox-wrap::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .vafadar-checkbox-wrap::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    .vafadar-checkbox-wrap::-webkit-scrollbar-thumb {
-        background: var(--gold);
+    .vafadar-select {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--ecommerce-bg);
+        border: 1.5px solid var(--ecommerce-border-input);
         border-radius: 10px;
-    }
-
-    .vafadar-checkbox-wrap::-webkit-scrollbar-thumb:hover {
-        background: var(--gold-deep);
-    }
-
-    .vafadar-checkbox-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 14px;
-        border-radius: 8px;
+        color: var(--ecommerce-text);
+        font-size: 14px;
+        transition: all 0.25s ease;
+        outline: none;
         cursor: pointer;
-        transition: background 0.2s ease;
     }
 
-    .vafadar-checkbox-item:hover {
-        background: rgba(251, 200, 48, 0.10);
+    .vafadar-select:hover {
+        background: var(--ecommerce-surface);
+        border-color: var(--ecommerce-sage);
     }
 
-    .vafadar-checkbox-item span {
-        color: var(--navy);
-        font-size: 13px;
-    }
-
-    .vafadar-checkbox {
-        width: 18px; height: 18px;
-        accent-color: var(--gold-deep);
-        cursor: pointer;
-        border-radius: 5px;
-        flex-shrink: 0;
-        transition: transform 0.2s ease;
-    }
-
-    .vafadar-checkbox:hover {
-        transform: scale(1.1);
+    .vafadar-select:focus {
+        background: var(--ecommerce-surface);
+        border-color: var(--ecommerce-primary);
+        box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
     }
 
     .vafadar-submit-btn {
         width: 100%;
         padding: 15px;
-        background: var(--gold);
+        background: var(--ecommerce-primary);
         border: none;
-        border-radius: var(--radius-md);
-        color: var(--navy);
+        border-radius: 14px;
+        color: #fff;
         font-size: 16px;
         font-weight: 800;
         cursor: pointer;
@@ -235,7 +214,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        box-shadow: 0 6px 20px rgba(251, 200, 48, 0.35);
+        box-shadow: var(--ecommerce-shadow-btn);
         position: relative;
         overflow: hidden;
         letter-spacing: -0.2px;
@@ -246,7 +225,7 @@
         position: absolute;
         top: 0; left: -100%;
         width: 100%; height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
         transition: left 0.6s ease;
     }
 
@@ -255,57 +234,52 @@
     }
 
     .vafadar-submit-btn:hover {
-        background: var(--gold-deep);
+        background: var(--ecommerce-primary-dark);
         transform: translateY(-2px);
-        box-shadow: 0 10px 32px rgba(251, 200, 48, 0.45);
+        box-shadow: 0 10px 32px rgba(76, 107, 98, 0.45);
     }
 
     .vafadar-submit-btn:active {
         transform: translateY(0) scale(0.98);
     }
 
-    .vafadar-submit-btn svg {
-        fill: var(--navy) !important;
-    }
-
-    .vafadar-role-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 10px;
-    }
-
-    .vafadar-role-title span {
-        color: var(--navy);
+    .vafadar-error-box {
+        border-radius: 10px;
+        border: 1px solid var(--ecommerce-danger-soft);
+        background: var(--ecommerce-danger-soft);
+        padding: 16px;
         font-size: 13px;
-        font-weight: 600;
-        padding-right: 4px;
+        color: var(--ecommerce-danger);
     }
 
-    .vafadar-role-title span::after {
-        content: '';
-        display: inline-block;
-        width: 5px; height: 5px;
-        background: var(--gold);
-        border-radius: 50%;
-        margin-right: 6px;
-        vertical-align: middle;
-        opacity: 0.8;
+    .vafadar-error-text {
+        font-size: 11px;
+        color: var(--ecommerce-error);
+        margin-top: 4px;
     }
 
-    .vafadar-role-title .line {
-        flex: 1;
-        height: 1px;
-        background: var(--navy-line);
+    .vafadar-hint {
+        font-size: 11px;
+        color: var(--ecommerce-text-muted);
+        margin-top: 8px;
+        line-height: 1.9;
     }
 
     .vafadar-footer {
         text-align: center;
         padding: 20px 32px 24px;
-        color: var(--text-muted);
+        color: var(--ecommerce-text-muted);
         font-size: 12px;
-        border-top: 1px solid var(--navy-line);
+        border-top: 1px solid var(--ecommerce-border-light);
         margin-top: 24px;
+    }
+
+    .vafadar-toast {
+        background: var(--ecommerce-primary-soft);
+        color: var(--ecommerce-primary-dark);
+        border: 1px solid var(--ecommerce-border-soft);
+        border-radius: 12px;
+        box-shadow: var(--ecommerce-shadow-md);
     }
 
     @media (max-width: 640px) {
@@ -314,9 +288,7 @@
         .vafadar-form-header p { margin-right: 0; }
         .vafadar-user-card > form { padding: 22px 20px 0; }
         .vafadar-footer { padding: 16px 20px 20px; }
-        .vafadar-input { padding: 10px 14px; font-size: 13px; }
-        .vafadar-checkbox-item { padding: 6px 10px; }
-        .vafadar-checkbox-item span { font-size: 12px; }
+        .vafadar-input, .vafadar-select { padding: 10px 14px; font-size: 13px; }
         .vafadar-submit-btn { padding: 13px; font-size: 14px; }
     }
 
@@ -326,10 +298,7 @@
         .vafadar-form-header .header-icon { width: 38px; height: 38px; }
         .vafadar-user-card > form { padding: 16px 14px 0; }
         .vafadar-footer { padding: 14px 14px 16px; }
-        .vafadar-input { padding: 9px 12px; font-size: 12px; }
-        .vafadar-checkbox { width: 16px; height: 16px; }
-        .vafadar-checkbox-item { padding: 5px 8px; }
-        .vafadar-checkbox-item span { font-size: 11px; }
+        .vafadar-input, .vafadar-select { padding: 9px 12px; font-size: 12px; }
         .vafadar-submit-btn { padding: 12px; font-size: 14px; }
     }
 </style>
@@ -338,8 +307,8 @@
     <div class="vafadar-user-card w-full">
 
         @if(session('message'))
-            <div id="messagee" class="py-5 mx-8 rounded-lg shadow-lg bg-gray-300 fixed top-5 left-10 z-40 flex justify-center items-center transition-all duration-300">
-                <span class="font-bold text-sm text-slate-500">{{ session('message') }}</span>
+            <div id="messagee" class="vafadar-toast py-5 px-8 mx-8 fixed top-5 left-10 z-40 flex justify-center items-center transition-all duration-300">
+                <span class="font-bold text-sm" style="color: var(--ecommerce-primary-dark);">{{ session('message') }}</span>
             </div>
         @endif
 
@@ -356,7 +325,7 @@
                 </span>
                 ایجاد استوری جدید
             </h2>
-            <p class="text-sm text-[#9A9CAE] mt-1 mr-12">اطلاعات محتوای استوری را وارد کنید</p>
+            <p class="text-sm mt-1 mr-12" style="color: rgba(255,255,255,.65);">اطلاعات محتوای استوری را وارد کنید</p>
         </div>
 
         <!-- ===== فرم ===== -->
@@ -365,7 +334,7 @@
 
             {{-- نمایش خطاهای ولیدیشن --}}
             @if ($errors->any())
-                <div class="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                <div class="sm:col-span-2 vafadar-error-box">
                     <ul class="list-disc pr-5 space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -384,10 +353,9 @@
                     placeholder="عنوان خود را وارد کنید"
                     class="vafadar-input"
                     maxlength="255"
-                    
                 >
                 @error('title')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    <p class="vafadar-error-text">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -402,7 +370,7 @@
                     class="vafadar-input"
                 >
                 @error('summry')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    <p class="vafadar-error-text">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -414,15 +382,14 @@
                     name="img"
                     class="vafadar-input"
                     accept=".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4"
-                    
                 >
-                <p class="text-xs text-gray-500 mt-2">
+                <p class="vafadar-hint">
                     فرمت‌های مجاز: JPG، JPEG، PNG، WEBP و MP4
                     <br>
                     حداکثر حجم فایل: ۳۰ مگابایت
                 </p>
                 @error('img')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    <p class="vafadar-error-text">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -431,10 +398,9 @@
                 <label class="vafadar-label" for="main_story_id">استوری ها</label>
 
                 <select
-                    
                     name="main_story_id"
                     id="main_story_id"
-                    class="w-full rounded-[10px] border border-gray-300 p-3 shadow-sm outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-100"
+                    class="vafadar-select"
                 >
                     <option value="" disabled {{ old('main_story_id') ? '' : 'selected' }}>
                         یک استوری انتخاب کنید
@@ -451,7 +417,7 @@
                 </select>
 
                 @error('main_story_id')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    <p class="vafadar-error-text">{{ $message }}</p>
                 @enderror
             </div>
 

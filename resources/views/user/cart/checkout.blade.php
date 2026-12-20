@@ -931,6 +931,7 @@
             let benefit = totalDiscount;
             let discountApplied = false;
             let isCheckingDiscount = false;
+            let discountRequest = null;
 
             const getPayableAmount = () =>
                 Math.max(0, Math.round(number(finalAmount))) +
@@ -966,9 +967,25 @@
 
             window.showDiscuntCodeForm = () => {
                 if (!discountForm) return;
-                discountForm.classList.toggle('h-0');
-                discountForm.classList.toggle('h-11');
-                if (discountCheckbox?.checked) discountCodeField?.focus();
+
+                discountForm.classList.toggle('h-0', !discountCheckbox?.checked);
+                discountForm.classList.toggle('h-11', !!discountCheckbox?.checked);
+
+                if (discountCheckbox?.checked) {
+                    discountCodeField?.focus();
+                    return;
+                }
+
+                // با بستن بخش کد تخفیف، هر تخفیف اعمال‌شده را لغو کن.
+                // درخواست در حال اجرا نیز متوقف می‌شود تا پاسخ دیرهنگام دوباره تخفیف را اعمال نکند.
+                if (discountRequest) {
+                    discountRequest.abort();
+                    discountRequest = null;
+                }
+
+                if (discountCodeField) discountCodeField.value = '';
+                restoreDiscount();
+                setDiscountButtonLoading(false);
             };
 
             const setDiscountButtonLoading = (loading) => {
@@ -1006,7 +1023,7 @@
                 }
 
                 setDiscountButtonLoading(true);
-                window.jQuery.ajax({
+                discountRequest = window.jQuery.ajax({
                     url: @json(route('discuntCode.checkCode')),
                     type: 'POST',
                     dataType: 'json',
@@ -1054,6 +1071,7 @@
                         showMessage('در بررسی کد تخفیف مشکلی پیش آمد. دوباره تلاش کنید.');
                     },
                     complete() {
+                        discountRequest = null;
                         setDiscountButtonLoading(false);
                         if (discountApplied && discountButton) {
                             discountButton.textContent = 'کد تخفیف اعمال شد';

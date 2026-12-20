@@ -322,10 +322,11 @@ class CategoryController extends Controller
             $keep[] = $attr->id;
         }
 
+        $removedNames = $category->attributes()->whereNotIn('id', $keep)->pluck('key');
         $removedIds = $category->attributes()->whereNotIn('id', $keep)->pluck('id');
-        if ($removedIds->isNotEmpty()) {
+        if ($removedNames->isNotEmpty()) {
             package_attribute::whereIn('attribute_id', $removedIds)->delete();
-            product_attributes::whereIn('attribute_id', $removedIds)->delete();
+            product_attributes::whereIn('attribute_name', $removedNames)->delete();
             attribute::whereIn('id', $removedIds)->delete();
         }
     }
