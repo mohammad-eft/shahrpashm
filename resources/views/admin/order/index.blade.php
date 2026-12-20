@@ -3,14 +3,13 @@
 @section('content')
 
     @php
-        $deleteState = $states->first(function ($state) {
-            return ($state->admin_title ?? null) === 'حذف'
-                || ($state->title ?? null) === 'حذف';
-        });
+        // شناسه ثابت وضعیت حذف سفارش
+        $deleteStateId = 6;
 
+        // سفارش‌های حذف‌شده در هیچ‌کدام از لیست‌ها نمایش داده نشوند
         $visibleOrders = isset($orders)
-            ? $orders->filter(function ($order) use ($deleteState) {
-                return !$deleteState || (int) ($order->state->id ?? 0) !== (int) $deleteState->id;
+            ? $orders->filter(function ($order) use ($deleteStateId) {
+                return (int) ($order->state_id ?? $order->state?->id ?? 0) !== $deleteStateId;
             })
             : collect();
     @endphp
@@ -275,7 +274,11 @@
 
                             $isFreeShipping = (bool) ($order->is_free_shipping ?? false) || (bool) ($order->free_shipping ?? false);
                             $shipping = $isFreeShipping ? 0 : max((float) ($order->shipping_cost ?? 0), 0);
-                            $orderTotal = $itemsTotal + $shipping;
+                            $grossOrderTotal = $itemsTotal + $shipping;
+                            $orderDiscount = isset($order->cost)
+                                ? max(0, $grossOrderTotal - (float) $order->cost)
+                                : 0;
+                            $orderTotal = $grossOrderTotal;
                             if ($order->discuntCode_id && (float) $order->cost > 0) {
                                 $orderTotal = min($orderTotal, (float) $order->cost);
                             }
@@ -287,7 +290,10 @@
                                 {{ $order->user->name . ' ' . $order->user->family }}</td>
                             <td class="px-4 py-3 text-gray-500 whitespace-nowrap in-fa">
                                 {{ $order->time . ' | ' . $order->date }}</td>
-                            <td class="px-4 py-3 whitespace-nowrap in-fa">{{ number_format($orderTotal) }} تومان</td>
+                            <td class="px-4 py-3 whitespace-nowrap in-fa">
+                                <div>{{ number_format($orderTotal) }} تومان</div>
+                                <div class="mt-1 text-xs text-emerald-600">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
+                            </td>
                             <td class="px-4 py-3">
                                     <span
                                             class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[{{ $order->state->color }}] whitespace-nowrap order-status-desktop">{{ $order->state->title }}</span>
@@ -318,7 +324,7 @@
                                                     class="appearance-none pr-8 pl-3 py-1.5 cursor-pointer rounded-lg text-xs font-medium border border-gray-200 bg-white text-gray-700 hover:border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition whitespace-nowrap order-state-select"
                                                     title="تغییر وضعیت سفارش">
                                                 @foreach ($states as $state)
-                                                        @if (!$deleteState || (int) $state->id !== (int) $deleteState->id)
+                                                        @if ((int) $state->id !== 6)
                                                             <option value="{{ $state->id }}"
                                                                     @if ($state->id == $order->state->id) selected @endif>
                                                                 {{ $state->admin_title }}
@@ -336,7 +342,7 @@
 
                                         @can('access',['delete_order'])
                                             <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                                    data-delete-state="{{ $deleteState?->id }}"
+                                                    data-delete-state="6"
                                                      class="px-2.5 py-1.5 cursor-pointer rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition whitespace-nowrap"
                                                     title="حذف سفارش">
                                                 🗑️ حذف
@@ -389,7 +395,11 @@
 
                             $isFreeShipping = (bool) ($order->is_free_shipping ?? false) || (bool) ($order->free_shipping ?? false);
                             $shipping = $isFreeShipping ? 0 : max((float) ($order->shipping_cost ?? 0), 0);
-                            $orderTotal = $itemsTotal + $shipping;
+                            $grossOrderTotal = $itemsTotal + $shipping;
+                            $orderDiscount = isset($order->cost)
+                                ? max(0, $grossOrderTotal - (float) $order->cost)
+                                : 0;
+                            $orderTotal = $grossOrderTotal;
                             if ($order->discuntCode_id && (float) $order->cost > 0) {
                                 $orderTotal = min($orderTotal, (float) $order->cost);
                             }
@@ -413,7 +423,10 @@
                         </div>
                         <div class="flex justify-between text-sm text-gray-600">
                             <span class="in-fa">{{ $order->time . ' | ' . $order->date }}</span>
-                            <span class="font-medium text-gray-900 in-fa">{{ number_format($orderTotal) }} تومان</span>
+                            <span class="font-medium text-gray-900 in-fa text-left">
+                                <span class="block">{{ number_format($orderTotal) }} تومان</span>
+                                <span class="block mt-1 text-xs text-emerald-600">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
+                            </span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button onclick="showItems(this, {{ $order->id }})"
@@ -438,7 +451,7 @@
                                         data-previous="{{ $order->state->id }}"
                                         class="appearance-none w-full pr-8 pl-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium transition border border-emerald-100 cursor-pointer focus:ring-2 focus:ring-emerald-200 outline-none order-state-select">
                                     @foreach ($states as $state)
-                                            @if (!$deleteState || (int) $state->id !== (int) $deleteState->id)
+                                            @if ((int) $state->id !== 6)
                                                 <option value="{{ $state->id }}"
                                                         @if ($state->id == $order->state->id) selected @endif>
                                                     {{ $state->admin_title }}
@@ -455,7 +468,7 @@
                             </div>
 
                             <button onclick='deleteOrder(this, "{{ $order->id }}")'
-                                    data-delete-state="{{ $deleteState?->id }}"
+                                    data-delete-state="6"
                                                      class="flex items-center justify-center gap-1 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium transition col-span-2">
                                 🗑️
                                 حذف
@@ -1492,20 +1505,23 @@ function fillInvoiceTotals(data, totals) {
         // ==========================================
 
         function changeOrderState(orderId, selectElement) {
-            const newStateId = selectElement.value;
-            const previousValue = selectElement.dataset.previous;
+            if (!selectElement) return;
 
-            if (String(newStateId) === String(previousValue)) {
-                return;
-            }
+            const newStateId = String(selectElement.value);
+            const previousValue = String(selectElement.dataset.previous || '');
 
-            // ذخیره مقدار قبلی روی سلکت
-            selectElement.dataset.previous = newStateId;
-            selectElement.disabled = true;
+            if (newStateId === previousValue) return;
 
-            // نمایش حالت در حال بارگذاری
-            const originalBg = selectElement.className;
-            selectElement.classList.add('opacity-60', 'cursor-wait');
+            const relatedSelects = Array.from(document.querySelectorAll('.order-state-select'))
+                .filter((element) => {
+                    const row = element.closest('.orders');
+                    return row && String(row.dataset.orderId) === String(orderId);
+                });
+
+            relatedSelects.forEach((element) => {
+                element.disabled = true;
+                element.classList.add('opacity-60', 'cursor-wait');
+            });
 
             $.ajax({
                 url: "{{ url('api/order/acceptOrder') }}",
@@ -1517,27 +1533,42 @@ function fillInvoiceTotals(data, totals) {
                     _token: "{{ csrf_token() }}"
                 },
                 success: function (data) {
-                    const card = selectElement.closest('.orders');
-                    if (!card || !data.state) return;
+                    if (!data || data.status === 'error' || data.success === false || !data.state) {
+                        relatedSelects.forEach((element) => {
+                            element.value = previousValue;
+                            element.dataset.previous = previousValue;
+                        });
+                        alert((data && data.message) || 'تغییر وضعیت سفارش انجام نشد.');
+                        return;
+                    }
 
                     const state = data.state;
 
-                    // به‌روزرسانی بج وضعیت
-                    const statusElements = card.querySelectorAll('.order-status, .order-status-desktop');
-                    statusElements.forEach((element) => {
-                        element.textContent = state.title || '';
-                        element.style.color = state.color || '';
-                        element.style.borderColor = state.color || '';
+                    // وضعیت هر دو نسخه دسکتاپ و موبایل را هم‌زمان به‌روز کن
+                    document.querySelectorAll('.orders').forEach((card) => {
+                        if (String(card.dataset.orderId) !== String(orderId)) return;
+
+                        card.querySelectorAll('.order-status, .order-status-desktop').forEach((badge) => {
+                            badge.textContent = badge.classList.contains('order-status-desktop')
+                                ? (state.title || state.admin_title || '')
+                                : (state.admin_title || state.title || '');
+                            badge.style.color = state.color || '';
+                            badge.style.borderColor = state.color || '';
+                        });
+
+                        card.querySelectorAll('.order-state-select').forEach((element) => {
+                            element.value = String(state.id);
+                            element.dataset.previous = String(state.id);
+                        });
                     });
 
-                    // به‌روزرسانی همه سلکت‌های همون سفارش (دسکتاپ + موبایل)
-                    const allSelects = card.querySelectorAll('.order-state-select');
-                    allSelects.forEach((sel) => {
-                        sel.value = state.id;
-                        sel.dataset.previous = state.id;
-                    });
+                    // اگر وضعیت به هر دلیلی حذف (۶) شد، سفارش از تمام لیست‌ها برداشته شود
+                    if (Number(state.id) === 6) {
+                        document.querySelectorAll('.orders').forEach((element) => {
+                            if (String(element.dataset.orderId) === String(orderId)) element.remove();
+                        });
+                    }
 
-                    // نمایش پیام موفقیت کوتاه
                     const successNotice = document.createElement('div');
                     successNotice.className =
                         'fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999] transition-all duration-300';
@@ -1548,16 +1579,19 @@ function fillInvoiceTotals(data, totals) {
                         setTimeout(() => successNotice.remove(), 300);
                     }, 2000);
                 },
-                error: function () {
-                    // بازگردانی مقدار قبلی در صورت خطا
-                    selectElement.value = previousValue;
-                    selectElement.dataset.previous = previousValue;
-
+                error: function (xhr) {
+                    relatedSelects.forEach((element) => {
+                        element.value = previousValue;
+                        element.dataset.previous = previousValue;
+                    });
+                    console.error('خطای تغییر وضعیت سفارش:', xhr);
                     alert('تغییر وضعیت سفارش انجام نشد. دوباره تلاش کنید.');
                 },
                 complete: function () {
-                    selectElement.disabled = false;
-                    selectElement.classList.remove('opacity-60', 'cursor-wait');
+                    relatedSelects.forEach((element) => {
+                        element.disabled = false;
+                        element.classList.remove('opacity-60', 'cursor-wait');
+                    });
                 }
             });
         }
@@ -1604,18 +1638,10 @@ function fillInvoiceTotals(data, totals) {
         }
 
         function deleteOrder(button, orderId) {
-            if (!confirm('از حذف این سفارش مطمئن هستید؟')) {
-                return;
-            }
+            if (!button || !confirm('از حذف این سفارش مطمئن هستید؟')) return;
 
-            if (!button) return;
-
-            const deleteStateId = button.dataset.deleteState;
-
-            if (!deleteStateId) {
-                alert('وضعیت حذف در سیستم تعریف نشده است.');
-                return;
-            }
+            // وضعیت حذف طبق درخواست همیشه شناسه ۶ است
+            const deleteStateId = 6;
 
             button.disabled = true;
             button.classList.add('opacity-50', 'cursor-wait');
@@ -1632,12 +1658,10 @@ function fillInvoiceTotals(data, totals) {
                 success: function (data) {
                     if (data && (data.status === 'error' || data.success === false)) {
                         alert(data.message || 'وضعیت سفارش به حذف تغییر نکرد.');
-                        button.disabled = false;
-                        button.classList.remove('opacity-50', 'cursor-wait');
                         return;
                     }
 
-                    // حذف هر دو نسخه دسکتاپ و موبایل سفارش از صفحه
+                    // فقط بعد از پاسخ موفق سرور، سفارش را از نسخه دسکتاپ و موبایل حذف کن
                     document.querySelectorAll('.orders').forEach(function (element) {
                         if (String(element.dataset.orderId) === String(orderId)) {
                             element.remove();
@@ -1646,8 +1670,8 @@ function fillInvoiceTotals(data, totals) {
 
                     const successNotice = document.createElement('div');
                     successNotice.className =
-                        'fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999]';
-                    successNotice.textContent = 'سفارش با موفقیت حذف شد';
+                        'fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999] transition-all duration-300';
+                    successNotice.textContent = 'سفارش با موفقیت به وضعیت حذف تغییر کرد';
                     document.body.appendChild(successNotice);
 
                     setTimeout(function () {
@@ -1658,10 +1682,14 @@ function fillInvoiceTotals(data, totals) {
                     }, 2000);
                 },
                 error: function (xhr) {
-                    console.error('خطای حذف سفارش:', xhr);
+                    console.error('خطای تغییر وضعیت سفارش به حذف:', xhr);
                     alert('حذف سفارش انجام نشد. دوباره تلاش کنید.');
-                    button.disabled = false;
-                    button.classList.remove('opacity-50', 'cursor-wait');
+                },
+                complete: function () {
+                    if (button.isConnected) {
+                        button.disabled = false;
+                        button.classList.remove('opacity-50', 'cursor-wait');
+                    }
                 }
             });
         }

@@ -38,6 +38,15 @@
 
             return $itemsTotal + $shipping;
         };
+
+        // تخفیف واقعی سفارش مطابق محاسبه فاکتور: جمع اقلام + ارسال - مبلغ ثبت‌شده سفارش
+        $calcOrderDiscount = function ($order) use ($calcOrderTotal) {
+            if (!isset($order->cost)) {
+                return 0;
+            }
+
+            return max(0, $calcOrderTotal($order) - (float) $order->cost);
+        };
     @endphp
 
     <style>
@@ -271,6 +280,7 @@
                         @php
                             $i++;
                             $orderTotal = $calcOrderTotal($order);
+                            $orderDiscount = $calcOrderDiscount($order);
                         @endphp
                         <tr class="hover:bg-gray-50 orders" data-order-id="{{ $order->id }}">
                             <td class="px-4 py-3 font-medium whitespace-nowrap">{{ $i }}</td>
@@ -279,7 +289,10 @@
                                 {{ $order->user->name . ' ' . $order->user->family }}</td>
                             <td class="px-4 py-3 text-gray-500 whitespace-nowrap in-fa">
                                 {{ $order->time . ' | ' . $order->date }}</td>
-                            <td class="px-4 py-3 whitespace-nowrap in-fa">{{ number_format($orderTotal) }} تومان</td>
+                            <td class="px-4 py-3 whitespace-nowrap in-fa">
+                                <div>{{ number_format($orderTotal) }} تومان</div>
+                                <div class="mt-1 text-xs text-emerald-600">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
+                            </td>
                             <td class="px-4 py-3">
                                     <span
                                             class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[{{ $order->state->color }}] whitespace-nowrap order-status-desktop">{{ $order->state->title }}</span>
@@ -324,6 +337,7 @@
                     @php
                         $i++;
                         $orderTotal = $calcOrderTotal($order);
+                        $orderDiscount = $calcOrderDiscount($order);
                     @endphp
 
                     <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3 orders"
@@ -344,7 +358,10 @@
                         </div>
                         <div class="flex justify-between text-sm text-gray-600">
                             <span class="in-fa">{{ $order->time . ' | ' . $order->date }}</span>
-                            <span class="font-medium text-gray-900 in-fa">{{ number_format($orderTotal) }} تومان</span>
+                            <span class="font-medium text-gray-900 in-fa text-left">
+                                <span class="block">{{ number_format($orderTotal) }} تومان</span>
+                                <span class="block mt-1 text-xs text-emerald-600">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
+                            </span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button onclick="showItems(this, {{ $order->id }})"
