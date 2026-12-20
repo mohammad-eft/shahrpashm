@@ -276,6 +276,9 @@
                             $isFreeShipping = (bool) ($order->is_free_shipping ?? false) || (bool) ($order->free_shipping ?? false);
                             $shipping = $isFreeShipping ? 0 : max((float) ($order->shipping_cost ?? 0), 0);
                             $orderTotal = $itemsTotal + $shipping;
+                            if ($order->discuntCode_id && (float) $order->cost > 0) {
+                                $orderTotal = min($orderTotal, (float) $order->cost);
+                            }
                         @endphp
                         <tr class="hover:bg-gray-50 orders" data-order-id="{{ $order->id }}">
                             <td class="px-4 py-3 font-medium whitespace-nowrap">{{ $i }}</td>
@@ -387,6 +390,9 @@
                             $isFreeShipping = (bool) ($order->is_free_shipping ?? false) || (bool) ($order->free_shipping ?? false);
                             $shipping = $isFreeShipping ? 0 : max((float) ($order->shipping_cost ?? 0), 0);
                             $orderTotal = $itemsTotal + $shipping;
+                            if ($order->discuntCode_id && (float) $order->cost > 0) {
+                                $orderTotal = min($orderTotal, (float) $order->cost);
+                            }
                     @endphp
 
                     <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 space-y-3 orders"
@@ -880,260 +886,391 @@
             }
         }
 
+        function firstPositive(list) {
+    for (var i = 0; i < list.length; i++) {
+        var value = toNumber(list[i]);
+
+        if (value > 0) {
+            return value;
+        }
+    }
+
+    return 0;
+}
+
+function getUnitPrice(item) {
+    var pack = item.pack;
+    var feature = item.feature_value;
+    var product = item.product || {};
+
+    // پکیج
+    if (pack) {
+        return firstPositive([
+            pack.third_price,
+            pack.secondary_price,
+            pack.primary_price
+        ]);
+    }
+
+    // محصول متغیر (اگر ترکیب قیمت نداشت، قیمت خود محصول)
+    if (feature) {
+        return firstPositive([
+            feature.third_price,
+            feature.special_price,
+            feature.original_price,
+            product.third_price,
+            product.secondary_price,
+            product.primary_price
+        ]);
+    }
+
+    // محصول ساده
+    return firstPositive([
+        product.third_price,
+        product.secondary_price,
+        product.primary_price
+    ]);
+}
+
+function getOriginalPrice(item, unitPrice) {
+    var pack = item.pack;
+    var feature = item.feature_value;
+    var product = item.product || {};
+    var original = 0;
+
+    if (pack) {
+        original = toNumber(pack.primary_price);
+    } else if (feature) {
+        original = firstPositive([feature.original_price, product.primary_price]);
+    } else {
+        original = toNumber(product.primary_price);
+    }
+
+    // قیمت اصلی هیچ‌وقت کمتر از قیمت فروش نیست
+    if (original < unitPrice) {
+        original = unitPrice;
+    }
+
+    return original;
+}
 
         // تبدیل اعداد انگلیسی به فارسی
+        // ---------------------------------------------------------
+        // توابع کمکی
+        // ---------------------------------------------------------
+
+        // تبدیل رقم انگلیسی به فارسی
         function toFaNum(num) {
-            if (num === null || num === undefined) return '-'
-            const fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
-            return String(num).replace(/\d/g, d => fa[d])
-        }
+            if (num === null || num === undefined) return '-';
 
-        // فرمت قیمت با جداکننده هزارگان
-        function formatPrice(num) {
-            if (num === null || num === undefined) return '۰'
-            return Number(num).toLocaleString('fa-IR')
-        }
+            var fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
-        function showInvoice(el, orderId) {
-
-            invoice.classList.remove('invisible', 'opacity-0');
-            document.body.style.overflow = 'hidden';
-
-            const normalizePrice = (value) => {
-
-                if (value === null || value === undefined || value === '') {
-                    return 0;
-                }
-
-                const numbers = {
-                    '۰': '0',
-                    '۱': '1',
-                    '۲': '2',
-                    '۳': '3',
-                    '۴': '4',
-                    '۵': '5',
-                    '۶': '6',
-                    '۷': '7',
-                    '۸': '8',
-                    '۹': '9'
-                };
-
-                const result = Number(
-                    String(value)
-                        .replace(/[۰-۹]/g, d => numbers[d])
-                        .replace(/[,٬]/g, '')
-                );
-
-                return Number.isFinite(result) ? result : 0;
-            };
-
-            $.ajax({
-                url: api + 'order/showItems/' + orderId,
-                type: 'GET',
-                dataType: 'json',
-
-                success: function (data) {
-
-                    console.log('اطلاعات فاکتور:', data);
-
-                    // مشخصات فاکتور
-                    document.getElementById('previewNumber').textContent =
-                        toFaNum(data.order_code ?? data.id ?? '-');
-
-                    document.getElementById('previewDate').textContent =
-                        data.date ?? '-';
-
-                    document.getElementById('previewStatus').textContent =
-                        data.state?.title ?? '-';
-
-                    // مشخصات خریدار
-                    document.getElementById('previewCustomerName').textContent =
-                        [data.user?.name, data.user?.family]
-                            .filter(Boolean)
-                            .join(' ') || '-';
-
-                    document.getElementById('previewCustomerPhone').textContent =
-                        data.user?.phoneNumber ?? '-';
-
-                    document.getElementById('previewCustomerCity').textContent =
-                        [
-                            data.address?.city?.province?.title,
-                            data.address?.city?.title
-                        ]
-                            .filter(Boolean)
-                            .join('، ') || '-';
-
-                    document.getElementById('previewPostalCode').textContent =
-                        data.address?.postalCode ?? '-';
-
-                    document.getElementById('previewAddress').textContent =
-                        data.address?.address ?? '-';
-
-                    // جدول محصولات
-                    const tbody = document.getElementById('previewProducts');
-
-                    tbody.innerHTML = '';
-
-                    const carts = Array.isArray(data.carts) ? data.carts : [];
-
-                    if (carts.length) {
-
-                        carts.forEach((item, i) => {
-
-                            let type = 'محصول';
-
-                            if (item.pack) {
-
-                                type = item.pack.title
-                                    ?? item.pack.name
-                                    ?? 'پکیج';
-
-                            } else if (
-                                Array.isArray(item.snapshot_options) &&
-                                item.snapshot_options.length
-                            ) {
-
-                                type = item.snapshot_options.map(option => {
-                                    return `${option.feature_name}: ${option.value_name}`;
-                                }).join('، ');
-
-                            } else if (item.feature_value) {
-
-                                type = item.feature_value.name ?? 'محصول';
-                            }
-
-                            const quantity = normalizePrice(item.quantity);
-
-                            // تشخیص قیمت واحد
-                            let unitPrice = 0;
-
-                            if (item.unit_price !== null && item.unit_price !== undefined) {
-
-                                unitPrice = normalizePrice(item.unit_price);
-
-                            } else if (item.pack) {
-
-                                unitPrice = normalizePrice(item.pack.third_price || item.pack.secondary_price || item.pack.primary_price);
-
-                            } else if (item.feature_value) {
-
-                                unitPrice = normalizePrice(
-                                    item.feature_value.third_price ||
-                                    item.feature_value.special_price ||
-                                    item.feature_value.price ||
-                                    item.feature_value.original_price ||
-                                    item.product?.third_price ||
-                                    item.product?.secondary_price ||
-                                    item.product?.primary_price
-                                );
-
-                            } else {
-
-                                unitPrice = normalizePrice(item.product?.third_price || item.product?.secondary_price || item.product?.primary_price);
-                            }
-
-                            // محاسبه مبلغ کل
-                            const lineTotal = (
-                                item.line_total !== null &&
-                                item.line_total !== undefined
-                            )
-                                ? normalizePrice(item.line_total)
-                                : unitPrice * quantity;
-
-                            const tr = document.createElement('tr');
-
-                            tr.className = 'border-b border-gray-100';
-
-                            const values = [
-                                [toFaNum(i + 1), 'p-3 text-center'],
-                                [
-                                    item.snapshot_title ?? item.product?.title ?? '-',
-                                    'p-3'
-                                ],
-                                [type, 'p-3'],
-                                [toFaNum(quantity), 'p-3 text-center'],
-                                [formatPrice(unitPrice), 'p-3 text-left'],
-                                [formatPrice(lineTotal), 'p-3 text-left']
-                            ];
-
-                            values.forEach(([value, className]) => {
-
-                                const td = document.createElement('td');
-
-                                td.className = className;
-                                td.textContent = value;
-
-                                tr.appendChild(td);
-                            });
-
-                            tbody.appendChild(tr);
-                        });
-
-
-                    } else {
-
-                        tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="p-3 text-center text-gray-400">
-                            محصولی یافت نشد
-                        </td>
-                    </tr>
-                `;
-                    }
-
-                    // محاسبات مالی
-                    const cost = normalizePrice(data.cost);
-
-                    const productDiscount = normalizePrice(data.totalDiscount);
-
-                    const shipping = normalizePrice(data.shipping_cost);
-
-                    const payableTotal = cost - productDiscount + shipping;
-
-                    // نمایش مبالغ
-                    document.getElementById('previewSubtotal').textContent =
-                        formatPrice(cost) + ' تومان';
-
-                    document.getElementById('previewDiscount').textContent =
-                        formatPrice(productDiscount) + ' تومان';
-
-                    document.getElementById('previewShipping').textContent =
-                        formatPrice(shipping) + ' تومان';
-
-                    document.getElementById('previewTotal').textContent =
-                        formatPrice(payableTotal) + ' تومان';
-
-                    // توضیحات
-                    const desc = (data.description ?? '').trim();
-
-                    const descSection =
-                        document.getElementById('descriptionSection');
-
-                    if (desc) {
-
-                        descSection.classList.remove('hidden');
-
-                        document.getElementById('previewDescription').textContent =
-                            desc;
-
-                    } else {
-
-                        descSection.classList.add('hidden');
-
-                        document.getElementById('previewDescription').textContent = '';
-                    }
-                },
-
-                error: function (xhr) {
-
-                    console.log('خطای دریافت فاکتور:', xhr);
-
-                    showMessage('open');
-
-                    closeInvoice();
-                }
+            return String(num).replace(/\d/g, function (d) {
+                return fa[d];
             });
         }
+
+        // نمایش قیمت با جداکننده هزارگان
+        function formatPrice(num) {
+            if (num === null || num === undefined) return '۰';
+
+            return Number(num).toLocaleString('fa-IR');
+        }
+
+        // تبدیل هر مقدار (حتی فارسی یا با کاما) به عدد
+        function toNumber(value) {
+            if (value === null || value === undefined || value === '') return 0;
+
+            var text = String(value);
+
+            // ارقام فارسی به انگلیسی
+            text = text.replace(/[۰-۹]/g, function (d) {
+                return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+            });
+
+            // حذف کاما
+            text = text.replace(/[,٬]/g, '');
+
+            var result = Number(text);
+
+            if (isNaN(result)) return 0;
+
+            return result;
+        }
+
+        // نوشتن متن داخل یک عنصر با id
+        function setInvoiceText(id, text) {
+            document.getElementById(id).textContent = text;
+        }
+
+        // ---------------------------------------------------------
+        // ۱) مشخصات فاکتور و خریدار
+        // ---------------------------------------------------------
+        function fillInvoiceInfo(data) {
+            var user = data.user || {};
+            var address = data.address || {};
+            var city = address.city || {};
+            var province = city.province || {};
+            var state = data.state || {};
+
+            setInvoiceText('previewNumber', toFaNum(data.order_code || data.id || '-'));
+            setInvoiceText('previewDate', data.date || '-');
+            setInvoiceText('previewStatus', state.title || '-');
+
+            // نام کامل خریدار
+            var fullName = [user.name, user.family].filter(Boolean).join(' ');
+            setInvoiceText('previewCustomerName', fullName || '-');
+            setInvoiceText('previewCustomerPhone', user.phoneNumber || '-');
+
+            // استان و شهر
+            var place = [province.title, city.title].filter(Boolean).join('، ');
+            setInvoiceText('previewCustomerCity', place || '-');
+            setInvoiceText('previewPostalCode', address.postalCode || '-');
+            setInvoiceText('previewAddress', address.address || '-');
+        }
+
+        // ---------------------------------------------------------
+        // ۲) نوع آیتم (نام پکیج یا ویژگی‌های محصول)
+        // ---------------------------------------------------------
+        function getItemType(item) {
+            // پکیج
+            if (item.pack) {
+                return item.pack.title || item.pack.name || 'پکیج';
+            }
+
+            // محصول با ویژگی (مثلاً رنگ: قرمز، سایز: ۴۲)
+            if (Array.isArray(item.snapshot_options) && item.snapshot_options.length > 0) {
+                var parts = [];
+
+                for (var i = 0; i < item.snapshot_options.length; i++) {
+                    var option = item.snapshot_options[i];
+                    parts.push(option.feature_name + ': ' + option.value_name);
+                }
+
+                return parts.join('، ');
+            }
+
+            if (item.feature_value) {
+                return item.feature_value.name || 'محصول';
+            }
+
+            return 'محصول';
+        }
+
+        // ---------------------------------------------------------
+        // ۳) جدول محصولات
+        // قیمت‌ها از سرور آمده‌اند (اولویت: third > secondary > primary)
+        // ---------------------------------------------------------
+        // function fillInvoiceProducts(carts) {
+        //     var tbody = document.getElementById('previewProducts');
+        //     tbody.innerHTML = '';
+
+        //     // اگر محصولی نبود
+        //     if (carts.length === 0) {
+        //         tbody.innerHTML =
+        //             '<tr><td colspan="6" class="p-3 text-center text-gray-400">محصولی یافت نشد</td></tr>';
+        //         return;
+        //     }
+
+        //     for (var i = 0; i < carts.length; i++) {
+        //         var item = carts[i];
+
+        //         var title = item.snapshot_title || '-';
+        //         if (title === '-' && item.product) {
+        //             title = item.product.title || '-';
+        //         }
+
+        //         var quantity = toNumber(item.quantity);
+        //         var unitPrice = toNumber(item.resolved_unit_price);
+        //         var lineTotal = toNumber(item.resolved_line_total);
+
+        //         // ستون‌های یک ردیف: [متن، کلاس]
+        //         var columns = [
+        //             [toFaNum(i + 1), 'p-3 text-center'],
+        //             [title, 'p-3'],
+        //             [getItemType(item), 'p-3'],
+        //             [toFaNum(quantity), 'p-3 text-center'],
+        //             [formatPrice(unitPrice), 'p-3 text-left'],
+        //             [formatPrice(lineTotal), 'p-3 text-left']
+        //         ];
+
+        //         var tr = document.createElement('tr');
+        //         tr.className = 'border-b border-gray-100';
+
+        //         for (var j = 0; j < columns.length; j++) {
+        //             var td = document.createElement('td');
+        //             td.textContent = columns[j][0];
+        //             td.className = columns[j][1];
+        //             tr.appendChild(td);
+        //         }
+
+        //         tbody.appendChild(tr);
+        //     }
+        // }
+
+        function fillInvoiceProducts(carts) {
+    var tbody = document.getElementById('previewProducts');
+    tbody.innerHTML = '';
+
+    var totals = { original: 0, final: 0 };
+
+    // اگر محصولی نبود
+    if (carts.length === 0) {
+        tbody.innerHTML =
+            '<tr><td colspan="6" class="p-3 text-center text-gray-400">محصولی یافت نشد</td></tr>';
+        return totals;
+    }
+
+    for (var i = 0; i < carts.length; i++) {
+        var item = carts[i];
+
+        var title = item.snapshot_title || '-';
+        if (title === '-' && item.product) {
+            title = item.product.title || '-';
+        }
+
+        var quantity = toNumber(item.quantity);
+        var unitPrice = getUnitPrice(item);
+        var originalPrice = getOriginalPrice(item, unitPrice);
+        var lineTotal = quantity * unitPrice;
+
+        totals.original += quantity * originalPrice;
+        totals.final += lineTotal;
+
+        // ستون‌های یک ردیف: [متن، کلاس]
+        var columns = [
+            [toFaNum(i + 1), 'p-3 text-center'],
+            [title, 'p-3'],
+            [getItemType(item), 'p-3'],
+            [toFaNum(quantity), 'p-3 text-center'],
+            [formatPrice(unitPrice), 'p-3 text-left'],
+            [formatPrice(lineTotal), 'p-3 text-left']
+        ];
+
+        var tr = document.createElement('tr');
+        tr.className = 'border-b border-gray-100';
+
+        for (var j = 0; j < columns.length; j++) {
+            var td = document.createElement('td');
+            td.textContent = columns[j][0];
+            td.className = columns[j][1];
+            tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+    }
+
+    return totals;
+}
+
+        // ---------------------------------------------------------
+        // ۴) مبالغ پایین فاکتور
+        // جمع قیمت اصلی - تخفیف‌ها + ارسال = مبلغ قابل پرداخت
+        // ---------------------------------------------------------
+  
+
+// مبالغ پایین فاکتور
+// جمع کل محصولات = مجموع مبلغ کل ردیف‌ها (تعداد × قیمت واحد)
+// مبلغ قابل پرداخت = cost ذخیره‌شده در سفارش
+function fillInvoiceTotals(data, totals) {
+    var productsTotal = totals.final;               // جمع مبلغ کل ردیف‌ها
+    var shipping = toNumber(data.shipping_cost);    // هزینه ارسال
+    var payable = toNumber(data.cost);              // مبلغ پرداخت‌شده
+ 
+    // تخفیف = (جمع محصولات + ارسال) - مبلغ پرداختی
+    var discount = productsTotal + shipping - payable;
+
+    if (discount < 0) {
+        discount = 0;
+    }
+
+    setInvoiceText('previewSubtotal', formatPrice(productsTotal) + ' تومان');
+    setInvoiceText('previewDiscount', formatPrice(discount) + ' تومان');
+    setInvoiceText('previewShipping', formatPrice(shipping) + ' تومان');
+    setInvoiceText('previewTotal', formatPrice(payable) + ' تومان');
+}
+
+        // ---------------------------------------------------------
+        // ۵) توضیحات سفارش
+        // ---------------------------------------------------------
+        function fillInvoiceDescription(data) {
+            var description = String(data.description || '').trim();
+            var section = document.getElementById('descriptionSection');
+
+            if (description !== '') {
+                section.classList.remove('hidden');
+                setInvoiceText('previewDescription', description);
+            } else {
+                section.classList.add('hidden');
+                setInvoiceText('previewDescription', '');
+            }
+        }
+
+        // ---------------------------------------------------------
+        // تابع اصلی: باز کردن فاکتور
+        // ---------------------------------------------------------
+        // function showInvoice(el, orderId) {
+        //     // نمایش پنجره فاکتور
+        //     invoice.classList.remove('invisible', 'opacity-0');
+        //     document.body.style.overflow = 'hidden';
+
+        //     $.ajax({
+        //         url: api + 'order/showItems/' + orderId,
+        //         type: 'GET',
+        //         dataType: 'json',
+
+        //         success: function (data) {
+        //             var carts = [];
+        //             if (Array.isArray(data.carts)) {
+        //                 carts = data.carts;
+        //             }
+
+        //             fillInvoiceInfo(data);
+        //             fillInvoiceProducts(carts);
+        //             fillInvoiceTotals(data);
+        //             fillInvoiceDescription(data);
+        //         },
+
+        //         error: function (xhr) {
+        //             console.log('خطای دریافت فاکتور:', xhr);
+        //             showMessage('open');
+        //             closeInvoice();
+        //         }
+        //     });
+        // }
+
+        function showInvoice(el, orderId) {
+    // نمایش پنجره فاکتور
+    invoice.classList.remove('invisible', 'opacity-0');
+    document.body.style.overflow = 'hidden';
+
+    $.ajax({
+        url: api + 'order/showItems/' + orderId,
+        type: 'GET',
+        dataType: 'json',
+
+        success: function (data) {
+            var carts = [];
+            if (Array.isArray(data.carts)) {
+                carts = data.carts;
+            }
+
+            fillInvoiceInfo(data);
+
+            // اول جدول پر می‌شود و جمع‌ها از آن به دست می‌آیند
+            var totals = fillInvoiceProducts(carts);
+
+            fillInvoiceTotals(data, totals);
+            fillInvoiceDescription(data);
+        },
+
+        error: function (xhr) {
+            console.log('خطای دریافت فاکتور:', xhr);
+            showMessage('open');
+            closeInvoice();
+        }
+    });
+}
 
         function closeInvoice() {
             invoice.classList.add('invisible', 'opacity-0')
@@ -1284,9 +1421,11 @@
                         `<span class="text-gray-600">جمع اقلام سفارش</span><strong class="text-(--primary-text-color)">${money(calculatedTotal)}</strong>`;
                     itemList.appendChild(totalBox);
 
-                    const orderShipping = (order.is_free_shipping || order.free_shipping)
-                        ? 0
-                        : Math.max(Number(order.shipping_cost || 0), 0);
+                    // const orderShipping = (order.is_free_shipping || order.free_shipping)
+                    //     ? 0
+                    //     : Math.max(Number(order.shipping_cost || 0), 0);
+
+                    const orderShipping = Math.max(Number(order.shipping_cost || 0), 0);
 
                     if (orderShipping > 0) {
                         const shippingBox = document.createElement('div');
@@ -1299,7 +1438,10 @@
                     const payableBox = document.createElement('div');
                     payableBox.className = 'flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm';
                     payableBox.innerHTML =
-                        `<span class="text-emerald-700 font-bold">مبلغ قابل پرداخت</span><strong class="text-emerald-700">${money(calculatedTotal + orderShipping)}</strong>`;
+                        `<span class="text-emerald-700 font-bold">مبلغ قابل پرداخت</span><strong class="text-emerald-700">${
+                            //money(calculatedTotal + orderShipping)
+                            money(order.cost)
+                            }</strong>`;
                     itemList.appendChild(payableBox);
 
                     if (order.description) {

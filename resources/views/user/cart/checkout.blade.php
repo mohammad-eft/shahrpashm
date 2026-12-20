@@ -770,7 +770,8 @@
             const syncHiddenInputs = () => {
                 if (productsInput) productsInput.value = JSON.stringify(normalizeProducts());
                 if (packsInput) packsInput.value = JSON.stringify(normalizePacks());
-                if (totalPriceHidden) totalPriceHidden.value = String(Math.max(0, Math.round(totalPrice)));
+                // if (totalPriceHidden) totalPriceHidden.value = String(Math.max(0, Math.round(totalPrice)));
+                if (totalPriceHidden) totalPriceHidden.value = String(getPayableAmount());
                 if (shippingCostHidden) shippingCostHidden.value = String(Math.max(0, Math.round(currentShipping)));
             };
 
@@ -931,16 +932,22 @@
             let discountApplied = false;
             let isCheckingDiscount = false;
 
+            const getPayableAmount = () =>
+                Math.max(0, Math.round(number(finalAmount))) +
+                Math.max(0, Math.round(number(currentShipping)));
+
             const updateTotals = () => {
                 const safeAmount = Math.max(0, Math.round(number(finalAmount)));
                 const safeBenefit = Math.max(0, Math.round(number(benefit)));
 
                 if (totalPriceCheckout) totalPriceCheckout.value = formatPrice(safeAmount);
-                if (totalPriceHidden) totalPriceHidden.value = String(safeAmount);
+                // if (totalPriceHidden) totalPriceHidden.value = String(safeAmount);
+                if (totalPriceHidden) totalPriceHidden.value = String(getPayableAmount());
                 if (totalDiscountCheckout) totalDiscountCheckout.textContent = `${formatPrice(safeBenefit)} تومان`;
                 if (shippingElement) shippingElement.textContent = formatPrice(currentShipping);
                 if (shippingCostHidden) shippingCostHidden.value = String(Math.max(0, Math.round(currentShipping)));
-                if (payableElement) payableElement.textContent = formatPrice(safeAmount + currentShipping);
+                // if (payableElement) payableElement.textContent = formatPrice(safeAmount + currentShipping);
+                if (payableElement) payableElement.textContent = formatPrice(getPayableAmount());
             };
 
             const restoreDiscount = () => {
