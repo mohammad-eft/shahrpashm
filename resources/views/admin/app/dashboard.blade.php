@@ -105,139 +105,143 @@
                         </a>
                     </div>
                 </div>
-                @can('access', ['create_product'])
-                <div class="pb-3">
-                    <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('setting.*')) rotate-180 @endif">
-                            <path fill-rule="evenodd"
-                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <div class="flex flex-row-reverse items-center gap-2 text-white">
-                            <span class="flex justify-end">تنظیمات</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-white"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
-                        </div>
-                    </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('setting.*')) max-h-100 @else max-h-0 @endif"
-                        style="scrollbar-width: none;">
-                        <ul class="gap-2.5 pr-3">
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.headerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    هدر و هیرو</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.login_singupPageSetting') }}"
-                                    class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.contactUsSetting') }}"
-                                    class="py-1 @if (Route::is('setting.contactUsSetting')) text-[#FF0000] @endif">تنظیمات صفحه ارتباط با ما</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.packSetting') }}"
-                                    class="py-1 @if (Route::is('setting.packSetting')) text-[#FF0000] @endif">تنظیمات پک
-                                    ها</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.bannerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.bannerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    بنر ها</a>
-                            </li>
-                            {{-- <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.cardSettings') }}"
-                                    class="py-1 @if (Route::is('setting.cardSettings')) text-[#FF0000] @endif">تنظیمات
-                                    کارت ها</a>
-                            </li> --}}
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.serviceSettings') }}"
-                                    class="py-1 @if (Route::is('setting.serviceSettings')) text-[#FF0000] @endif">تنظیمات
-                                    خدمات</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.footerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    فوتر</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.shippingSetting') }}"
-                                    class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات
-                                    هزینه
-                                    ارسال</a>
-                            </li>
-                            @can('access',['staticUser'])
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('staticUser.create') }}"
-                                        class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
-                                </li>
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('staticUser.list') }}"
-                                        class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
-                                </li>
-                            @endcan
-
-
-
-<!-- story_create
-story_list
-story_media_create
-story_media_list -->
-                        </ul>
-                    </div>
-                </div>
-                @endcan
-                @can('access', ['create_product'])
-                <div class="pb-3">
-                    <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*')) rotate-180 @endif">
-                            <path fill-rule="evenodd"
-                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <div class="flex flex-row-reverse items-center gap-2 text-white">
-                            <span class="flex justify-end">پک های محصول</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-white">
-                                <path
-                                    d="M64 80c0-26.5 21.5-48 48-48h80c17.7 0 33.6 7.1 45.3 19.7L248.3 64H400c26.5 0 48 21.5 48 48v32H64V80z" />
-                                <path
-                                    d="M64 160v272c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V160H64zm48 64h288v208H112V224zm40 40c-13.3 0-24 10.7-24 24s10.7 24 24 24h208c13.3 0 24-10.7 24-24s-10.7-24-24-24H152z" />
+                @can('access', ['setting'])
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('setting.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
                             </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end">تنظیمات</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-white"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('setting.*')) max-h-100 @else max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.headerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        هدر و هیرو</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.login_singupPageSetting') }}"
+                                        class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.contactUsSetting') }}"
+                                        class="py-1 @if (Route::is('setting.contactUsSetting')) text-[#FF0000] @endif">تنظیمات صفحه ارتباط با ما</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.packSetting') }}"
+                                        class="py-1 @if (Route::is('setting.packSetting')) text-[#FF0000] @endif">تنظیمات پک
+                                        ها</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.bannerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.bannerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        بنر ها</a>
+                                </li>
+                                {{-- <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.cardSettings') }}"
+                                        class="py-1 @if (Route::is('setting.cardSettings')) text-[#FF0000] @endif">تنظیمات
+                                        کارت ها</a>
+                                </li> --}}
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.serviceSettings') }}"
+                                        class="py-1 @if (Route::is('setting.serviceSettings')) text-[#FF0000] @endif">تنظیمات
+                                        خدمات</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.footerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        فوتر</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.shippingSetting') }}"
+                                        class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات
+                                        هزینه
+                                        ارسال</a>
+                                </li>
+                                @can('access',['staticUser'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('staticUser.create') }}"
+                                            class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
+                                    </li>
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('staticUser.list') }}"
+                                            class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
+                                    </li>
+                                @endcan
+
+
+
+                        <!-- story_create
+                        story_list
+                        story_media_create
+                        story_media_list -->
+                            </ul>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100 
-                                    @else
-                                        max-h-0 @endif"
-                        style="scrollbar-width: none;">
-                        <ul class="gap-2.5 pr-3">
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('pack.create') }}"
-                                    class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد پک</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('pack.list') }}"
-                                    class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">نمایش همه پک
-                                    ها</a>
-                            </li>
-                        </ul>
+                @endcan
+                @can('access', ['create_pack','list_pack'])
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('pack.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end">پک های محصول</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="size-5 fill-white">
+                                    <path
+                                        d="M64 80c0-26.5 21.5-48 48-48h80c17.7 0 33.6 7.1 45.3 19.7L248.3 64H400c26.5 0 48 21.5 48 48v32H64V80z" />
+                                    <path
+                                        d="M64 160v272c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V160H64zm48 64h288v208H112V224zm40 40c-13.3 0-24 10.7-24 24s10.7 24 24 24h208c13.3 0 24-10.7 24-24s-10.7-24-24-24H152z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100 
+                                        @else
+                                            max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                @can('access', ['create_pack'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('pack.create') }}"
+                                            class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد پک</a>
+                                    </li>
+                                @endcan
+                                @can('access', ['list_pack'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('pack.list') }}"
+                                            class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">نمایش همه پک
+                                            ها</a>
+                                    </li>
+                                @endcan
+                            </ul>
+                        </div>
                     </div>
-                </div>
                 @endcan
                 @can('access', ['create_category', 'list_category'])
                     <div class="pb-3">
@@ -277,47 +281,52 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
-                @can('access', ['create_product'])
-                <div class="pb-3">
-                    <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
-                            <path fill-rule="evenodd"
-                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <div class="flex flex-row-reverse items-center gap-2 text-white">
-                            <span class="flex justify-end"> استوری ها </span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
+                @can('access', ['create_story','list_story'])
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end"> استوری ها </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                @can('access', ['create_story'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('main_story.create') }}"
+                                            class="py-1 @if (Route::is('main_story.create')) text-[#FF0000] @endif">  ایجاد استوری  </a>
+                                    </li>
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('story.create') }}"
+                                            class="py-1 @if (Route::is('story.create')) text-[#FF0000] @endif">  ایجاد محتوا برای استوری  </a>
+                                    </li>
+                                @endcan
+                                @can('access', ['list_story'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('main_story.index') }}"
+                                            class="py-1 @if (Route::is('main_story.index')) text-[#FF0000] @endif">  لیست استوری ها  </a>
+                                    </li>
+
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('story.index') }}"
+                                            class="py-1 @if (Route::is('story.index')) text-[#FF0000] @endif">  لیست محتوای استوری ها  </a>
+                                    </li>
+                                @endcan
+                            </ul>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
-                        style="scrollbar-width: none;">
-                        <ul class="gap-2.5 pr-3">
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('main_story.create') }}"
-                                    class="py-1 @if (Route::is('main_story.create')) text-[#FF0000] @endif">  ایجاد استوری  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('main_story.index') }}"
-                                    class="py-1 @if (Route::is('main_story.index')) text-[#FF0000] @endif">  لیست استوری ها  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('story.create') }}"
-                                    class="py-1 @if (Route::is('story.create')) text-[#FF0000] @endif">  ایجاد محتوا برای استوری  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('story.index') }}"
-                                    class="py-1 @if (Route::is('story.index')) text-[#FF0000] @endif">  لیست محتوای استوری ها  </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
                 @endcan
                 @can('access', ['create_product', 'list_product'])
                     <div class="pb-3">
@@ -357,7 +366,7 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
-                @can('access', ['create_product', 'list_product'])
+                @can('access', ['create_discuntCode', 'list_discuntCode','create_thirdPrice','list_thirdPrice'])
                     <div class="pb-3">
                         <div
                             class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('discuntCode.*')) bg-[#383c4d] @endif">
@@ -374,7 +383,7 @@ story_media_list -->
                         <div class="overflow-y-auto transition-all duration-300 @if (Route::is('discuntCode.*')) max-h-100 @else max-h-0 @endif"
                             style="scrollbar-width: none;">
                             <ul class="gap-2.5 pr-3">
-                                @can('access', ['create_product'])
+                                @can('access', ['create_discuntCode'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.create') }}"
@@ -382,7 +391,7 @@ story_media_list -->
                                             جدید</a>
                                     </li>
                                 @endcan
-                                @can('access', ['list_product'])
+                                @can('access', ['list_discuntCode'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.list') }}"
@@ -390,14 +399,14 @@ story_media_list -->
                                             کد تخفیف</a>
                                     </li>
                                 @endcan
-                                @can('access', ['list_product'])
+                                @can('access', ['create_thirdPrice'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.add_discunt_to_products_form') }}"
                                             class="py-1 @if (Route::is('discuntCode.add_discunt_to_products_form')) text-[#FF0000] @endif">ایجاد محصول ویژه</a>
                                     </li>
                                 @endcan
-                                @can('access', ['list_product'])
+                                @can('access', [ 'list_thirdPrice'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.add_discunt_to_products_list') }}"
@@ -711,97 +720,90 @@ story_media_list -->
                         </a>
                     </div>
                 </div>
-                @can('access', ['create_product'])
-                <div class="pb-3">
-                    <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('setting.*')) rotate-180 @endif">
-                            <path fill-rule="evenodd"
-                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <div class="flex flex-row-reverse items-center gap-2 text-white">
-                            <span class="flex justify-end">تنظیمات</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-white"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+                @can('access', ['setting'])
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('setting.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('setting.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end">تنظیمات</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 text-white"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('setting.*')) max-h-100 @else max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.headerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        هدر و هیرو</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.login_singupPageSetting') }}"
+                                        class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.bannerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.bannerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        بنر ها</a>
+                                </li>
+                                {{-- <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.cardSettings') }}"
+                                        class="py-1 @if (Route::is('setting.cardSettings')) text-[#FF0000] @endif">تنظیمات
+                                        کارت ها</a>
+                                </li> --}}
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.serviceSettings') }}"
+                                        class="py-1 @if (Route::is('setting.serviceSettings')) text-[#FF0000] @endif">تنظیمات
+                                        خدمات</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.footerSettings') }}"
+                                        class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
+                                        فوتر</a>
+                                </li>
+                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                    <span class="size-1 bg-white rounded-sm"></span>
+                                    <a href="{{ route('setting.shippingSetting') }}"
+                                        class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات
+                                        هزینه
+                                        ارسال</a>
+                                </li>
+                                @can('access',['staticUser'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('staticUser.create') }}"
+                                            class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
+                                    </li>
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('staticUser.list') }}"
+                                            class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
+                                    </li>
+                                @endcan
+
+
+
+                                <!-- story_create
+                                story_list
+                                story_media_create
+                                story_media_list -->
+                            </ul>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('setting.*')) max-h-100 @else max-h-0 @endif"
-                        style="scrollbar-width: none;">
-                        <ul class="gap-2.5 pr-3">
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.headerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.headerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    هدر و هیرو</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.login_singupPageSetting') }}"
-                                    class="py-1 @if (Route::is('setting.login_singupPageSetting')) text-[#FF0000] @endif">تنظیمات صفحه ورود و ثبت نام</a>
-                            </li>
-                            <!--<li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">-->
-                            <!--    <span class="size-1 bg-white rounded-sm"></span>-->
-                            <!--    <a href="{{ route('setting.packSetting') }}"-->
-                            <!--        class="py-1 @if (Route::is('setting.packSetting'))
-text-[#FF0000]
-@endif">تنظیمات پک ها</a>-->
-                            <!--</li>-->
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.bannerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.bannerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    بنر ها</a>
-                            </li>
-                            {{-- <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.cardSettings') }}"
-                                    class="py-1 @if (Route::is('setting.cardSettings')) text-[#FF0000] @endif">تنظیمات
-                                    کارت ها</a>
-                            </li> --}}
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.serviceSettings') }}"
-                                    class="py-1 @if (Route::is('setting.serviceSettings')) text-[#FF0000] @endif">تنظیمات
-                                    خدمات</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.footerSettings') }}"
-                                    class="py-1 @if (Route::is('setting.footerSettings')) text-[#FF0000] @endif">تنظیمات
-                                    فوتر</a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('setting.shippingSetting') }}"
-                                    class="py-1 @if (Route::is('setting.shippingSetting')) text-[#FF0000] @endif">تنظیمات
-                                    هزینه
-                                    ارسال</a>
-                            </li>
-                            @can('access',['staticUser'])
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('staticUser.create') }}"
-                                        class="py-1 @if (Route::is('staticUser.create')) text-[#FF0000] @endif"> ایجاد نظرات مشتریان </a>
-                                </li>
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('staticUser.list') }}"
-                                        class="py-1 @if (Route::is('staticUser.list')) text-[#FF0000] @endif"> لیست نظرات مشتریان  </a>
-                                </li>
-                            @endcan
-
-
-
-<!-- story_create
-story_list
-story_media_create
-story_media_list -->
-                        </ul>
-                    </div>
-                </div>
                 @endcan
-                @can('access', ['create_product'])
+                @can('access', ['create_pack','list_pack'])
                     <div class="pb-3">
                         <div
                             class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('pack.*')) bg-[#383c4d] @endif">
@@ -823,18 +825,22 @@ story_media_list -->
                         <div class="overflow-y-auto transition-all duration-300 @if (Route::is('pack.*')) max-h-100 @else max-h-0 @endif"
                             style="scrollbar-width: none;">
                             <ul class="gap-2.5 pr-3">
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('pack.create') }}"
-                                        class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد
-                                        پک</a>
-                                </li>
-                                <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                    <span class="size-1 bg-white rounded-sm"></span>
-                                    <a href="{{ route('pack.list') }}"
-                                        class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">لیست
-                                        پک ها</a>
-                                </li>
+                                @can('access', ['create_pack'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('pack.create') }}"
+                                            class="py-1 @if (Route::is('pack.create')) text-[#FF0000] @endif">ایجاد
+                                            پک</a>
+                                    </li>
+                                @endcan
+                                @can('access', ['list_pack'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('pack.list') }}"
+                                            class="py-1 @if (Route::is('pack.list')) text-[#FF0000] @endif">لیست
+                                            پک ها</a>
+                                    </li>
+                                @endcan
                             </ul>
                         </div>
                     </div>
@@ -877,47 +883,51 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
-                @can('access', ['create_product'])
-                <div class="pb-3">
-                    <div
-                        class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                            class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
-                            <path fill-rule="evenodd"
-                                d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <div class="flex flex-row-reverse items-center gap-2 text-white">
-                            <span class="flex justify-end"> استوری ها </span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
+                @can('access', ['create_story','list_story'])
+                    <div class="pb-3">
+                        <div
+                            class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('main_story.*') || Route::is('story.*')) bg-[#383c4d] @endif">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                class="size-6 fill-white w-[15px] transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) rotate-180 @endif">
+                                <path fill-rule="evenodd"
+                                    d="M12.53 16.28a.75.75 0 0 1-1.06 0l-7.5-7.5a.75.75 0 0 1 1.06-1.06L12 14.69l6.97-6.97a.75.75 0 1 1 1.06 1.06l-7.5 7.5Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="flex flex-row-reverse items-center gap-2 text-white">
+                                <span class="flex justify-end"> استوری ها </span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"> <rect x="5" y="2.5" width="14" height="19" rx="4"/> <path d="M10 8.5v7l5-3.5z" fill="white" stroke="none"/> <path d="M2.5 7v10M21.5 7v10"/> </svg>
+                            </div>
+                        </div>
+                        <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
+                            style="scrollbar-width: none;">
+                            <ul class="gap-2.5 pr-3">
+                                @can('access', ['create_story'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('main_story.create') }}"
+                                            class="py-1 @if (Route::is('main_story.create')) text-[#FF0000] @endif">  ایجاد استوری  </a>
+                                    </li>
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('story.create') }}"
+                                            class="py-1 @if (Route::is('story.create')) text-[#FF0000] @endif">  ایجاد محتوا برای استوری  </a>
+                                    </li>
+                                @endcan
+                                @can('access', ['list_story'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('main_story.index') }}"
+                                            class="py-1 @if (Route::is('main_story.index')) text-[#FF0000] @endif">  لیست استوری ها  </a>
+                                    </li>
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('story.index') }}"
+                                            class="py-1 @if (Route::is('story.index')) text-[#FF0000] @endif">  لیست محتوای استوری ها  </a>
+                                    </li>
+                                @endcan
+                            </ul>
                         </div>
                     </div>
-                    <div class="overflow-y-auto transition-all duration-300 @if (Route::is('main_story.*') || Route::is('story.*')) max-h-100 @else max-h-0 @endif"
-                        style="scrollbar-width: none;">
-                        <ul class="gap-2.5 pr-3">
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('main_story.create') }}"
-                                    class="py-1 @if (Route::is('main_story.create')) text-[#FF0000] @endif">  ایجاد استوری  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('main_story.index') }}"
-                                    class="py-1 @if (Route::is('main_story.index')) text-[#FF0000] @endif">  لیست استوری ها  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('story.create') }}"
-                                    class="py-1 @if (Route::is('story.create')) text-[#FF0000] @endif">  ایجاد محتوا برای استوری  </a>
-                            </li>
-                            <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
-                                <span class="size-1 bg-white rounded-sm"></span>
-                                <a href="{{ route('story.index') }}"
-                                    class="py-1 @if (Route::is('story.index')) text-[#FF0000] @endif">  لیست محتوای استوری ها  </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
                 @endcan
                 @can('access', ['create_product', 'list_product'])
                     <div class="pb-3">
@@ -957,7 +967,7 @@ story_media_list -->
                         </div>
                     </div>
                 @endcan
-                @can('access', ['create_product', 'list_product'])
+                @can('access', ['create_discuntCode', 'list_discuntCode','create_thirdPrice','list_thirdPrice'])
                     <div class="pb-3">
                         <div
                             class="arrow-down cursor-pointer flex justify-between items-center flex-row-reverse py-1 px-3 rounded-md @if (Route::is('discuntCode.*')) bg-[#383c4d] @endif">
@@ -974,7 +984,7 @@ story_media_list -->
                         <div class="overflow-y-auto transition-all duration-300 @if (Route::is('discuntCode.*')) max-h-100 @else max-h-0 @endif"
                             style="scrollbar-width: none;">
                             <ul class="gap-2.5 pr-3">
-                                @can('access', ['create_product'])
+                                @can('access', ['create_discuntCode'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.create') }}"
@@ -982,7 +992,7 @@ story_media_list -->
                                             جدید</a>
                                     </li>
                                 @endcan
-                                @can('access', ['list_product'])
+                                @can('access', ['list_discuntCode'])
                                     <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
                                         <span class="size-1 bg-white rounded-sm"></span>
                                         <a href="{{ route('discuntCode.list') }}"
@@ -990,6 +1000,20 @@ story_media_list -->
                                             کد تخفیف</a>
                                     </li>
                                 @endcan
+                                @can('access', ['create_thirdPrice'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('discuntCode.add_discunt_to_products_form') }}"
+                                            class="py-1 @if (Route::is('discuntCode.add_discunt_to_products_form')) text-[#FF0000] @endif">ایجاد محصول ویژه</a>
+                                    </li>
+                                @endcan
+                                @can('access', [ 'list_thirdPrice'])
+                                    <li class="flex flex-row items-center gap-2.5 mt-2.5 mb-2.5 mr-5 text-white">
+                                        <span class="size-1 bg-white rounded-sm"></span>
+                                        <a href="{{ route('discuntCode.add_discunt_to_products_list') }}"
+                                            class="py-1 @if (Route::is('discuntCode.add_discunt_to_products_list')) text-[#FF0000] @endif">لیسا محصولات تخفیف ویژه</a>
+                                    </li>
+                                @endcan                                
                             </ul>
                         </div>
                     </div>
