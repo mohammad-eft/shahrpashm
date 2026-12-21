@@ -535,6 +535,65 @@
                 </div>
             </div>
         </section>
+        {{-- packs --}}
+        <section id="category" class="py-7 w-full sm:py-9 lg:py-10">
+            <div class="w-11/12 mx-auto">
+
+                <div class="flex items-center gap-3 mb-5 sm:mb-6">
+                    <span class="w-8 sm:w-11 h-1 rounded-full bg-[#C6A77D]"></span>
+                    <h2 class="sm:text-xl lg:text-2xl font-black text-[#1E3F34]">
+                       پک های محصول
+                    </h2>
+                </div>
+
+                {{-- packs --}}
+                <div
+                    class="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory
+                    sm:gap-4
+                    lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0
+                    overflow-y-auto
+              [&::-webkit-scrollbar]:h-1.5
+              [&::-webkit-scrollbar-thumb]:bg-[#07563D]
+              [&::-webkit-scrollbar-thumb]:rounded-full">
+
+                    @foreach ($packs as $pack)
+                        @if ($pack->show_in_home ==1)
+                            <a href="{{ route('pack.single', $pack->id) }}"
+                                class="group flex w-[65%] shrink-0 snap-start h-[155px]
+                               flex-col overflow-hidden rounded-2xl border border-[#E8E4DA]
+                               bg-white transition duration-300 hover:-translate-y-1
+                               hover:shadow-lg hover:shadow-[#1E3F34]/10
+                               sm:w-[45%] sm:h-[175px]
+                               lg:w-auto lg:shrink">
+
+                                <div class="relative min-h-0 flex-1 overflow-hidden bg-[#F5F0E6]">
+                                    <img src="{{ asset('storage/' . ($pack->image ?? 'default.png')) }}" alt="{{ $pack->title }}"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                </div>
+
+                                <div
+                                    class="flex h-11 shrink-0 items-center justify-between gap-2 bg-[#F8F6F0] px-3 sm:px-4">
+                                    <h3 class="truncate text-xs sm:text-sm font-bold text-[#1E3F34]">
+                                        {{ $pack->title }}
+                                    </h3>
+
+                                    <span
+                                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F34] text-white transition group-hover:-translate-x-1">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2">
+                                            <path d="M19 12H5M12 19l-7-7 7-7" />
+                                        </svg>
+                                    </span>
+                                </div>
+
+                            </a>
+                        @endif
+                    @endforeach
+
+                </div>
+            </div>
+        </section>
 
         {{-- SERVICES --}}
         {{-- <section id="خدمات" class="py-2 sm:py-4">

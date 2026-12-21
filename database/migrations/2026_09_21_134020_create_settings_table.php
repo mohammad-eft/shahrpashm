@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->string('meta_key')->unique();
-            $table->text('meta_value');
+            $table->longText('meta_value');
             $table->timestamps();
         });
     }
