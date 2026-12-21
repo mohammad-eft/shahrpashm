@@ -477,6 +477,7 @@
 
 
         {{-- CATEGORIES --}}
+        @if(count($categories) > 0)
         <section id="category" class="py-7 w-full sm:py-9 lg:py-10">
             <div class="w-11/12 mx-auto">
 
@@ -535,7 +536,9 @@
                 </div>
             </div>
         </section>
+        @endif
         {{-- packs --}}
+        @if(count($packs) > 0)
         <section id="category" class="py-7 w-full sm:py-9 lg:py-10">
             <div class="w-11/12 mx-auto">
 
@@ -594,6 +597,7 @@
                 </div>
             </div>
         </section>
+        @endif
 
         {{-- SERVICES --}}
         {{-- <section id="خدمات" class="py-2 sm:py-4">
@@ -635,7 +639,7 @@
 
 
         {{-- PRODUCTS --}}
-
+        @if(count($newProducts) > 0)
         <section id="products" class="w-full py-12 lg:py-16">
 
             <div class="w-11/12 mx-auto">
@@ -882,11 +886,12 @@
             </div>
 
         </section>
+        @endif
 
 
 
         {{-- CUSTOMER REVIEWS --}}
-
+        @if(count($staticUsers) > 0)
         <section id="reviews" dir="rtl"
             class="relative isolate overflow-hidden
             w-11/12 mx-auto my-10
@@ -935,7 +940,7 @@
                 </div>
             </div>
         </section>
-
+        @endif
 
         {{-- NEWSLETTER --}}
         <section class="w-full py-8">

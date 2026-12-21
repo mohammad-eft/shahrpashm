@@ -450,7 +450,7 @@
                                     فاکتور فروش
                                 </h2>
                                 <span class="text-[11px] sm:text-xs" style="color: var(--ecommerce-text-muted);">
-                                    نسخه فروشنده
+                                    نسخه مشتری
                                 </span>
                             </div>
                         </header>
@@ -1346,6 +1346,16 @@
                 closeReceipt();
             }
         });
+        document.getElementById("orderBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('orderBlock').children[0].children[0].contains(e.target)){
+                hideItems()
+            }
+        })
+        document.getElementById("receiptBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('receiptBlock').children[0].children[0].contains(e.target)){
+                closeReceipt()
+            }
+        })
     </script>
 
 @endsection

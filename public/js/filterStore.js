@@ -48,7 +48,7 @@ function renderProducts(products) {
 
     products.forEach(product => {
         const link = document.createElement('a');
-        link.href = `${url}product/show/${product.id}`;
+        link.href = product.type == 'product' ? `${url}product/show/${product.id}` : `${url}pack/single/${product.id}`;
         link.className = 'group relative min-w-0 bg-white p-[17px] border-l border-b border-[#e4e4e7] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_22px_rgba(0,0,0,.08)]';
 
         const image = `${imgPath}${product.image || 'default.png'}`;
@@ -62,7 +62,7 @@ function renderProducts(products) {
         const displayDiscount = originalPrice > 0 && specialPrice > 0 && specialPrice < originalPrice
             ? Math.round(((originalPrice - specialPrice) / originalPrice) * 100)
             : discount;
-        const stock = Number(product.count || 0);
+        const stock = product.type == 'product' ? Number(product.count || 0) : Number(product.quantity || 0);
 
         let html = '';
         if (displayDiscount > 0) {
@@ -210,6 +210,7 @@ function getFilters() {
             'X-CSRF-TOKEN': searchPage?.dataset.csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
         },
         success: response => {
+            console.log(response)
             renderProducts(response.data || []);
             renderPagination(response);
             if (resultCount) resultCount.textContent = `${faNumber(response.total || 0)} محصول پیدا شد`;

@@ -254,7 +254,6 @@
             <table class="w-full text-sm text-right">
                 <thead style="background: var(--ecommerce-bg); color: var(--ecommerce-text-secondary);">
                 <tr>
-                    <th class="px-4 py-3 font-medium">ردیف</th>
                     <th class="px-4 py-3 font-medium">شماره سفارش</th>
                     <th class="px-4 py-3 font-medium">مشتری</th>
                     <th class="px-4 py-3 font-medium">تاریخ</th>
@@ -266,10 +265,10 @@
                 <tbody class="divide-y" style="border-color: var(--ecommerce-border-light);">
 
                 @if (isset($orders))
-                    @php $i = 0; @endphp
+                  
                     @foreach ($visibleOrders as $order)
                         @php
-                            $i++;
+                           
                             $itemsTotal = $order->carts->sum(function ($cart) {
                                 $qty = (int) ($cart->quantity ?? 0);
                                 $line = (float) ($cart->line_total ?? 0);
@@ -302,15 +301,14 @@
                             }
                         @endphp
                         <tr class="hover:bg-[#f8f9fb] orders" data-order-id="{{ $order->id }}">
-                            <td class="px-4 py-3 font-medium whitespace-nowrap" style="color: var(--ecommerce-text);">{{ $i }}</td>
                             <td class="px-4 py-3 font-medium whitespace-nowrap in-fa" style="color: var(--ecommerce-text);">#{{ $order->order_code }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text-secondary);">
                                 {{ $order->user->name . ' ' . $order->user->family }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text-muted);">
                                 {{ $order->time . ' | ' . $order->date }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text);">
-                                <div>{{ number_format($orderTotal) }} تومان</div>
-                                <div class="mt-1 text-xs" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
+                                <div class="in-fa">{{ number_format($orderTotal) }} تومان</div>
+                                <div class="mt-1 text-xs in-fa @if($orderDiscount == 0) hidden @endif" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
                             </td>
                             <td class="px-4 py-3">
                                 <span
@@ -340,7 +338,7 @@
                                         </button>
 
                                         <div class="relative">
-                                            <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                            <select onchange='changeOrderState("{{ $order->id }}", this, "{{ $order->user->phoneNumber }}")'
                                                     data-previous="{{ $order->state->id }}"
                                                     class="appearance-none pr-8 pl-3 py-1.5 cursor-pointer rounded-lg text-xs font-medium border outline-none transition whitespace-nowrap order-state-select"
                                                     style="border-color: var(--ecommerce-border-input); background: white; color: var(--ecommerce-text-secondary);"
@@ -441,8 +439,8 @@
                         <div class="flex justify-between text-sm" style="color: var(--ecommerce-text-secondary);">
                             <span class="in-fa">{{ $order->time . ' | ' . $order->date }}</span>
                             <span class="font-medium in-fa text-left" style="color: var(--ecommerce-text);">
-                                <span class="block">{{ number_format($orderTotal) }} تومان</span>
-                                <span class="block mt-1 text-xs" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
+                                <span class="block in-fa">{{ number_format($orderTotal) }} تومان</span>
+                                <span class="mt-1 text-xs in-fa @if($orderDiscount == 0) hidden @else block @endif" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
                             </span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -463,7 +461,7 @@
                             </button>
 
                             <div class="relative col-span-2">
-                                <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                <select onchange='changeOrderState("{{ $order->id }}", this, "{{ $order->user->phoneNumber }}")'
                                         data-previous="{{ $order->state->id }}"
                                         class="appearance-none w-full pr-8 pl-3 py-2 rounded-lg text-xs font-medium transition border cursor-pointer outline-none order-state-select"
                                         style="background: var(--ecommerce-primary-soft); color: var(--ecommerce-primary-dark); border-color: var(--ecommerce-primary-muted);">
@@ -1286,7 +1284,7 @@
             }
         }
 
-        function changeOrderState(orderId, selectElement) {
+        function changeOrderState(orderId, selectElement, phoneNumber) {
             if (!selectElement) return;
             const newStateId = String(selectElement.value);
             const previousValue = String(selectElement.dataset.previous || '');
@@ -1309,29 +1307,39 @@
                 data: {
                     status: newStateId,
                     order_id: orderId,
+                    phoneNumber: phoneNumber,
                     _token: "{{ csrf_token() }}"
                 },
                 success: function (data) {
-                    if (!data || data.status === 'error' || data.success === false || !data.state) {
+
+                    console.log(data);
+
+                    const state = data?.order?.state;
+
+                    if (!data || data.status === 'error' || data.success === false || !state) {
                         relatedSelects.forEach((element) => {
                             element.value = previousValue;
                             element.dataset.previous = previousValue;
                         });
+
                         alert((data && data.message) || 'تغییر وضعیت سفارش انجام نشد.');
                         return;
                     }
 
-                    const state = data.state;
-
                     document.querySelectorAll('.orders').forEach((card) => {
+
                         if (String(card.dataset.orderId) !== String(orderId)) return;
+
                         card.querySelectorAll('.order-status, .order-status-desktop').forEach((badge) => {
+
                             badge.textContent = badge.classList.contains('order-status-desktop')
                                 ? (state.title || state.admin_title || '')
                                 : (state.admin_title || state.title || '');
+
                             badge.style.color = state.color || '';
                             badge.style.borderColor = state.color || '';
                         });
+
                         card.querySelectorAll('.order-state-select').forEach((element) => {
                             element.value = String(state.id);
                             element.dataset.previous = String(state.id);
@@ -1340,17 +1348,23 @@
 
                     if (Number(state.id) === 6) {
                         document.querySelectorAll('.orders').forEach((element) => {
-                            if (String(element.dataset.orderId) === String(orderId)) element.remove();
+                            if (String(element.dataset.orderId) === String(orderId)) {
+                                element.remove();
+                            }
                         });
                     }
 
                     const successNotice = document.createElement('div');
+
                     successNotice.className =
                         'fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999] transition-all duration-300';
+
                     successNotice.style.background = 'var(--ecommerce-primary)';
                     successNotice.style.color = 'white';
                     successNotice.textContent = 'وضعیت سفارش با موفقیت تغییر کرد';
+
                     document.body.appendChild(successNotice);
+
                     setTimeout(() => {
                         successNotice.style.opacity = '0';
                         setTimeout(() => successNotice.remove(), 300);
@@ -1493,6 +1507,16 @@
                 closeReceipt();
             }
         });
+        document.getElementById("orderBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('orderBlock').children[0].children[0].contains(e.target)){
+                hideItems()
+            }
+        })
+        document.getElementById("receiptBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('receiptBlock').children[0].children[0].contains(e.target)){
+                closeReceipt()
+            }
+        })
     </script>
 
 @endsection
