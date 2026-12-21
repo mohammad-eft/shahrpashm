@@ -822,7 +822,7 @@
                             فیلتر دسته‌بندی
                         </label>
 
-                        <details class="relative">
+                        <details id="categoryFilterDetails" class="relative">
                             <summary class="pf-filter-summary w-full px-4 py-3 text-sm pf-text-secondary flex justify-between items-center">
                                 <span id="categoryFilterLabel">انتخاب دسته‌بندی‌ها</span>
                                 <span>⌄</span>
@@ -2432,6 +2432,16 @@
 
             return undefined;
         }
+    </script>
+    <script>
+        // بستن فقط منوی فیلتر دسته‌بندی با کلیک بیرون از آن
+        document.addEventListener('pointerdown', function (event) {
+            const categoryDetails = document.getElementById('categoryFilterDetails');
+
+            if (categoryDetails && categoryDetails.open && !categoryDetails.contains(event.target)) {
+                categoryDetails.open = false;
+            }
+        }, true);
     </script>
     <script src="{{ asset('js/product.js') }}"></script>
 @endsection
