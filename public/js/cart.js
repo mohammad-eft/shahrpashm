@@ -12,13 +12,13 @@
     } catch (error) { }
 })()
 
-    // پک‌های بدون قیمت هم همین‌طور
+    // پک‌های بدون قیمت یا با قیمت نهایی صفر از سبد حذف می‌شوند.
     ; (function purgeZeroPricePacks() {
         try {
             const list = JSON.parse(localStorage.getItem('packs') || '[]')
             if (!Array.isArray(list)) return
 
-            const clean = list.filter(item => hasThirdPrice(item) || getProductPrice(item) > 0)
+            const clean = list.filter(item => getPackPrice(item) > 0)
 
             if (clean.length !== list.length) {
                 localStorage.setItem('packs', JSON.stringify(clean))
@@ -645,15 +645,22 @@ function getPackContainerStock(container, pack) {
 function packContainerHasNoPrice(container) {
     if (container.dataset.noPrice === '1') return true
 
-    const primary = Number(container.dataset.originalPrice || 0)
-    const secondary = Number(container.dataset.specialPrice || 0)
-    const third = Number(container.dataset.thirdPrice || 0)
-    const hasThirdPriceData = container.dataset.thirdPrice !== undefined && container.dataset.thirdPrice !== ''
-    const hasTierData = ['originalPrice', 'specialPrice', 'thirdPrice']
-        .some(key => container.dataset[key] !== undefined)
+    const primaryRaw = container.dataset.originalPrice
+    const secondaryRaw = container.dataset.specialPrice
+    const thirdRaw = container.dataset.thirdPrice
+
+    const hasThirdPriceData = thirdRaw !== undefined && thirdRaw !== ''
+    const hasTierData = [primaryRaw, secondaryRaw, thirdRaw]
+        .some(value => value !== undefined && value !== '')
+
+    // در پک‌ها قیمت سوم اولویت دارد؛ مقدار صفر هم یعنی قیمت نهایی صفر و استعلام قیمت.
+    if (hasThirdPriceData) return Number(thirdRaw) <= 0
 
     if (hasTierData) {
-        return !(hasThirdPriceData || secondary > 0 || primary > 0)
+        const finalPrice = Number(secondaryRaw || 0) > 0
+            ? Number(secondaryRaw)
+            : Number(primaryRaw || 0)
+        return finalPrice <= 0
     }
 
     return container.dataset.price !== undefined
@@ -792,8 +799,13 @@ function addPackToCart(btn) {
 
     if (btn.disabled) return
 
-    // قیمت صفر: افزودن ممنوع
-    if (packContainerHasNoPrice(container)) {
+    // اولویت وضعیت پک: بدون قیمت/قیمت صفر = استعلام؛ موجودی صفر = ناموجود.
+    const noPriceBeforeRequest = packContainerHasNoPrice(container)
+    const hasStockDataBeforeRequest = container.dataset.count !== undefined && container.dataset.count !== ''
+    const outOfStockBeforeRequest = hasStockDataBeforeRequest
+        && getPackContainerStock(container, null) < 1
+
+    if (noPriceBeforeRequest || outOfStockBeforeRequest) {
         restorePackButton(container)
         return
     }
@@ -831,8 +843,8 @@ function addPackToCart(btn) {
                 const samePackContainers = Array.from(document.querySelectorAll('.addPackToCartBtn'))
                     .filter(el => String(el.dataset.packId) === String(packId))
 
-                // قیمت صفر یا نامشخص
-                if (getPackPrice(response) <= 0 && !hasPackThirdPrice(response)) {
+                // قیمت نهایی صفر یا نامشخص (حتی third_price = 0) یعنی استعلام قیمت.
+                if (getPackPrice(response) <= 0) {
                     samePackContainers.forEach(el => {
                         el.dataset.noPrice = '1'
                         restorePackButton(el)
