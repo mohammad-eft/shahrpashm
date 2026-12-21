@@ -254,7 +254,6 @@
             <table class="w-full text-sm text-right">
                 <thead style="background: var(--ecommerce-bg); color: var(--ecommerce-text-secondary);">
                 <tr>
-                    <th class="px-4 py-3 font-medium">ردیف</th>
                     <th class="px-4 py-3 font-medium">شماره سفارش</th>
                     <th class="px-4 py-3 font-medium">مشتری</th>
                     <th class="px-4 py-3 font-medium">تاریخ</th>
@@ -266,10 +265,10 @@
                 <tbody class="divide-y" style="border-color: var(--ecommerce-border-light);">
 
                 @if (isset($orders))
-                    @php $i = 0; @endphp
+                  
                     @foreach ($visibleOrders as $order)
                         @php
-                            $i++;
+                           
                             $itemsTotal = $order->carts->sum(function ($cart) {
                                 $qty = (int) ($cart->quantity ?? 0);
                                 $line = (float) ($cart->line_total ?? 0);
@@ -302,15 +301,14 @@
                             }
                         @endphp
                         <tr class="hover:bg-[#f8f9fb] orders" data-order-id="{{ $order->id }}">
-                            <td class="px-4 py-3 font-medium whitespace-nowrap" style="color: var(--ecommerce-text);">{{ $i }}</td>
                             <td class="px-4 py-3 font-medium whitespace-nowrap in-fa" style="color: var(--ecommerce-text);">#{{ $order->order_code }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text-secondary);">
                                 {{ $order->user->name . ' ' . $order->user->family }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text-muted);">
                                 {{ $order->time . ' | ' . $order->date }}</td>
                             <td class="px-4 py-3 whitespace-nowrap in-fa" style="color: var(--ecommerce-text);">
-                                <div>{{ number_format($orderTotal) }} تومان</div>
-                                <div class="mt-1 text-xs" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
+                                <div class="in-fa">{{ number_format($orderTotal) }} تومان</div>
+                                <div class="mt-1 text-xs in-fa @if($orderDiscount == 0) hidden @endif" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</div>
                             </td>
                             <td class="px-4 py-3">
                                 <span
@@ -441,8 +439,8 @@
                         <div class="flex justify-between text-sm" style="color: var(--ecommerce-text-secondary);">
                             <span class="in-fa">{{ $order->time . ' | ' . $order->date }}</span>
                             <span class="font-medium in-fa text-left" style="color: var(--ecommerce-text);">
-                                <span class="block">{{ number_format($orderTotal) }} تومان</span>
-                                <span class="block mt-1 text-xs" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
+                                <span class="block in-fa">{{ number_format($orderTotal) }} تومان</span>
+                                <span class="mt-1 text-xs in-fa @if($orderDiscount == 0) hidden @else block @endif" style="color: var(--ecommerce-primary);">تخفیف: {{ number_format($orderDiscount) }} تومان</span>
                             </span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1509,6 +1507,16 @@
                 closeReceipt();
             }
         });
+        document.getElementById("orderBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('orderBlock').children[0].children[0].contains(e.target)){
+                hideItems()
+            }
+        })
+        document.getElementById("receiptBlock").addEventListener('click', (e)=>{
+            if(!document.getElementById('receiptBlock').children[0].children[0].contains(e.target)){
+                closeReceipt()
+            }
+        })
     </script>
 
 @endsection
