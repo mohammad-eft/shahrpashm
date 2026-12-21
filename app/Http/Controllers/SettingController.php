@@ -619,7 +619,7 @@ class SettingController extends Controller
         foreach ($settings as $key => $value) {
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
     public function shippingSetting(){

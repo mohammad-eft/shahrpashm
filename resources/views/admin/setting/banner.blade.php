@@ -322,12 +322,12 @@
     }
 
     const successMessage = document.getElementById('successMessage')
-        let timeout
+    let timeout
 
-        if (successMessage && !successMessage.classList.contains('invisible')) {
-            setTimeout(() => {
-                successMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
-            }, 3000)
-        }
+    if (successMessage && !successMessage.classList.contains('invisible')) {
+        setTimeout(() => {
+            successMessage.classList.add('invisible', 'opacity-0', '-translate-y-4')
+        }, 3000)
+    }
 </script>
 @endsection
