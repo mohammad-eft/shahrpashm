@@ -174,7 +174,7 @@ class SettingController extends Controller
             }
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
     public function bannerSettings()
@@ -226,7 +226,7 @@ class SettingController extends Controller
             }
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
     public function cardSettings()
@@ -275,7 +275,7 @@ class SettingController extends Controller
             }
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
     public function serviceSettings()
@@ -329,7 +329,7 @@ class SettingController extends Controller
             }
             $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
     public function footerSettings()
@@ -381,18 +381,6 @@ class SettingController extends Controller
         ]);
     }
 
-    // public function footerStore(Request $request)
-    // {
-    //     return $request->all();
-    //     dd($request->all());
-    //     $settings = $request->all();
-    //     foreach ($settings as $key => $value) {
-    //         $value && setting::upsert(['meta_key' => $key, 'meta_value' => $value], ['meta_key'], ['meta_value']);
-    //     }
-    //     return redirect()->back();
-    // }
-
-
     public function footerStore(Request $request)
     {
         // dd($request->all());
@@ -434,7 +422,7 @@ class SettingController extends Controller
             }
         }
 
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
 
@@ -606,7 +594,6 @@ class SettingController extends Controller
             // 'main_stories' => $main_stories,
             'cartProIds' => $cartProIds,
             'staticUsers' => $staticUsers,
-            'packs' => $packs
         ]);
     }
 
@@ -653,7 +640,7 @@ class SettingController extends Controller
                 'meta_value'=>$value
             ],['meta_key'], ['meta_value']);
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
     public function login_singupPageSetting(){
         $setting = homeSetting::document();
@@ -746,7 +733,7 @@ class SettingController extends Controller
 
         }
 
-        return redirect()->back()->with('success', 'تنظیمات ورود و ثبت‌نام با موفقیت ذخیره شد.');
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
     public function contactUsSetting(){
         $setting = homeSetting::document();
@@ -790,7 +777,7 @@ class SettingController extends Controller
 
         }
 
-        return redirect()->back()->with('success', 'تنظیمات صفحه ارتباط با ما با موفقیت ذخیره شد.');
+        return redirect()->back()->with('success', 'اطلاعات با موفقیت ثبت شدند');
     }
 
 }
