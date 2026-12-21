@@ -595,7 +595,7 @@ class SettingController extends Controller
                     ->pluck('product_id')
                     ->toArray();
             }
-        $packs = pack::all();
+        $packs = pack::where('show_in_home', 1)->get();
         return view('home', [
             'setting' => $setting,
             'categories' => $categories,
