@@ -700,9 +700,13 @@
                             class="pf-input in-fa">
                     </div>
                     <div>
-                        <label class="pf-label">تعداد</label>
-                        <input id="packQuantity" name="quantity" value="{{ old('quantity', 1) }}"
-                            class="pf-input in-fa">
+                        <label class="pf-label" for="packQuantity">تعداد</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" class="flex size-10 flex-none items-center justify-center rounded-xl bg-[#4C6B62] text-lg text-white hover:bg-[#3B554D]" onclick="calculatePackQuantity('+')" aria-label="افزایش تعداد">＋</button>
+                            <input type="number" min="0" step="1" id="packQuantity" name="quantity" value="{{ old('quantity', 1) }}" dir="ltr" class="pf-input in-fa text-center">
+                            <button type="button" class="flex size-10 flex-none items-center justify-center rounded-xl bg-[#4C6B62] text-lg text-white hover:bg-[#3B554D]" onclick="calculatePackQuantity('-')" aria-label="کاهش تعداد">−</button>
+                        </div>
+                        <p class="pf-hint mt-2">می‌توانید تعداد را با دکمه‌ها یا مستقیماً از طریق ورودی تغییر دهید.</p>
                     </div>
 
                     <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
@@ -2353,6 +2357,20 @@
             });
         }
 
+        // کنترل تعداد پک با دکمه‌های افزایش و کاهش
+        function calculatePackQuantity(state) {
+            const quantity = document.getElementById('packQuantity');
+            if (!quantity) return;
+
+            const current = Math.max(0, parseInt(toLatinDigits(quantity.value), 10) || 0);
+            quantity.value = state === '+'
+                ? current + 1
+                : Math.max(0, current - 1);
+
+            quantity.dispatchEvent(new Event('input', { bubbles: true }));
+            quantity.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
         /* =========================================================
            ارسال فرم
            ========================================================= */
@@ -2371,7 +2389,7 @@
 
             syncRichEditors();
 
-            ['packWeight', 'packPrice', 'packDiscount'].forEach(id => {
+            ['packWeight', 'packQuantity', 'packPrice', 'packDiscount'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = toLatinDigits(el.value);
             });

@@ -691,8 +691,18 @@
                     </div>
                     <div>
                         <label class="pf-label">تعداد</label>
-                        <input id="packQuantity" name="quantity" value="{{ old('quantity', $pack->quantity ?? 0) }}"
-                            class="pf-input in-fa">
+                        <div class="flex items-center gap-2" dir="ltr">
+                            <button type="button" onclick="calculatePackQuantity('-')"
+                                class="size-10 shrink-0 rounded-xl bg-[#4C6B62] text-white hover:bg-[#3B554D] transition-colors flex items-center justify-center text-xl font-bold"
+                                aria-label="کاهش تعداد">−</button>
+                            <input type="number" id="packQuantity" name="quantity"
+                                value="{{ old('quantity', $pack->quantity ?? 0) }}"
+                                min="0" step="1" inputmode="numeric"
+                                class="pf-input in-fa text-center min-w-0">
+                            <button type="button" onclick="calculatePackQuantity('+')"
+                                class="size-10 shrink-0 rounded-xl bg-[#4C6B62] text-white hover:bg-[#3B554D] transition-colors flex items-center justify-center text-xl font-bold"
+                                aria-label="افزایش تعداد">+</button>
+                        </div>
                     </div>
 
                     <div class="flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
@@ -2389,6 +2399,19 @@
             });
         }
 
+        function calculatePackQuantity(state) {
+            const quantity = document.getElementById('packQuantity');
+            if (!quantity) return;
+
+            const current = Math.max(0, parseInt(toLatinDigits(quantity.value), 10) || 0);
+            quantity.value = state === '+'
+                ? current + 1
+                : Math.max(0, current - 1);
+
+            quantity.dispatchEvent(new Event('input', { bubbles: true }));
+            quantity.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
         /* =========================================================
            ارسال فرم
            ========================================================= */
@@ -2407,7 +2430,7 @@
 
             syncRichEditors();
 
-            ['packWeight', 'packPrice', 'packDiscount'].forEach(id => {
+            ['packWeight', 'packQuantity', 'packPrice', 'packDiscount'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = toLatinDigits(el.value);
             });
@@ -2480,5 +2503,24 @@
         }, true);
     </script>
     <script src="{{ asset('js/product.js') }}"></script>
+    @php $savedPrice = old('price', $pack->primary_price); @endphp
+    <script>
+        // اول قیمت ذخیره‌شده پک؛ بعد از تغییر محصولات، جمع قیمت محصولات
+        window.addEventListener('load', () => {
+            const priceInput = document.getElementById('packPrice');
+            const totalEl = document.getElementById('totalPrice');
+            const readTotal = () => Number(toLatinDigits(totalEl.textContent).replace(/[^\d.]/g, '')) || 0;
+
+            let lastTotal = readTotal();
+            priceInput.value = @json($savedPrice);
+
+            new MutationObserver(() => {
+                const total = readTotal();
+                if (total === lastTotal) return;
+                lastTotal = total;
+                priceInput.value = total;
+            }).observe(totalEl, { childList: true, characterData: true, subtree: true });
+        });
+    </script>
 
 @endsection
