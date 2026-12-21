@@ -450,7 +450,7 @@
                                     فاکتور فروش
                                 </h2>
                                 <span class="text-[11px] sm:text-xs" style="color: var(--ecommerce-text-muted);">
-                                    نسخه فروشنده
+                                    نسخه مشتری
                                 </span>
                             </div>
                         </header>
