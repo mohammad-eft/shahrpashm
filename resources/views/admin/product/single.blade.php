@@ -17,7 +17,6 @@
         // محصول متغیر موجودی را از خود ترکیب می‌گیرد (با جاوااسکریپت)؛ موجودی صفر فقط برای محصول ساده اینجا بررسی می‌شود
         $isVariableProduct = count($product->product_features ?? []) > 0;
         $outOfStockSimple = !$isVariableProduct && ((int) ($product->count ?? 0)) < 1;
-        $showInquiryButton = $needsPriceInquiry || $outOfStockSimple;
         $hasDisplayedDiscount = !$needsPriceInquiry && $primaryPrice > 0 && $finalProductPrice < $primaryPrice;
     @endphp
     <!-- breadcrumb -->
@@ -311,10 +310,14 @@
                                      data-third-price="{{ $product->third_price ?? '' }}"
                                      data-selected-features="[]">
 
-                                    @if ($showInquiryButton)
+                                    @if ($needsPriceInquiry)
                                         <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-2 w-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
-                                            {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
+                                            استعلام قیمت
                                         </a>
+                                    @elseif ($outOfStockSimple)
+                                        <button type="button" disabled class="grid px-3 py-2 w-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold opacity-50 cursor-not-allowed">
+                                            ناموجود
+                                        </button>
                                     @else
                                         <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }}
                                             onclick="addToCart(this)" data-product-id="{{ $product->id }}"
@@ -494,10 +497,14 @@
                  data-cart-key="product:{{ $product->id }}" data-original-price="{{ $product->primary_price ?? 0 }}"
                  data-special-price="{{ $product->secondary_price ?? '' }}" data-third-price="{{ $product->third_price ?? '' }}" data-selected-features="[]">
 
-                @if ($showInquiryButton)
+                @if ($needsPriceInquiry)
                     <a href="tel:{{ $setting['footerPhone'] ?? '' }}" class="grid px-3 py-1.5 w-full h-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold">
-                        {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
+                        استعلام قیمت
                     </a>
+                @elseif ($outOfStockSimple)
+                    <button type="button" disabled class="grid px-3 py-1.5 w-full h-full text-xs place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold opacity-50 cursor-not-allowed">
+                        ناموجود
+                    </button>
                 @else
                     <button type="button" {{ (($product->count ?? 0) < 1) ? 'disabled' : '' }} onclick="addToCart(this)" data-product-id="{{ $product->id }}"
                         class="grid px-3 py-1.5 w-full h-full text-xs shrink-0 place-items-center rounded-xl border border-[#95ADA2] bg-[#07563D] text-white font-bold shadow-[0_3px_10px_rgba(76,107,98,0.12)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_5px_14px_rgba(76,107,98,0.18)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95ADA2] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:p-2.5 p-1.5">
@@ -559,6 +566,18 @@
                 value?.isDefault === true ||
                 value?.isDefault === 1 ||
                 value?.isDefault === '1';
+
+            const inquiryHtml = () => `
+                <a href="tel:${inquiryPhone}" aria-label="استعلام قیمت" title="استعلام قیمت"
+                   class="${ADD_BTN_CLASS} cursor-pointer">
+                    <span class="text-xs font-bold">استعلام قیمت</span>
+                </a>`;
+
+            const outOfStockHtml = () => `
+                <button type="button" disabled aria-label="ناموجود" title="ناموجود"
+                        class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
+                    <span class="text-xs font-bold">ناموجود</span>
+                </button>`;
 
             // ---------- ابزارهای سبد خرید ----------
             function getCartProducts() {
@@ -627,14 +646,8 @@
                     // قیمت معتبر = قیمت سوم (حتی صفر) یا قیمت نهایی بزرگ‌تر از صفر
                     if (stock >= 1 && (hasThird || finalPrice > 0)) return;
 
-                    const inquiryLabel = finalPrice <= 0 && !hasThird
-                        ? ' استعلام کلیک کنید'
-                        : ` استعلام قیمت ${inquiryPhone}`;
-                    control.innerHTML = `
-                        <a href="tel:${inquiryPhone}" aria-label="${inquiryLabel}" title="${inquiryLabel}"
-                           class="${ADD_BTN_CLASS} opacity-50 cursor-not-allowed">
-                            <span class="text-xs font-bold">${inquiryLabel}</span>
-                        </a>`;
+                    // بدون قیمت ← استعلام قیمت ، قیمت دارد ولی موجودی ندارد ← ناموجود
+                    control.innerHTML = (!hasThird && finalPrice <= 0) ? inquiryHtml() : outOfStockHtml();
                 });
             }
 
@@ -696,7 +709,7 @@
                 const mobileOld = document.getElementById('mobileOldPrice');
                 const mobileMain = document.getElementById('mobileMainPrice');
 
-                // وقتی قیمت ندارد، متن «جهت استعلام قیمت» فقط روی دکمه می‌آید؛ بخش قیمت کامل مخفی می‌شود
+                // وقتی قیمت ندارد، متن «استعلام قیمت» فقط روی دکمه می‌آید؛ بخش قیمت کامل مخفی می‌شود
                 const priceBoxEl = document.getElementById('priceBox');
                 const footerPriceEl = document.getElementById('footer-price');
                 const mobileControl = document.getElementById('mobileCartControl');
@@ -759,7 +772,6 @@
                             : primaryPrice))
                     : 0;
                 const noPrice = isLeaf && leafPrice <= 0 && !hasThird;
-                const needsInquiry = isLeaf && (stock < 1 || noPrice);
 
                 document.querySelectorAll('.addToCartBtns').forEach(control => {
                     // ابتدا مشخصات متغیر انتخاب‌شده را ثبت می‌کنیم تا توابع سبد خرید
@@ -804,19 +816,15 @@
                         return;
                     }
 
-                    // وضعیت هر انتخاب از نو ساخته می‌شود؛ بنابراین اگر قبلاً لینک
-                    // استعلام بوده، انتخاب بعدی به‌درستی می‌تواند دکمه خرید شود.
-                    if (needsInquiry) {
-                        const inquiryLabel = noPrice
-                            ? ' استعلام کلیک کنید'
-                            : ` استعلام قیمت ${inquiryPhone}`;
-                        control.innerHTML = `
-                            <a href="tel:${inquiryPhone}"
-                               aria-label="${inquiryLabel}"
-                               title="${inquiryLabel}"
-                               class="${ADD_BTN_CLASS} cursor-pointer">
-                                <span class="text-xs font-bold">${inquiryLabel}</span>
-                            </a>`;
+                    // وضعیت هر انتخاب از نو ساخته می‌شود؛ بنابراین اگر قبلاً استعلام
+                    // یا ناموجود بوده، انتخاب بعدی می‌تواند دکمه خرید شود.
+                    if (noPrice) {
+                        control.innerHTML = inquiryHtml();
+                        return;
+                    }
+
+                    if (isLeaf && stock < 1) {
+                        control.innerHTML = outOfStockHtml();
                         return;
                     }
 
@@ -1041,7 +1049,7 @@
                 document.getElementById('productFeatureSelector')?.classList.add('hidden');
 
             } else {
-                // محصول ساده: موجودی صفر / بدون قیمت در applySimpleProductStock به «جهت استعلام قیمت» تبدیل می‌شود
+                // محصول ساده: applySimpleProductStock حالت «استعلام قیمت» یا «ناموجود» را اعمال می‌کند
             }
             applySimpleProductStock();
             // ---------- همگام‌سازی نهایی با سبد خرید ----------

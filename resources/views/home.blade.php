@@ -840,7 +840,23 @@
                                 data-special-price="{{ $displaySpecialPrice }}"
                                 data-third-price="{{ $displayThirdPrice }}">
 
-                                @if (!$needsSelection && $displayCount > 0 && !$needsPriceInquiry)
+                                @if ($needsSelection)
+                                    {{-- محصول متغیر بدون ترکیب پیش‌فرض: قیمت و موجودی بعد از انتخاب ویژگی مشخص می‌شود --}}
+                                    <a href="{{ route('product.show', $product->id) }}"
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
+                                        انتخاب ویژگی
+                                    </a>
+                                @elseif ($needsPriceInquiry)
+                                    <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
+                                        استعلام قیمت
+                                    </a>
+                                @elseif ((int) $displayCount < 1)
+                                    <button type="button" disabled
+                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-400 cursor-not-allowed">
+                                        ناموجود
+                                    </button>
+                                @else
                                     <button type="button" onclick="addToCart(this)"
                                         class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer">
 
@@ -854,18 +870,6 @@
                                         </svg> --}}
 
                                     </button>
-                                @elseif ($needsSelection && $displayCount > 0)
-                                    {{-- محصول متغیر بدون ترکیب پیش‌فرض: اول باید ویژگی انتخاب شود --}}
-                                    <a href="{{ route('product.show', $product->id) }}"
-                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
-                                        انتخاب ویژگی
-                                    </a>
-                                @else
-                                    {{-- قیمت ثبت نشده یا موجودی صفر: به جای «ناموجود» شماره‌ی استعلام قیمت --}}
-                                    <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
-                                        class="flex w-full h-full items-center justify-center rounded-xl bg-gray-100 text-xs font-bold text-gray-600">
-                                        {{ $needsPriceInquiry ? ' استعلام کلیک کنید' : ' استعلام قیمت ' . ($setting['footerPhone'] ?? '') }}
-                                    </a>
                                 @endif
 
                             </div>

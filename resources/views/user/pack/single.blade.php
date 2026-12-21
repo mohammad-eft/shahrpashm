@@ -8,15 +8,13 @@
     $packSecondary = (float) ($pack->secondary_price ?? 0);
     $packHasThird = $pack->third_price !== null && $pack->third_price !== '';
     $packThird = $packHasThird ? (float) $pack->third_price : 0;
-    // اولویت: قیمت سوم (حتی صفر = رایگان) ← قیمت دوم ← قیمت اصلی
+    // اولویت قیمت: قیمت سوم ← قیمت دوم ← قیمت اصلی؛ قیمت نهایی صفر یعنی استعلام قیمت
     $packFinal = $packHasThird ? $packThird : ($packSecondary > 0 ? $packSecondary : $packPrimary);
     $packFree = $packHasThird && $packThird == 0.0;
-    $packNeedsInquiry = !$packHasThird && $packFinal <= 0;
+    $packNeedsInquiry = $packFinal <= 0;
     $packShowOld = !$packNeedsInquiry && $packPrimary > 0 && $packFinal < $packPrimary;
     $packPercent = $packShowOld ? (int) round((1 - $packFinal / $packPrimary) * 100) : 0;
     $packStock = (int) ($stock ?? 0);
-    // قیمت نداشتن یا موجودی صفر: به جای «ناموجود» شماره‌ی استعلام قیمت
-    $packShowInquiry = $packNeedsInquiry || $packStock < 1;
     $packSaving = $packNeedsInquiry ? 0 : max(0, (float) ($itemsTotal ?? 0) - $packFinal);
 @endphp
 <script>window.footerPhone = @json($setting['footerPhone'] ?? '');</script>
@@ -212,11 +210,16 @@
         data-original-price="{{ $pack->primary_price ?? 0 }}"
         data-special-price="{{ $pack->secondary_price ?? '' }}"
         data-third-price="{{ $pack->third_price ?? '' }}">
-        @if ($packShowInquiry)
+        @if ($packNeedsInquiry)
         <a href="tel:{{ $setting['footerPhone'] ?? '' }}"
-            class="w-full px-2 h-12 flex gap-2 justify-center items-center rounded-xl bg-(--light-green-btn) opacity-50 text-(--primary-text-color) text-xs lg:text-sm font-bold">
-            جهت استعلام قیمت {{ $setting['footerPhone'] ?? '' }}
+            class="w-full px-2 h-12 flex gap-2 justify-center items-center rounded-xl bg-(--light-green-btn) text-(--primary-text-color) text-xs lg:text-sm font-bold">
+            استعلام قیمت
         </a>
+        @elseif ($packStock < 1)
+        <button type="button" disabled
+            class="w-full px-2 h-12 flex justify-center items-center rounded-xl bg-(--light-green-btn) opacity-50 cursor-not-allowed text-(--primary-text-color) text-xs lg:text-sm font-bold">
+            ناموجود
+        </button>
         @else
         <button onclick="addPackToCart(this)" class="w-full px-2 h-12 transition-all duration-300 hover:bg-(--green-btn) cursor-pointer group bg-(--light-green-btn) flex gap-2 justify-center items-center rounded-xl" data-pack-id="{{ $pack->id }}">
             <div>
