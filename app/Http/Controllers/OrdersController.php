@@ -579,8 +579,8 @@ class OrdersController extends Controller
                 }
 
                 /*
-                * ثبت پکیج‌ها
-                */
+                 * ثبت پکیج‌ها
+                 */
                 foreach ($packs as $item) {
                     $pack = \App\Models\pack::query()
                         ->lockForUpdate()
@@ -888,46 +888,6 @@ class OrdersController extends Controller
     /**
      * تغییر وضعیت سفارش
      */
-    // public function acceptOrder(Request $request)
-    // {
-    //     $request->validate([
-    //         'order_id' => ['required', 'integer'],
-    //         'status' => ['required', 'integer'],
-    //     ]);
-    //     $order = orders::with([
-    //         'state',
-    //         'carts.product',
-    //         'carts.featureValue',
-    //     ])->findOrFail($request->order_id);
-    //     if ((int) $request->status === 1) {
-    //         $order->order_status_id = 2;
-    //     }
-    //     if ((int) $request->status === 2) {
-    //         $order->order_status_id = 3;
-    //     }
-    //     if ((int) $request->status === 3) {
-    //         $order->order_status_id = 4;
-    //     }
-    //     $order->save();
-    //     $order->load('state');
-    //     return response()->json($order);
-    // }
-    // public function acceptOrder(Request $request)
-    // {
-    //     $request->validate([
-    //         'order_id' => ['required', 'integer'],
-    //         'status' => ['required', 'integer', 'exists:order_statuses,id'],
-    //     ]);
-    //     $order = orders::with([
-    //         'state',
-    //         'carts.product',
-    //         'carts.featureValue',
-    //     ])->findOrFail($request->order_id);
-    //     $order->order_status_id = (int) $request->status;
-    //     $order->save();
-    //     $order->load('state');
-    //     return response()->json($order);
-    // }
     public function acceptOrder(Request $request)
     {
         $request->validate([
@@ -941,54 +901,56 @@ class OrdersController extends Controller
             'carts.featureValue',
         ])->findOrFail($request->order_id);
 
-        // $statusSettings = [
-        //     1 => [
-        //         'status' => 2,
-        //         'pattern' => 'kQLgTwMCCg',
-        //     ],
-        //     2 => [
-        //         'status' => 3,
-        //         'pattern' => '6VLpqeJOLV',
-        //     ],
-        //     3 => [
-        //         'status' => 4,
-        //         'pattern' => 'w7QcIFg9pC',
-        //     ],
-        // ];
+        $statusSettings = [
+            1 => [
+                'status' => 2,
+                'pattern' => 'kQLgTwMCCg',
+            ],
+            2 => [
+                'status' => 3,
+                'pattern' => '6VLpqeJOLV',
+            ],
+            3 => [
+                'status' => 4,
+                'pattern' => 'w7QcIFg9pC',
+            ],
+        ];
 
-        // if (isset($statusSettings[$request->status])) {
-        //     $order->order_status_id = $statusSettings[$request->status]['status'];
+        if (isset($statusSettings[$request->status])) {
+            $order->order_status_id = $statusSettings[$request->status]['status'];
 
-        //     $order_code = (int) $order->id;
+            $order_code = (int) $order->id;
 
-        //     $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
+            $ch = curl_init('https://api.iranpayamak.com/ws/v1/sms/pattern');
 
-        //     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        //     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
 
-        //     curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        //         'Accept: application/json',
-        //         'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
-        //         'Content-Type: application/json'
-        //     ]);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Accept: application/json',
+                'Api-Key: osgFftrhVdgwBgUCTgKpESk2mNzHBoIVfCm7cFIj6CMZZPcYSf',
+                'Content-Type: application/json'
+            ]);
 
-        //     $payload = [
-        //         'code' => $statusSettings[$request->status]['pattern'],
-        //         'attributes' => [
-        //             'order_code' => $order_code,
-        //         ],
-        //         'recipient' => $request->phoneNumber,
-        //         'line_number' => '50002178584000',
-        //         'number_format' => 'english'
-        //     ];
+            $payload = [
+                'code' => $statusSettings[$request->status]['pattern'],
+                'attributes' => [
+                    'order_code' => $order_code,
+                ],
+                'recipient' => $request->phoneNumber,
+                'line_number' => '50002178584000',
+                'number_format' => 'english'
+            ];
 
-        //     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 
-        //     $response = curl_exec($ch);
+            $response = curl_exec($ch);
 
-        //     curl_close($ch);
-        //     Log::info($response);
-        // }
+            curl_close($ch);
+        }
+
+        // تغییر وضعیت سفارش
+        $order->order_status_id = $request->status;
 
         $order->save();
 

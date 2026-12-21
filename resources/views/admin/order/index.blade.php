@@ -340,7 +340,7 @@
                                         </button>
 
                                         <div class="relative">
-                                            <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                            <select onchange='changeOrderState("{{ $order->id }}", this, "{{ $order->user->phoneNumber }}")'
                                                     data-previous="{{ $order->state->id }}"
                                                     class="appearance-none pr-8 pl-3 py-1.5 cursor-pointer rounded-lg text-xs font-medium border outline-none transition whitespace-nowrap order-state-select"
                                                     style="border-color: var(--ecommerce-border-input); background: white; color: var(--ecommerce-text-secondary);"
@@ -463,7 +463,7 @@
                             </button>
 
                             <div class="relative col-span-2">
-                                <select onchange='changeOrderState("{{ $order->id }}", this)'
+                                <select onchange='changeOrderState("{{ $order->id }}", this, "{{ $order->user->phoneNumber }}")'
                                         data-previous="{{ $order->state->id }}"
                                         class="appearance-none w-full pr-8 pl-3 py-2 rounded-lg text-xs font-medium transition border cursor-pointer outline-none order-state-select"
                                         style="background: var(--ecommerce-primary-soft); color: var(--ecommerce-primary-dark); border-color: var(--ecommerce-primary-muted);">
@@ -1286,7 +1286,7 @@
             }
         }
 
-        function changeOrderState(orderId, selectElement) {
+        function changeOrderState(orderId, selectElement, phoneNumber) {
             if (!selectElement) return;
             const newStateId = String(selectElement.value);
             const previousValue = String(selectElement.dataset.previous || '');
@@ -1309,29 +1309,39 @@
                 data: {
                     status: newStateId,
                     order_id: orderId,
+                    phoneNumber: phoneNumber,
                     _token: "{{ csrf_token() }}"
                 },
                 success: function (data) {
-                    if (!data || data.status === 'error' || data.success === false || !data.state) {
+
+                    console.log(data);
+
+                    const state = data?.order?.state;
+
+                    if (!data || data.status === 'error' || data.success === false || !state) {
                         relatedSelects.forEach((element) => {
                             element.value = previousValue;
                             element.dataset.previous = previousValue;
                         });
+
                         alert((data && data.message) || 'تغییر وضعیت سفارش انجام نشد.');
                         return;
                     }
 
-                    const state = data.state;
-
                     document.querySelectorAll('.orders').forEach((card) => {
+
                         if (String(card.dataset.orderId) !== String(orderId)) return;
+
                         card.querySelectorAll('.order-status, .order-status-desktop').forEach((badge) => {
+
                             badge.textContent = badge.classList.contains('order-status-desktop')
                                 ? (state.title || state.admin_title || '')
                                 : (state.admin_title || state.title || '');
+
                             badge.style.color = state.color || '';
                             badge.style.borderColor = state.color || '';
                         });
+
                         card.querySelectorAll('.order-state-select').forEach((element) => {
                             element.value = String(state.id);
                             element.dataset.previous = String(state.id);
@@ -1340,17 +1350,23 @@
 
                     if (Number(state.id) === 6) {
                         document.querySelectorAll('.orders').forEach((element) => {
-                            if (String(element.dataset.orderId) === String(orderId)) element.remove();
+                            if (String(element.dataset.orderId) === String(orderId)) {
+                                element.remove();
+                            }
                         });
                     }
 
                     const successNotice = document.createElement('div');
+
                     successNotice.className =
                         'fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg shadow-lg text-sm font-bold z-[9999] transition-all duration-300';
+
                     successNotice.style.background = 'var(--ecommerce-primary)';
                     successNotice.style.color = 'white';
                     successNotice.textContent = 'وضعیت سفارش با موفقیت تغییر کرد';
+
                     document.body.appendChild(successNotice);
+
                     setTimeout(() => {
                         successNotice.style.opacity = '0';
                         setTimeout(() => successNotice.remove(), 300);
