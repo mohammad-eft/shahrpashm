@@ -399,7 +399,7 @@
                         </td>
 
                         <td>
-                            <img class="w-[100px] h-[50px] rounded-[15px] object-cover" src="{{asset('storage/story/' . $main_story->img)}}" alt="">
+                            <img class="w-[100px] h-[50px] rounded-[15px] object-cover" src="{{asset('storage/main_story/' . $main_story->img)}}" alt="">
                         </td>
                         <td>
                             <div class="font-semibold" style="color: var(--ecommerce-text);">{{$main_story->title}}</div>

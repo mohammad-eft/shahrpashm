@@ -1,6 +1,6 @@
 
 @extends('app.document')
-@section('title', 'ایجاد ارتباط با ما')
+@section('title', ' ارتباط با ما')
 @section('content')
 
     <div class="fixed -top-5 invisible opacity-0 right-1/2 translate-x-1/2 w-2/3 z-999999 transition-all duration-500 ease-in-out"
@@ -291,179 +291,185 @@
 
     {{-- Scripts --}}
     <script>
-        let phoneNumber = document.getElementById('phoneNumber')
-        let submitButton = document.getElementById('submitButton')
-        let code = document.getElementById('code')
-        let timeout
-        let checkCodeTimeout
+        const phoneNumber = document.getElementById('phoneNumber');
+        const submitButton = document.getElementById('submitButton');
+        const code = document.getElementById('code');
+        const countDown = document.getElementById('countDown');
+
+        let countdownInterval = null;
+        let checkCodeTimeout = null;
+        let isSendingCode = false;
+        let lastSentPhone = '';
+
+        function setSendButtonEnabled(enabled, text = 'ارسال مجدد') {
+            countDown.disabled = !enabled;
+            countDown.classList.toggle('cursor-no-drop', !enabled);
+            countDown.classList.toggle('cursor-pointer', enabled);
+            countDown.removeAttribute('dir');
+            countDown.innerHTML = enabled ? text : `
+                <div class="size-8 mx-auto border-2 border-[#397453] border-t-transparent rounded-full animate-spin"></div>
+            `;
+        }
 
         function sendCode(el) {
+            const phone = phoneNumber.value.trim();
 
-            if (phoneNumber.value == '') {
-
-                el.innerHTML = `
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 8l9 5 9-5M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    ارسال کد تأیید`
-
-                openMessage('وارد کردن شماره تلفن الزامی است')
-
-            } else {
-
-                counter()
-
-                el.innerHTML = `
-                    <div class="size-8 mx-auto border-2 border-[#397453] border-t-transparent rounded-full animate-spin"></div>
-                `
-
-                $.ajax({
-                    url: api + "contact/sendCode",
-                    type: "POST",
-                    dataType: "json",
-                    data: {
-                        'phoneNumber': phoneNumber.value
-                    },
-                    success: function(response) {
-                        console.log(response)
-                        openMessage('کد ارسال شد')
-                    },
-                    error: function() {
-                        openMessage('خطا در دریافت داده!')
-                    }
-                })
+            if (!phone) {
+                openMessage('وارد کردن شماره تلفن الزامی است');
+                phoneNumber.focus();
+                return;
             }
+
+            // جلوگیری از ارسال چند درخواست هم‌زمان
+            if (isSendingCode || el.disabled) return;
+
+            isSendingCode = true;
+            setSendButtonEnabled(false);
+            submitButton.disabled = true;
+            code.value = '';
+
+            $.ajax({
+                url: api + 'contact/sendCode',
+                type: 'POST',
+                dataType: 'json',
+                data: { phoneNumber: phone },
+                success: function(response) {
+                    lastSentPhone = phone;
+                    openMessage('کد تأیید ارسال شد');
+                    startCounter();
+                },
+                error: function(xhr) {
+                    openMessage(xhr.responseJSON?.message || 'خطا در ارسال کد تأیید!');
+                    setSendButtonEnabled(true, 'ارسال کد تأیید');
+                },
+                complete: function() {
+                    isSendingCode = false;
+                }
+            });
         }
 
-        code.addEventListener('input', () => {
+        function startCounter() {
+            if (countdownInterval !== null) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
 
-            clearTimeout(checkCodeTimeout)
+            let remainingSeconds = 120;
+            countDown.disabled = true;
+            countDown.classList.add('cursor-no-drop');
+            countDown.classList.remove('cursor-pointer');
+            countDown.setAttribute('dir', 'ltr');
 
-            checkCodeTimeout = setTimeout(() => {
+            const updateCounter = function() {
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
 
-                $.ajax({
-                    url: api + 'contact/checkCode',
-                    method: "POST",
-                    dataType: "json",
-                    data: {
-                        phoneNumber: phoneNumber.value,
-                        code: code.value
-                    },
-                    success: function(response) {
+                countDown.textContent = minutes.toString().padStart(2, '0') +
+                    ' : ' + seconds.toString().padStart(2, '0');
 
-                        console.log(response)
-
-                        submitButton.disabled = true
-
-                        if (response) {
-                            submitButton.disabled = false
-                        }
-                    },
-                    error: function() {
-                        console.log('error')
-                    }
-                })
-
-            }, 250)
-
-        })
-
-        function counter() {
-
-            let phoneNumber = document.getElementById('phoneNumber')
-
-            countDown.classList.add('cursor-no-drop')
-            countDown.classList.remove('cursor-pointer')
-            countDown.setAttribute('disabled', true)
-            countDown.setAttribute('dir', 'ltr')
-
-            let count = 120
-
-            let result = setInterval(() => {
-
-                let minute = Math.floor(count / 60)
-                let seconds = count % 60
-
-                count -= 1
-
-                if (count < 0) {
-
-                    $.ajax({
-                        url: link + 'api/removeActivationCode',
-                        type: "POST",
-                        dataType: "json",
-                        data: {
-                            'phoneNumber': phoneNumber.value
-                        },
-                        success: function(data) {
-
-                            console.log(data)
-
-                            countDown.classList.remove('cursor-no-drop')
-                            countDown.removeAttribute('disabled')
-                            countDown.removeAttribute('dir')
-
-                            countDown.innerText = "ارسال مجدد"
-
-                        },
-                        error: function() {
-                            openMessage('خطا در دریافت اطلاعات')
-                        }
-                    })
-
-                    clearInterval(result)
+                if (remainingSeconds === 0) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    removeActivationCode(lastSentPhone);
+                    return;
                 }
 
-                countDown.innerText = minute.toString().padStart(2, "0") +
-                    " : " +
-                    seconds.toString().padStart(2, "0");
+                remainingSeconds--;
+            };
 
-            }, 1000)
+            updateCounter();
+            countdownInterval = setInterval(updateCounter, 1000);
         }
 
+        function removeActivationCode(phone) {
+            // اگر متغیر link در فایل اصلی تعریف نشده باشد، دکمه باز هم آزاد می‌شود.
+            if (typeof link === 'undefined' || !link) {
+                setSendButtonEnabled(true, 'ارسال مجدد');
+                return;
+            }
+
+            $.ajax({
+                url: link + 'api/removeActivationCode',
+                type: 'POST',
+                dataType: 'json',
+                data: { phoneNumber: phone },
+                complete: function() {
+                    // حتی در صورت خطای حذف کد قبلی، دکمه در حالت disabled باقی نمی‌ماند.
+                    setSendButtonEnabled(true, 'ارسال مجدد');
+                }
+            });
+        }
+
+        code.addEventListener('input', function() {
+            clearTimeout(checkCodeTimeout);
+            submitButton.disabled = true;
+
+            const enteredCode = code.value.trim();
+            const currentPhone = phoneNumber.value.trim();
+
+            // طول کد را ثابت فرض نمی‌کنیم؛ ممکن است کد 4، 5 یا 6 رقمی باشد.
+            if (!enteredCode || !currentPhone) {
+                return;
+            }
+
+            checkCodeTimeout = setTimeout(function() {
+                $.ajax({
+                    url: api + 'contact/checkCode',
+                    method: 'POST',
+                    dataType: 'json',
+                    data: {
+                        phoneNumber: currentPhone,
+                        code: enteredCode
+                    },
+                    success: function(response) {
+                        // حفظ منطق پاسخ API در نسخه اصلی پروژه
+                        submitButton.disabled = true;
+                        if (response) {
+                            submitButton.disabled = false;
+                        }
+                    },
+                    error: function() {
+                        submitButton.disabled = true;
+                        openMessage('بررسی کد تأیید با خطا مواجه شد');
+                    }
+                });
+            }, 300);
+        });
+
+        phoneNumber.addEventListener('input', function() {
+            submitButton.disabled = true;
+            code.value = '';
+            clearTimeout(checkCodeTimeout);
+        });
+
         function openMessage(content) {
+            const message = document.getElementById('message');
+            message.innerHTML = '';
 
-            message.innerHTML = ''
-
-            let element = document.createElement('div')
-
-            element.classList = 'bg-white rounded-md flex items-center justify-center shadow-md'
-
+            const element = document.createElement('div');
+            element.classList = 'bg-white rounded-md flex items-center justify-center shadow-md';
             element.innerHTML = `
                 <div class="p-3">
                     <svg xmlns="http://www.w3.org/2000/svg"
                         class="size-4 fill-gray-800 cursor-pointer"
                         onclick="closeMessage()"
                         viewBox="0 0 384 512">
-                        <path d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>
+                        <path d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-24.6 0-33.9l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 24.6 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>
                     </svg>
                 </div>
+                <span class="text-sm text-red-500 py-3 pl-3 pr-0 inline-block">${content}</span>
+            `;
 
-                <span class="text-sm text-red-500 py-3 pl-3 pr-0 inline-block">
-                    ${content}
-                </span>
-            `
-
-            message.appendChild(element)
-
-            message.classList.remove('-top-5')
-            message.classList.remove('invisible')
-            message.classList.remove('opacity-0')
-            message.classList.add('top-10')
-
-            setTimeout(() => {
-                closeMessage()
-            }, 3000)
+            message.appendChild(element);
+            message.classList.remove('-top-5', 'invisible', 'opacity-0');
+            message.classList.add('top-10');
+            setTimeout(closeMessage, 3000);
         }
 
         function closeMessage() {
-
-            message.classList.remove('top-10')
-            message.classList.add('-top-5')
-            message.classList.add('invisible')
-            message.classList.add('opacity-0')
-
+            const message = document.getElementById('message');
+            message.classList.remove('top-10');
+            message.classList.add('-top-5', 'invisible', 'opacity-0');
         }
     </script>
 

@@ -224,18 +224,64 @@
         box-shadow: 0 0 0 3px var(--ecommerce-focus-ring);
     }
 
-    .story-file-drop {
-        border: 2px dashed var(--ecommerce-border-dashed);
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        background: var(--ecommerce-bg);
-        transition: border-color .2s, background .2s;
-        cursor: pointer;
+    .story-upload-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 142px;
+        padding: 22px;
+        border: 1.5px dashed var(--ecommerce-border-dashed);
+        border-radius: 16px;
+        background: var(--ecommerce-surface);
+        transition: border-color .2s, background .2s, box-shadow .2s;
+        overflow: hidden;
     }
-
-    .story-file-drop:hover {
-        border-color: var(--ecommerce-sage);
+    .story-upload-card:hover, .story-upload-card:focus-within, .story-upload-card.is-dragover {
+        border-color: var(--ecommerce-primary);
+        background: var(--ecommerce-bg);
+        box-shadow: 0 0 0 3px var(--ecommerce-focus-ring);
+    }
+    .story-upload-icon {
+        display: grid; place-items: center; flex: 0 0 54px;
+        width: 54px; height: 54px; border-radius: 15px;
+        color: var(--ecommerce-primary); background: var(--ecommerce-focus-ring);
+    }
+    .story-upload-content { min-width: 0; flex: 1; }
+    .story-upload-title { color: var(--ecommerce-text); font-size: 14px; font-weight: 700; }
+    .story-upload-description { margin-top: 5px; color: var(--ecommerce-text-muted); font-size: 12px; line-height: 1.8; }
+    .story-upload-action {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-top: 12px; padding: 8px 14px; border-radius: 9px;
+        color: #fff; background: var(--ecommerce-primary); font-size: 12px; font-weight: 700;
+    }
+    .story-upload-input {
+        position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+        cursor: pointer; z-index: 2;
+    }
+    .story-upload-selected {
+        display: none; align-items: center; gap: 8px; margin-top: 12px;
+        padding: 9px 11px; border-radius: 9px; background: var(--ecommerce-bg);
+        color: var(--ecommerce-text-secondary); font-size: 12px; overflow-wrap: anywhere;
+    }
+    .story-upload-selected.is-visible { display: flex; }
+    .story-upload-selected svg { flex: 0 0 17px; color: var(--ecommerce-primary); }
+    .story-current-card {
+        height: 100%; min-width: 0; padding: 16px;
+        border: 1px solid var(--ecommerce-border); border-radius: 16px;
+        background: var(--ecommerce-surface);
+    }
+    .story-current-preview {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 142px; padding: 10px; border-radius: 11px;
+        background: var(--ecommerce-bg); overflow: hidden;
+    }
+    .story-current-preview img, .story-current-preview video {
+        display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px;
+    }
+    @media (max-width: 640px) {
+        .story-upload-card { align-items: flex-start; padding: 16px; gap: 12px; }
+        .story-upload-icon { flex-basis: 44px; width: 44px; height: 44px; }
     }
 
     .story-error-box {
@@ -295,6 +341,7 @@
         </a>
     </div>
 
+
     <!-- فرم -->
     <div class="story-edit-card">
         <div class="top-bar"></div>
@@ -352,35 +399,57 @@
                     @enderror
                 </div>
 
-                <!-- فایل استوری -->
-                <div>
-                    <label class="story-label">تصویر یا ویدیو</label>
+                <!-- آپلود تصویر و نمایش تصویر فعلی در کنار آن -->
+                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                    <div>
+                        <label class="story-label">تصویر جدید استوری اصلی</label>
 
-                    <div class="story-file-drop">
-                        <div class="text-3xl mb-2">📁</div>
-                        <p class="text-sm" style="color: var(--ecommerce-text-secondary);">
-                            فایل جدید را انتخاب کنید
+                        <label class="story-upload-card" for="mainStoryUpload">
+                            <input id="mainStoryUpload" name="file" type="file"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                class="story-upload-input" data-upload-input>
+                            <span class="story-upload-icon" aria-hidden="true">
+                                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"/></svg>
+                            </span>
+                            <span class="story-upload-content">
+                                <span class="story-upload-title block">تصویر جدید را بارگذاری کنید</span>
+                                <span class="story-upload-description block">فایل را اینجا رها کنید یا از دستگاه انتخاب کنید.</span>
+                                <span class="story-upload-action">انتخاب تصویر</span>
+                                <span class="story-upload-selected" data-upload-name>
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg>
+                                    <span></span>
+                                </span>
+                            </span>
+                        </label>
+
+                        <p class="story-hint">
+                            فرمت‌های مجاز: JPG، JPEG، PNG و WEBP
+                            <br>
+                            حداکثر حجم فایل: ۳۰ مگابایت
+                            <br>
+                            در صورت انتخاب نکردن فایل، تصویر فعلی حفظ می‌شود.
                         </p>
 
-                        <input
-                            name="file"
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4"
-                            class="w-full mt-3 text-xs"
-                            style="color: var(--ecommerce-text-muted);">
+                        @error('file')
+                            <p class="story-error-text">{{ $message }}</p>
+                        @enderror
                     </div>
 
-                    <p class="story-hint">
-                        فرمت‌های مجاز: JPG، JPEG، PNG، WEBP و MP4
-                        <br>
-                        حداکثر حجم فایل: ۳۰ مگابایت
-                        <br>
-                        در صورت انتخاب نکردن فایل، فایل قبلی حفظ می‌شود.
-                    </p>
-
-                    @error('file')
-                        <p class="story-error-text">{{ $message }}</p>
-                    @enderror
+                    <div class="story-current-card">
+                        <label class="story-label">تصویر فعلی ذخیره‌شده</label>
+                        @if($main_story->img)
+                            <div class="story-current-preview"><img
+                                src="{{ asset('storage/main_story/' . $main_story->img) }}"
+                                alt="تصویر فعلی استوری اصلی"></div>
+                            <p class="story-hint mt-2 break-all">
+                                آدرس: storage/main_story/{{ $main_story->img }}
+                            </p>
+                        @else
+                            <p class="text-sm" style="color: var(--ecommerce-text-muted);">
+                                تصویر فعلی ثبت نشده است.
+                            </p>
+                        @endif
+                    </div>
                 </div>
 
             </div>
@@ -408,6 +477,32 @@
 </div>
 
 <script>
+    document.querySelectorAll('[data-upload-input]').forEach(function (input) {
+        const card = input.closest('.story-upload-card');
+        const selected = card && card.querySelector('[data-upload-name]');
+        const name = selected && selected.querySelector('span');
+        const showFile = function (file) {
+            if (!file || !selected || !name) return;
+            name.textContent = file.name;
+            selected.classList.add('is-visible');
+        };
+        input.addEventListener('change', function () { showFile(input.files && input.files[0]); });
+        if (card) {
+            ['dragenter', 'dragover'].forEach(function (eventName) {
+                card.addEventListener(eventName, function (event) { event.preventDefault(); card.classList.add('is-dragover'); });
+            });
+            ['dragleave', 'drop'].forEach(function (eventName) {
+                card.addEventListener(eventName, function (event) { event.preventDefault(); card.classList.remove('is-dragover'); });
+            });
+            card.addEventListener('drop', function (event) {
+                if (event.dataTransfer && event.dataTransfer.files.length) {
+                    input.files = event.dataTransfer.files;
+                    showFile(input.files[0]);
+                }
+            });
+        }
+    });
+
     (function () {
         const form = document.getElementById('storyEditForm');
         const saveBtn = document.getElementById('saveStoryBtn');

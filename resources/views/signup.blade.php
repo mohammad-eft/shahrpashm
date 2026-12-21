@@ -55,40 +55,63 @@
             animation: fadeIn 0.8s ease-out;
         }
         
-        .bg-purple-gradient {
+        .bg-[#1E3F34]-gradient {
             background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%);
         }
         
-        .btn-purple {
+        .btn-[#1E3F34] {
             background: linear-gradient(to left, #8b5cf6, #a78bfa);
             transition: all 0.3s ease;
         }
         
-        .btn-purple:hover {
+        .btn-[#1E3F34]:hover {
             background: linear-gradient(to left, #7c3aed, #8b5cf6);
             transform: translateY(-2px);
             box-shadow: 0 10px 20px -5px rgba(139, 92, 246, 0.3);
         }
         
-        .btn-purple:disabled {
+        .btn-[#1E3F34]:disabled {
             background: linear-gradient(to left, #d1d5db, #9ca3af);
             transform: none;
             box-shadow: none;
             cursor: not-allowed;
         }
         
-        .footer-purple {
+        .footer-[#1E3F34] {
             background: linear-gradient(to right, #8b5cf6, #a78bfa, #8b5cf6);
         }
         
         .closeButtonXmark:hover svg path {
             fill: #8b5cf6 !important;
         }
+
+        /* رنگ چک‌باکس و دکمه ثبت‌نام در تمام حالت‌ها */
+        #rule {
+            accent-color: #1E3F34 !important;
+        }
+
+        #signupButton,
+        #signupButton:hover,
+        #signupButton:focus,
+        #signupButton:active,
+        #signupButton:enabled {
+            background-color: #1E3F34 !important;
+            background-image: none !important;
+            border-color: #1E3F34 !important;
+        }
+
+        #signupButton:disabled {
+            background-color: #1E3F34 !important;
+            background-image: none !important;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
     </style>
 </head>
 
 <body class="">
-    <div class="absolute -top-5 invisible opacity-0 right-1/2 translate-x-1/2 w-2/3 z-999999 transition-all duration-500 ease-in-out" id="message"></div>
+    <div class="absolute -top-5 invisible opacity-0 right-1/2 translate-x-1/2 w-2/3 z-999999 transition-all duration ease-in-out" id="message"></div>
      <div class="w-full min-h-screen flex justify-center items-center flex-row-reverse">
         <div class="hidden md:flex md:w-6/12 md:h-screen items-center justify-center overflow-hidden">
         @if(!empty($setting['signUpImage']))
@@ -104,7 +127,7 @@
 
 
                 <h1 class="md:text-2xl font-bold text-gray-800 text-base"> {{$setting['signUpTitle'] ?? 'ثبت نام'}}  </h1>
-                <p class="text-gray-500 text-sm mb-4">{{$setting['SignUpSubTitle'] ?? 'خوش آمدید'}}</p>
+                <p class="text-gray text-sm mb-4">{{$setting['SignUpSubTitle'] ?? 'خوش آمدید'}}</p>
                 
                 <div class="w-10/12 md:w-1/2 mx-auto flex flex-col">
                     <form action="{{ route('user.store') }}"
@@ -118,47 +141,47 @@
                                 </svg>
                             </span>
                             <input type="number" min="0"
-                                class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('phoneNumber') border-red-500 @enderror border-gray-200 focus:border-purple-500 focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
+                                class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('phoneNumber') border-red @enderror border-gray-200 focus:border-[#1E3F34] focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
                                 name="phoneNumber" 
                                 id="phoneNumber"
                                 placeholder="شماره تلفن" value="{{ old('phoneNumber') }}" required>
                             @error('phoneNumber')
-                              <span class="text-red-500 text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>  
+                              <span class="text-red text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>  
                             @enderror
                         </div>
                         <!-- فیلد کلمه عبور -->
                         <div class="relative w-full group @error('password') mb-5 @enderror">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#1E3F34] transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                                 </svg>
                             </span>
                             <input type="password"
-                                class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('password') border-red-500 @enderror border-gray-200 focus:border-purple-500 focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
+                                class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('password') border-red @enderror border-gray-200 focus:border-[#1E3F34] focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
                                 name="password" id="password" placeholder="کلمه عبور" required value="{{ old('password') }}">
                             @error('password')
-                              <span class="text-red-500 text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>  
+                              <span class="text-red text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>  
                             @enderror
                         </div>
                         <div class="relative w-full group @error('password') mb-5 @enderror flex gap-3">
                             <div class="w-3/4">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#1E3F34] transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                                     </svg>
                                 </span>
                                 <input type="number"
-                                    class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('code') border-red-500 @enderror border-gray-200 focus:border-purple-500 focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
+                                    class="w-full pr-10 pl-4 py-3 rounded-xl border-2 @error('code') border-red @enderror border-gray-200 focus:border-[#1E3F34] focus:ring-0 focus:outline-none transition-all duration-300 hover:border-[#1E3F34]/30 bg-gray-50/50"
                                     name="code" id="code" placeholder="کد ارسال شده" required value="{{ old('code') }}">
                                 @error('code')
-                                  <span class="text-red-500 text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>
+                                  <span class="text-red text-sm absolute bg-white right-3 -bottom-6">{{ $message }}</span>
                                 @enderror
                             </div>
                             <button type="button" id="countDown" class="w-1/4 text-sm rounded-xl bg-[#1E3F34] text-white cursor-pointer" onclick="sendCode(this)">ارسال کد</button>
                         </div>
                         
                         <!-- چک‌باکس قوانین -->
-                        <div class="w-full flex gap-3 items-center mt-2 p-3 bg-[#1E3F34]/10 rounded-xl border border-purple-200">
+                        <div class="w-full flex gap-3 items-center mt-2 p-3 bg-[#1E3F34]/10 rounded-xl border border-[#1E3F34]">
                             <input type="checkbox" name="rules" value="1" class="w-5 h-5 rounded border-gray-300 text-[#1E3F34] focus:ring-[#1E3F34]/50"
                                 onchange="checkRule()" id="rule">
                             <label for="rules" class="text-sm text-gray-600 cursor-pointer">
@@ -169,7 +192,7 @@
                         </div>
                         
                         <!-- modal قوانین -->
-                        <div class="fixed w-full h-dvh bg-black/50 top-0 right-0 opacity-0 invisible transition-all duration-500 backdrop-blur-xs z-50"
+                        <div class="fixed w-full h-dvh bg-black/50 top-0 right-0 opacity-0 invisible transition-all duration backdrop-blur-xs z-50"
                             id="rules">
                             <div
                                 class="w-2/3 h-5/6 lg:h-2/3 bg-white mx-auto mt-10 lg:mt-20 rounded-2xl transition-all duration-300 delay-200 opacity-0 scale-75 relative shadow-2xl border-2 border-[#1E3F34]/30">
@@ -185,11 +208,11 @@
                                 </div>
                                 <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2">
                                     <span
-                                        class="px-6 py-2 bg-[#1E3F34]/80 hover:bg-[#1E3F34] text-white rounded-xl cursor-pointer transition-all duration-300 shadow-lg shadow-purple-200 text-sm font-medium"
+                                        class="px-6 py-2 bg-[#1E3F34]/80 hover:bg-[#1E3F34] text-white rounded-xl cursor-pointer transition-all duration-300 shadow-lg shadow-[#1E3F34] text-sm font-medium"
                                         onclick="rules('close')">متوجه شدم</span>
                                 </div>
                                 <span
-                                    class="absolute p-2 border border-gray-200 rounded-full bg-white text-gray-400 hover:text-purple-500 cursor-pointer top-3 left-3 transition-all duration-300 hover:border-purple-300 shadow-md closeButtonXmark"
+                                    class="absolute p-2 border border-gray-200 rounded-full bg-white text-gray-400 hover:text-[#1E3F34] cursor-pointer top-3 left-3 transition-all duration-300 hover:border-[#1E3F34]-300 shadow-md closeButtonXmark"
                                     onclick="rules('close')">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 384 512">
                                         <path fill="currentColor"
@@ -231,7 +254,7 @@
 
     <!-- فوتر موبایل -->
     <footer class="md:hidden">
-        <div class="footer-purple w-full h-12 absolute bottom-0 flex flex-row gap-4 justify-center items-center text-white shadow-lg">
+        <div class="footer-[#1E3F34] w-full h-12 absolute bottom-0 flex flex-row gap-4 justify-center items-center text-white shadow-lg">
             <div class="flex items-center gap-2">
                 <span class="text-sm">آکادمی فائوس</span>
             </div>
@@ -248,7 +271,7 @@
 
     <!-- فوتر دسکتاپ -->
     <div class="hidden md:block fixed bottom-4 left-4">
-        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['SignUpPhoneNumber'] ?? '09147794595') }}" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-shadow border border-purple-100">
+        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting['SignUpPhoneNumber'] ?? '09147794595') }}" class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-shadow border border-[#1E3F34]-100">
             <div class="w-8 h-8 bg-[#1E3F34]/10 rounded-full flex items-center justify-center">
                 <svg class="w-4 h-4 text-[#1E3F34]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
@@ -435,10 +458,10 @@ function notify(content) {
              let phoneNumber = document.getElementById('phoneNumber')
              countDown.classList.add('cursor-no-drop')
              countDown.classList.remove('cursor-pointer')
-             countDown.classList.remove('hover:bg-purple-500')
-             countDown.classList.add('hover:bg-purple-500/50')
-             countDown.classList.remove('bg-purple-500')
-             countDown.classList.add('bg-purple-500/50')
+             countDown.classList.remove('hover:bg-[#1E3F34]')
+             countDown.classList.add('hover:bg-[#1E3F34]/50')
+             countDown.classList.remove('bg-[#1E3F34]')
+             countDown.classList.add('bg-[#1E3F34]/50')
              countDown.setAttribute('disabled', true)
              countDown.setAttribute('dir', 'ltr')
              let count = 120
@@ -457,11 +480,11 @@ function notify(content) {
                          success: function(data) {
                              console.log(data)
                              countDown.classList.remove('cursor-no-drop')
-                             countDown.classList.add('bg-purple-500')
-                             countDown.classList.remove('bg-purple-500/50')
+                             countDown.classList.add('bg-[#1E3F34]')
+                             countDown.classList.remove('bg-[#1E3F34]/50')
                              countDown.classList.add('cursor-pointer')
-                             countDown.classList.add('hover:bg-purple-500')
-                             countDown.classList.remove('hover:bg-purple-500/50')
+                             countDown.classList.add('hover:bg-[#1E3F34]')
+                             countDown.classList.remove('hover:bg-[#1E3F34]/50')
                              countDown.removeAttribute('disabled')
                              countDown.removeAttribute('dir')
                              countDown.innerText = "ارسال مجدد"
@@ -489,7 +512,7 @@ function notify(content) {
                     <path d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/>
                 </svg>
             </div>
-            <span class="text-sm text-red-500 py-3 pl-3 pr-0 inline-block">${content}</span>`
+            <span class="text-sm text-red py-3 pl-3 pr-0 inline-block">${content}</span>`
             message.appendChild(element)
             message.classList.remove('-top-5')
             message.classList.remove('invisible')

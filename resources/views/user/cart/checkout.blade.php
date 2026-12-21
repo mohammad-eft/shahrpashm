@@ -431,24 +431,25 @@
                                 accept="image/jpeg,image/png,image/webp" class="hidden" required>
                         </label>
 
-                        <div id="receiptPreview" class="hidden mt-3 p-3 rounded-xl border border-gray-200 bg-white">
-                            <div class="flex items-center gap-3">
-
-                                <div
-                                    class="w-11 h-11 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
-                                    <img id="receiptImage" src="" alt="پیش‌نمایش رسید پرداخت" class="w-full h-full object-cover">
-                                </div>
-                                <input type="hidden" name="receiptToken" id="receiptToken">
+                        <div id="receiptPreview" class="hidden mt-4 p-4 rounded-2xl border border-gray-200 bg-white shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-sm font-bold text-gray-700">پیش‌نمایش رسید پرداخت</span>
                                 <button type="button" id="removeReceipt"
-                                    class="text-red-500 hover:bg-red-50 rounded-lg p-2 transition-all">
+                                    class="text-red-500 hover:bg-red-50 rounded-lg p-2 transition-all"
+                                    title="حذف رسید">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                             d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>
-
                             </div>
 
+                            <div class="w-full min-h-[250px] sm:min-h-[320px] rounded-xl bg-gray-50 border border-gray-200 overflow-hidden flex items-center justify-center">
+                                <img id="receiptImage" src="" alt="پیش‌نمایش رسید پرداخت"
+                                    class="w-full max-h-[450px] object-contain">
+                            </div>
+
+                            <input type="hidden" name="receiptToken" id="receiptToken">
                             <div id="receiptStatus" class="text-xs mt-3 text-gray-500"></div>
                         </div>
 
@@ -490,6 +491,7 @@
             const ALLOWED_RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
             let uploadRequest = null;
             let removeRequest = null;
+            let receiptPreviewUrl = null;
 
             const setReceiptStatus = (message, isError = false) => {
                 receiptStatus.textContent = message;
@@ -507,6 +509,12 @@
             const clearReceiptPreview = () => {
                 receiptPreview.classList.add('hidden');
                 receiptImage.removeAttribute('src');
+
+                if (receiptPreviewUrl) {
+                    URL.revokeObjectURL(receiptPreviewUrl);
+                    receiptPreviewUrl = null;
+                }
+
                 receiptToken.value = '';
                 setSubmitAvailability();
             };
@@ -529,9 +537,19 @@
                     return;
                 }
 
-                if (!window.jQuery || typeof api === 'undefined' || typeof imgPath === 'undefined') {
-                    setReceiptStatus('ارتباط با سرویس آپلود برقرار نشد. صفحه را دوباره بارگذاری کنید.', true);
+                // پیش‌نمایش تصویر از فایل انتخاب‌شده؛ مستقل از آدرس تصویر روی سرور
+                if (receiptPreviewUrl) {
+                    URL.revokeObjectURL(receiptPreviewUrl);
+                }
+                receiptPreviewUrl = URL.createObjectURL(file);
+                receiptImage.src = receiptPreviewUrl;
+                receiptPreview.classList.remove('hidden');
+
+                if (!window.jQuery || typeof api === 'undefined') {
+                    setReceiptStatus('پیش‌نمایش نمایش داده شد، اما ارتباط با سرویس آپلود برقرار نشد. صفحه را دوباره بارگذاری کنید.', true);
                     receiptInput.value = '';
+                    receiptToken.value = '';
+                    setSubmitAvailability();
                     return;
                 }
 
@@ -567,8 +585,6 @@
                         }
 
                         receiptToken.value = token;
-                        receiptImage.src = imgPath + encodeURIComponent(token);
-                        receiptPreview.classList.remove('hidden');
                         setReceiptStatus('رسید با موفقیت آپلود شد.');
                         setSubmitAvailability();
                     },

@@ -579,8 +579,8 @@ class OrdersController extends Controller
                 }
 
                 /*
-                 * ثبت پکیج‌ها
-                 */
+                * ثبت پکیج‌ها
+                */
                 foreach ($packs as $item) {
                     $pack = \App\Models\pack::query()
                         ->lockForUpdate()
@@ -591,6 +591,18 @@ class OrdersController extends Controller
                             'packs' => 'یکی از پکیج‌های سبد خرید دیگر وجود ندارد.',
                         ]);
                     }
+
+                    // بررسی موجودی پکیج
+                    $availableCount = (int) $pack->quantity;
+
+                    if ($item['quantity'] > $availableCount) {
+                        throw ValidationException::withMessages([
+                            'packs' => "موجودی پکیج «{$pack->title}» کافی نیست.",
+                        ]);
+                    }
+
+                    // کاهش موجودی پکیج
+                    $pack->decrement('quantity', $item['quantity']);
 
                     // قیمت اصلی پکیج
                     $originalUnitPrice = (int) ($pack->primary_price ?? 0);
@@ -605,6 +617,7 @@ class OrdersController extends Controller
                         $unitPrice
                     );
 
+                    // ثبت پکیج در سفارش
                     carts::create([
                         'pack_id' => $pack->id,
                         'user_id' => $user->id,
@@ -613,14 +626,13 @@ class OrdersController extends Controller
                         'snapshot_title' => $pack->title
                             ?? $pack->name
                             ?? 'پکیج',
-                        // قیمت‌های ذخیره‌شده در لحظه سفارش
                         'original_unit_price' => $originalUnitPrice,
                         'final_unit_price' => $unitPrice,
-                        // فیلدهای قبلی
                         'unit_price' => $unitPrice,
                         'line_total' => $unitPrice * $item['quantity'],
                     ]);
                 }
+
                 $order->update(['total_weight' => $totalWeight]);
             });
         } catch (\Throwable $exception) {
