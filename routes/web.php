@@ -37,8 +37,8 @@ Route::get('/permisions',function(){
 });
 Route::get('/', [SettingController::class, 'home'])->name('home');
 
-Route::get('/login', [UserController::class, 'login'])->name('login');
-Route::get('/signup', [UserController::class, "create"])->name('signup');
+Route::get('/login', [UserController::class, 'login'])->name('login')->middleware(AuthMiddleware::class);
+Route::get('/signup', [UserController::class, "create"])->name('signup')->middleware(AuthMiddleware::class);
 Route::post('/check', [UserController::class, "checkAuth"])->name('checkAuth');
 Route::get('/logout', [UserController::class, "logout"])->name('logout');
 Route::get('/setPassword/{user}', [UserController::class, 'setPassword'])->name('setPassword');

@@ -463,7 +463,7 @@ class UserController extends Controller
         // 2 => user not found
         // 3 => incorrect password
         // 4 => password null
-        $response = "userNotFount";
+        $response = "userNotFound";
         $userId = null;
         $user = User::where('phoneNumber', $request->phoneNumber)->first();
         if($user){
@@ -527,4 +527,5 @@ class UserController extends Controller
         $setting = homeSetting::document();
         return view('contact', ['setting' => $setting]);
     }
+
 }
