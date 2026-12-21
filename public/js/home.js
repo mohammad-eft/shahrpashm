@@ -26,8 +26,8 @@ addToCartBtns.forEach(product => {
                 product.dataset.count = cartPro.count
                 if (cartPro.count == 0) {
                     product.innerHTML = `
-                    <button class="w-full px-4 h-full bg-(--pastel-pink) flex gap-2 justify-center items-center rounded-xl relative after:absolute after:w-full after:h-full after:content-[''] after:top-0 after:right-0 after:bg-white/30 after:rounded-xl transition-all duration-300 hover:bg-(--discount-color) cursor-no-drop group">
-                        <span class="lg:text-sm text-[10px] text-white font-bold transition-all duration-300">${typeof getPriceInquiryText === 'function' ? getPriceInquiryText() : 'جهت استعلام قیمت'}</span>
+                    <button type="button" disabled class="w-full px-4 h-full bg-[#07563D] flex justify-center items-center rounded-xl opacity-50 cursor-not-allowed">
+                        <span class="lg:text-sm text-[10px] text-white font-bold">ناموجود</span>
                     </button>`
                 }
             }

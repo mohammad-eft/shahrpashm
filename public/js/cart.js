@@ -147,12 +147,10 @@ function getCartPriceLabel(item) {
     return getProductPrice(item).toLocaleString('fa-IR')
 }
 
-// دکمه‌ی غیرفعال با متن دلخواه (استعلام قیمت / ناموجود)
-function setUnavailableButton(btn, text) {
-    btn.disabled = true
-    btn.removeAttribute('onclick')
-    btn.classList.add('opacity-50', 'cursor-not-allowed')
-    btn.innerHTML = `<span class="text-xs font-bold">${escapeCartHtml(text)}</span>`
+// لینک «استعلام قیمت» (برای محصول و پکی که قیمت ندارد)؛ با کلیک تماس گرفته می‌شود
+function getPriceInquiryLinkHtml(classes) {
+    const phone = String(window.footerPhone || window.settingFooterPhone || '').trim()
+    return `<a href="tel:${escapeCartHtml(phone)}" class="${classes}"><span class="font-bold">استعلام قیمت</span></a>`
 }
 
 function renderProductQuantityControl(container, product) {
@@ -203,7 +201,8 @@ function containerHasNoPrice(container) {
     const original = container.dataset.originalPrice
     const special = container.dataset.specialPrice
     const third = container.dataset.thirdPrice
-    const hasPriceData = [original, special, third].some(value => value !== undefined && value !== '')
+    // ویژگی data موجود ولی خالی (قیمت null در دیتابیس) هم یعنی «بدون قیمت»
+    const hasPriceData = [original, special, third].some(value => value !== undefined)
     if (third !== undefined && third !== '') return false // قیمت سوم صفر هم قیمت معتبر و رایگان است
 
     return hasPriceData && !(Number(special || 0) > 0 || Number(original || 0) > 0)
@@ -213,31 +212,35 @@ function restoreProductAddButton(container) {
     if (!container) return
 
     const cartKey = container.dataset.cartKey || ''
-    const stock = Number(container.dataset.count || 0)
-    const outOfStock = stock < 1
-    const noPrice = containerHasNoPrice(container)
-    const unavailable = outOfStock || noPrice
-    const unavailableText = getPriceInquiryText()
-    // موجودی صفر هم مثل بدون قیمت، به جای «ناموجود» شماره‌ی استعلام را نشان می‌دهد
-    const buttonText = unavailable ? unavailableText : 'افزودن به سبد خرید'
 
-    container.innerHTML = `
+    // اولویت: بدون قیمت ← استعلام قیمت | بدون موجودی ← ناموجود | وگرنه ← افزودن به سبد خرید
+    if (containerHasNoPrice(container)) {
+        container.innerHTML = getPriceInquiryLinkHtml('w-full h-full flex items-center justify-center bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer')
+    } else {
+        const outOfStock = Number(container.dataset.count || 0) < 1
+        const text = outOfStock ? 'ناموجود' : 'افزودن به سبد خرید'
+
+        container.innerHTML = `
         <button type="button"
-            ${unavailable ? 'disabled' : 'onclick="addToCart(this)"'}
-            aria-label="${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}"
-            title="${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}"
-            class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition cursor-pointer ${unavailable ? 'opacity-50 !cursor-not-allowed' : ''}">
-
-           <span class="font-bold">${escapeCartHtml(unavailable ? buttonText : 'افزودن به سبد خرید')}</span>
-
-                                       <!-- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7"
-                                            viewBox="0 0 24 24">
-
-                                            <path d="M3 3h2l2.5 12.5a2 2 0 002 1.5h8.8a2 2 0 002-1.6L22 8H6" />
-
-                                        </svg> -->
+            ${outOfStock ? 'disabled' : 'onclick="addToCart(this)"'}
+            aria-label="${text}"
+            title="${text}"
+            class="w-full h-full flex items-center justify-center gap-2 bg-[#07563D] hover:bg-[#0B3F2F] text-white text-xs rounded-xl transition ${outOfStock ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+            <span class="font-bold">${text}</span>
         </button>`
+    }
+
     if (cartKey) container.dataset.cartKey = cartKey
+}
+
+// همه‌ی دکمه‌های همین محصول/ترکیب (دسکتاپ و نوار موبایل)
+function getSameProductContainers(container, cartKey) {
+    const others = Array.from(document.querySelectorAll('.addToCartBtns')).filter(el =>
+        el !== container
+        && el.dataset.productId === container.dataset.productId
+        && (el.dataset.cartKey === cartKey
+            || (!el.dataset.cartKey && el.dataset.featureValueId === container.dataset.featureValueId)))
+    return [container, ...others]
 }
 
 function syncProductQuantityControls(product) {
@@ -335,16 +338,17 @@ function addToCart(btn) {
         : null
     const hasThirdPriceData = thirdPrice !== null
 
-    // قیمت صفر (و بدون قیمت سوم): افزودن ممنوع است و به جای «ناموجود» عبارت «جهت استعلام قیمت + شماره» نمایش داده می‌شود
+    // قیمت صفر (و بدون قیمت سوم): افزودن ممنوع است و «استعلام قیمت» نمایش داده می‌شود
     // محصول متغیر باید قیمت ترکیب را داشته باشد؛ قیمت خود محصول معتبر نیست
     if ((containerHasNoPrice(container) && !hasThirdPriceData) || (featureValueId && originalPrice === null && specialPrice === null && thirdPrice === null)) {
-        setUnavailableButton(btn, getPriceInquiryText())
+        container.dataset.noPrice = '1'
+        restoreProductAddButton(container)
         return
     }
 
     // قیمت معتبر است ولی موجودی تمام شده
     if (selectedStock !== null && selectedStock < 1) {
-        setUnavailableButton(btn, getPriceInquiryText())
+        restoreProductAddButton(container)
         return
     }
     const selectedWeight = container.dataset.weight !== undefined && container.dataset.weight !== ''
@@ -407,8 +411,10 @@ function addToCart(btn) {
 
                 // قیمت نهایی صفر یا نامشخص: به سبد اضافه نشود
                 if (getProductPrice(response) <= 0 && !hasThirdPrice(response)) {
-                    container.dataset.noPrice = '1'
-                    restoreProductAddButton(container)
+                    getSameProductContainers(container, cartKey).forEach(el => {
+                        el.dataset.noPrice = '1'
+                        restoreProductAddButton(el)
+                    })
                     return
                 }
 
@@ -419,8 +425,10 @@ function addToCart(btn) {
                     if (existing) {
                         syncProductQuantityControls(existing)
                     } else {
-                        container.dataset.count = String(stock)
-                        restoreProductAddButton(container)
+                        getSameProductContainers(container, cartKey).forEach(el => {
+                            el.dataset.count = String(stock)
+                            restoreProductAddButton(el)
+                        })
                     }
 
                     return
@@ -642,7 +650,7 @@ function packContainerHasNoPrice(container) {
     const third = Number(container.dataset.thirdPrice || 0)
     const hasThirdPriceData = container.dataset.thirdPrice !== undefined && container.dataset.thirdPrice !== ''
     const hasTierData = ['originalPrice', 'specialPrice', 'thirdPrice']
-        .some(key => container.dataset[key] !== undefined && container.dataset[key] !== '')
+        .some(key => container.dataset[key] !== undefined)
 
     if (hasTierData) {
         return !(hasThirdPriceData || secondary > 0 || primary > 0)
@@ -653,29 +661,34 @@ function packContainerHasNoPrice(container) {
         && Number(container.dataset.price) <= 0
 }
 
-// دکمه‌ی «افزودن به سبد خرید» (یا حالت ناموجود / بدون قیمت)
+// دکمه‌ی «افزودن به سبد خرید» (یا «استعلام قیمت» / «ناموجود»)
 function restorePackButton(container) {
     if (!container) return
 
-    const stock = getPackContainerStock(container, null)
+    const packIdAttr = escapeCartHtml(container.dataset.packId)
+
+    // اولویت: بدون قیمت ← استعلام قیمت | بدون موجودی ← ناموجود | وگرنه ← افزودن به سبد خرید
+    if (packContainerHasNoPrice(container)) {
+        container.innerHTML = getPriceInquiryLinkHtml('w-full px-2 py-3 min-h-12 h-full flex justify-center items-center rounded-xl bg-(--light-green-btn) text-(--primary-text-color) lg:text-sm text-[10px] cursor-pointer')
+        return
+    }
+
     const hasStockData = container.dataset.count !== undefined && container.dataset.count !== ''
-    const outOfStock = hasStockData && stock < 1
-    const noPrice = packContainerHasNoPrice(container)
-    const unavailable = outOfStock || noPrice
-    const text = unavailable ? getPriceInquiryText() : 'افزودن به سبد خرید'
+    const outOfStock = hasStockData && getPackContainerStock(container, null) < 1
+    const text = outOfStock ? 'ناموجود' : 'افزودن به سبد خرید'
 
     container.innerHTML = `
         <button type="button"
-            ${unavailable ? 'disabled' : 'onclick="addPackToCart(this)"'}
-            data-pack-id="${escapeCartHtml(container.dataset.packId)}"
-            class="w-full px-2 py-3 min-h-12 h-full flex gap-2 justify-center items-center rounded-xl transition-all duration-300 bg-(--light-green-btn) group ${unavailable ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-(--green-btn)'}">
-            ${unavailable ? '' : `
+            ${outOfStock ? 'disabled' : 'onclick="addPackToCart(this)"'}
+            data-pack-id="${packIdAttr}"
+            class="w-full px-2 py-3 min-h-12 h-full flex gap-2 justify-center items-center rounded-xl transition-all duration-300 bg-(--light-green-btn) group ${outOfStock ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-(--green-btn)'}">
+            ${outOfStock ? '' : `
             <div>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" class="lg:size-4 size-3 fill-(--primary-text-color) transition-all duration-300 group-hover:fill-white">
                     <path d="M16 0H0V32H16 67.2l77.2 339.5 2.8 12.5H160 496h16V352H496 172.8l-14.5-64H496L566 64l10-32H542.5 100L95.6 12.5 92.8 0H80 16zm91.3 64H532.5l-60 192H151L107.3 64zM184 432a24 24 0 1 1 0 48 24 24 0 1 1 0-48zm0 80a56 56 0 1 0 0-112 56 56 0 1 0 0 112zm248-56a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm80 0a56 56 0 1 0 -112 0 56 56 0 1 0 112 0z"></path>
                 </svg>
             </div>`}
-            <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 ${unavailable ? '' : 'group-hover:text-white'}">${escapeCartHtml(text)}</span>
+            <span class="lg:text-sm text-[10px] text-(--primary-text-color) font-bold transition-all duration-300 ${outOfStock ? '' : 'group-hover:text-white'}">${text}</span>
         </button>`
 }
 
