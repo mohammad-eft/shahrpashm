@@ -96,6 +96,7 @@ Route::group([
     'prefix' => 'category',
     'controller' => CategoryController::class,
     'as' => 'category.',
+    'middleware' => [AuthMiddleware::class]
 ], function () {
     Route::get('/create', 'create')->name('create')->middleware(checkAccess::class . ':create_category');
     Route::post('/store', 'store')->name('store')->middleware(checkAccess::class . ':create_category');
@@ -104,12 +105,12 @@ Route::group([
     Route::post('/edit', 'edit')->name('edit')->middleware(checkAccess::class . ':edit_category');
     Route::post('/update', 'update')->name('update')->middleware(checkAccess::class . ':edit_category');
     Route::get('/delete/{id}', 'delete')->name('delete')->middleware(checkAccess::class . ':delete_category');
-    Route::get('/list', 'index')->name('index');
+    Route::get('/list', 'index')->name('index')->withoutMiddleware([AuthMiddleware::class]);;
     Route::get('/relatedProducts/{category}', 'relatedProducts')->missing(function () {
         return to_route('missing');
 
-    })->name('relatedProducts');
-    Route::get('/show' , 'show')->name('show');
+    })->name('relatedProducts')->withoutMiddleware([AuthMiddleware::class]);;
+    Route::get('/show' , 'show')->name('show')->withoutMiddleware([AuthMiddleware::class]);;
     Route::delete('/bulk-delete', 'bulkDelete')->name('bulkDelete');
 
     // Route::get('/show/{category}', 'show')->withoutMiddleware(AdminMiddleware::class)->missing(function () {
@@ -125,7 +126,7 @@ Route::group([
     'prefix' => 'product',
     'controller' => ProductController::class,
     'as' => 'product.',
-    
+    'middleware' => [AuthMiddleware::class]
 ], function () {
     Route::get('/create', 'create')->name('create')->middleware(checkAccess::class . ':create_product');
     Route::post('/store', 'store')->name('store')->middleware(checkAccess::class . ':create_product');
@@ -135,10 +136,10 @@ Route::group([
     Route::get('/delete/{id}', 'delete')->name('delete')->middleware(checkAccess::class . ':delete_product');
     Route::get('/show/{product}', 'show')->withoutMiddleware(AdminMiddleware::class)->missing(function () {
         return to_route('missing');
-    })->name('show');
-    Route::get('/list', 'index')->withoutMiddleware(AdminMiddleware::class)->name('index');
+    })->name('show')->withoutMiddleware([AuthMiddleware::class]);
+    Route::get('/list', 'index')->withoutMiddleware(AdminMiddleware::class)->name('index')->withoutMiddleware([AuthMiddleware::class]);
     Route::post('/filterRelatedProducts', 'filter')->withoutMiddleware(AdminMiddleware::class)->name('filter');
-    Route::post('/search', 'search')->withoutMiddleware(AdminMiddleware::class)->name('search');
+    Route::post('/search', 'search')->withoutMiddleware(AdminMiddleware::class)->name('search')->withoutMiddleware([AuthMiddleware::class]);
     Route::post('/searchResult', 'searchResult')->withoutMiddleware(AdminMiddleware::class)->name('searchResult');
     // Route::get('/admin/show/{product}', 'adminShow')->missing(function () {
     //     return to_route('missing');
@@ -287,6 +288,7 @@ route::group([
     'prefix'=>'staticUser',
     'as'=>'staticUser.',
     'controller'=>StaticUserController::class,
+    'middleware' => [AuthMiddleware::class]
 ],function(){
     Route::get('/create','create')->name('create')->middleware(checkAccess::class . ':staticUser');
     Route::post('/store','store')->name('store')->middleware(checkAccess::class . ':staticUser');
@@ -318,12 +320,6 @@ Route::group([
     Route::post('/update' , 'update')->name('update')->middleware(checkAccess::class . ':edit_story');
     Route::get('/delete/{story}' , 'delete')->name('delete')->middleware(checkAccess::class . ':delete_story');
 });
-// ->middleware(checkAccess::class . ':story_media_create')
-// ->middleware(checkAccess::class . ':story_media_list')
-// ->middleware(checkAccess::class . ':story_media_create')
-// ->middleware(checkAccess::class . ':story_media_delete')
-// ->middleware(checkAccess::class . ':story_media_edit')
-// ->middleware(checkAccess::class . ':story_media_edit')
 
 Route::group([
     'prefix' => 'main_story',
@@ -340,10 +336,3 @@ Route::group([
         Route::post('/add/story' , 'add_store')->name('add_store')->withoutMiddleware([AuthMiddleware::class]);
         Route::get('/story/content/{main_story}' , 'store_content')->name('store_content')->withoutMiddleware([AuthMiddleware::class]);
 });
-// ->middleware(checkAccess::class . ':story_create')
-// ->middleware(checkAccess::class . ':story_create')
-// ->middleware(checkAccess::class . ':story_delete')
-// ->middleware(checkAccess::class . ':story_list')
-// ->middleware(checkAccess::class . ':story_edit')
-// ->middleware(checkAccess::class . ':story_edit')
-// ->middleware(checkAccess::class . ':story_add_store')
