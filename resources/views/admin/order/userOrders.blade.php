@@ -965,6 +965,77 @@
             "'": '&#039;'
         } [char]));
 
+        // ردیف قیمت محصول متغیر (product_featured) را از داده‌ی آیتم پیدا می‌کند.
+        function getVariantRow(cart) {
+            const featuredList = cart.product?.product_featured || cart.product?.product_featureds || [];
+            const matched = Array.isArray(featuredList)
+                ? featuredList.find((row) => Number(row.id) === Number(cart.product_featured_id))
+                : null;
+            const rows = [
+                cart.product_featured,
+                cart.productFeatured,
+                cart.featured,
+                matched,
+                cart.feature_value
+            ].filter(Boolean);
+
+            return rows.find((row) => toNumber(row.third_price) > 0) || rows[0] || null;
+        }
+
+        function getSpecialPriceBadge(cart) {
+            const pack = cart.pack || null;
+            const variant = getVariantRow(cart);
+            const product = cart.product || null;
+
+            let specialPrice = 0;
+            let originalPrice = 0;
+
+            if (pack) {
+                specialPrice = toNumber(pack.third_price);
+                originalPrice = toNumber(pack.primary_price);
+            } else if (variant) {
+                specialPrice = toNumber(variant.third_price);
+                originalPrice = firstPositive([
+                    variant.original_price,
+                    variant.primary_price,
+                    product?.primary_price
+                ]);
+            } else if (product) {
+                specialPrice = toNumber(product.third_price);
+                originalPrice = toNumber(product.primary_price);
+            }
+
+            // فقط زمانی برچسب نمایش داده شود که قیمت ویژه واقعاً کمتر از قیمت اصلی باشد.
+            if (specialPrice <= 0 || originalPrice <= 0 || specialPrice >= originalPrice) {
+                return '';
+            }
+
+            const discountPercent = Math.round(((originalPrice - specialPrice) / originalPrice) * 100);
+            if (discountPercent <= 0) return '';
+
+            return `<div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="inline-flex items-center rounded-md px-2 py-1 text-[10px] font-bold" style="background:#fff1f2;color:#be123c;">قیمت ویژه</span>
+                <span class="text-[10px] font-bold" style="color:#e11d48;">${toFaNum(discountPercent)}٪ تخفیف</span>
+            </div>`;
+        }
+
+        // اگر مقدار ویژگی کد رنگ باشد، به جای کد، خود رنگ نمایش داده می‌شود.
+        function formatOptionHtml(text) {
+            const value = String(text);
+            const hex = '(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![0-9a-z])';
+            let pattern = `#${hex}|(?:rgb|hsl)a?\\([0-9\\s.,%\\/]+\\)`;
+            // کد رنگ بدون # فقط برای ویژگی «رنگ» در نظر گرفته می‌شود.
+            if (/^\s*(رنگ|color)[^:]*:/i.test(value)) {
+                pattern += `|(?<![0-9a-z#])(?:[0-9a-f]{6})(?![0-9a-z])`;
+            }
+
+            return value.split(new RegExp(`(${pattern})`, 'i')).map((part, index) => {
+                if (index % 2 === 0) return escapeHtml(part);
+                const color = /^[0-9a-f]{6}$/i.test(part) ? `#${part}` : part;
+                return `<span role="img" aria-label="رنگ" style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;border:1px solid #cbd5e1;background-color:${color};print-color-adjust:exact;"></span>`;
+            }).join('');
+        }
+
         function showItems(button, orderId) {
             if (button) {
                 button.disabled = true;
@@ -1004,12 +1075,9 @@
                         const title = cart.snapshot_title || (isPack ? (pack.title || pack.name) :
                             product?.title) || 'محصول';
                         const quantity = Number(cart.quantity || 0);
-                        const unitPrice = Number(cart.unit_price ?? (isPack ?
-                            (pack?.secondary_price || pack?.primary_price) :
-                            (cart.feature_value?.special_price ?? cart.feature_value
-                                ?.original_price ?? product?.secondary_price ?? product
-                                ?.primary_price)) ?? 0);
-                        const lineTotal = Number(cart.line_total ?? (unitPrice * quantity));
+                        const specialPriceBadge = getSpecialPriceBadge(cart);
+                        const unitPrice = firstPositive([cart.unit_price]) || getUnitPrice(cart);
+                        const lineTotal = firstPositive([cart.line_total]) || (unitPrice * quantity);
                         calculatedTotal += lineTotal;
 
                         let options = cart.snapshot_options;
@@ -1041,7 +1109,7 @@
                             "{{ asset('storage/default.png') }}";
 
                         const optionHtml = optionText.length ?
-                            `<div class="flex flex-wrap gap-1.5 mt-2">${optionText.map((text) => `<span class="text-[11px] px-2 py-1 rounded-lg" style="background: var(--ecommerce-primary-soft); color: var(--ecommerce-primary-dark);">${escapeHtml(text)}</span>`).join('')}</div>` :
+                            `<div class="flex flex-wrap gap-1.5 mt-2">${optionText.map((text) => `<span class="text-[11px] px-2 py-1 rounded-lg" style="background: var(--ecommerce-primary-soft); color: var(--ecommerce-primary-dark);">${formatOptionHtml(text)}</span>`).join('')}</div>` :
                             '';
 
                         const card = document.createElement('article');
@@ -1056,6 +1124,7 @@
                                         <div class="min-w-0">
                                             <span class="text-[10px]" style="color: var(--ecommerce-text-muted);">${isPack ? 'پکیج' : 'محصول'}</span>
                                             <h3 class="text-sm font-bold leading-6" style="color: var(--ecommerce-text);">${escapeHtml(title)}</h3>
+                                            ${specialPriceBadge}
                                         </div>
                                         <span class="text-[11px] whitespace-nowrap" style="color: var(--ecommerce-text-muted);">${numberFormat.format(quantity)} عدد</span>
                                     </div>
