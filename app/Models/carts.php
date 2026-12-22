@@ -21,6 +21,8 @@ class carts extends Model
         'snapshot_options',
         'snapshot_sku',
         'unit_price',
+        'primary_price',
+        'secendary_price',
         'line_total',
     ];
 

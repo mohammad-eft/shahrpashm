@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_feature_values', function (Blueprint $table) {
-            $table->string('weight')->nullable();
+        Schema::table('carts', function (Blueprint $table) {
+            $table->bigInteger('primary_price')->nullable();
         });
     }
 
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_feature_values', function (Blueprint $table) {
+        Schema::table('carts', function (Blueprint $table) {
             //
         });
     }
