@@ -23,6 +23,7 @@ return new class extends Migration
             $table->bigInteger('special_price')->nullable();
 
             $table->unsignedInteger('sort_order')->default(0);
+            $table->string('weight')->nullable();
 
             $table->timestamps();
 

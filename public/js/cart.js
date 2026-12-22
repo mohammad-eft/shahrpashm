@@ -26,6 +26,17 @@
         } catch (error) { }
     })()
 
+// آیتم‌هایی که از قبل در سبد بوده‌اند هم فیلد جدید را بگیرند
+; (function fillBasketPrices() {
+    ['shahrpashProducts', 'packs'].forEach(key => {
+        try {
+            const list = JSON.parse(localStorage.getItem(key) || '[]')
+            if (!Array.isArray(list)) return
+            localStorage.setItem(key, JSON.stringify(list.map(setBasketPrices)))
+        } catch (error) { }
+    })
+})()
+
 let totalPriceEl = document.getElementById('totalPriceEl')
 let discountEl = document.getElementById('discountEl')
 let addPackToCartBtn = document.getElementById('addPackToCartBtn')
@@ -120,6 +131,19 @@ function normalizePriceFields(item) {
     item.third_price = has ? Number(raw ?? 0) : null
     item.primary_price = Number(item.primary_price ?? item.primaryPrice ?? item.original_price ?? item.price ?? 0)
     item.secondary_price = Number(item.secondary_price ?? item.secondaryPrice ?? item.special_price ?? 0)
+    return item
+}
+
+// قیمت‌های واحدی که در ستون‌های سبد خرید ذخیره می‌شوند (بدون ضرب در تعداد)
+// secendary_price: اول قیمت سوم (حتی صفر)، بعد قیمت دوم، وگرنه null
+function setBasketPrices(item) {
+    const secondary = Number(item.secondary_price ?? 0)
+
+    item.primary_price = Number(item.primary_price ?? 0)
+    item.secendary_price = hasThirdPrice(item)
+        ? Number(item.third_price ?? item.thirdPrice ?? 0)
+        : (secondary > 0 ? secondary : null)
+
     return item
 }
 
@@ -393,7 +417,7 @@ function addToCart(btn) {
                     // برای محصول متغیر، تمام قیمت‌ها فقط متعلق به برگ انتخاب‌شده هستند؛
                     // قیمت‌های محصول مادر نباید به ترکیب انتخاب‌شده نشت کنند.
                     if (originalPrice !== null) response.primary_price = originalPrice
-                    if (specialPrice !== null) response.secondary_price = specialPrice
+                    response.secondary_price = specialPrice ?? 0
                     response.third_price = thirdPrice !== null ? Number(thirdPrice) : null
                     response.has_third_price = thirdPrice !== null
                 } else {
@@ -404,6 +428,7 @@ function addToCart(btn) {
                 }
 
                 response.price = getProductPrice(response)
+                setBasketPrices(response)
 
                 // وزن: اگر از دکمه (محصول ثابت یا ترکیب متغیر) اومده همون، وگرنه از API
                 if (selectedWeight !== null) response.weight = selectedWeight
@@ -441,6 +466,7 @@ function addToCart(btn) {
                         count: response.count,
                         primary_price: response.primary_price,
                         secondary_price: response.secondary_price,
+                        secendary_price: response.secendary_price,
                         third_price: response.third_price,
                         has_third_price: hasThirdPrice(response),
                         price: getProductPrice(response),
@@ -834,6 +860,7 @@ function addPackToCart(btn) {
                 }
 
                 response.price = getPackPrice(response)
+                setBasketPrices(response)
 
                 const existing = packs.find(pck => String(pck.id) === String(response.id))
 

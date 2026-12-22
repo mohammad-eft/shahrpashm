@@ -1110,57 +1110,24 @@
             "'": '&#039;'
         } [char]));
 
-        // ردیف قیمت محصول متغیر (product_featured) را از داده‌ی آیتم پیدا می‌کند.
-        function getVariantRow(cart) {
-            const featuredList = cart.product?.product_featured || cart.product?.product_featureds || [];
-            const matched = Array.isArray(featuredList)
-                ? featuredList.find((row) => Number(row.id) === Number(cart.product_featured_id))
-                : null;
-            const rows = [
-                cart.product_featured,
-                cart.productFeatured,
-                cart.featured,
-                matched,
-                cart.feature_value
-            ].filter(Boolean);
-
-            return rows.find((row) => toNumber(row.third_price) > 0) || rows[0] || null;
-        }
-
+        // درصد و مبلغ تخفیف هر آیتم از قیمت‌های ذخیره‌شده در خود سبد خرید حساب می‌شود.
         function getSpecialPriceBadge(cart) {
-            const pack = cart.pack || null;
-            const variant = getVariantRow(cart);
-            const product = cart.product || null;
+            const secondRaw = cart.secendary_price;
+            // null یعنی قیمت دوم ندارد؛ ولی صفر یعنی رایگان (۱۰۰٪ تخفیف)
+            if (secondRaw === null || secondRaw === undefined || secondRaw === '') return '';
 
-            let specialPrice = 0;
-            let originalPrice = 0;
-
-            if (pack) {
-                specialPrice = toNumber(pack.third_price);
-                originalPrice = toNumber(pack.primary_price);
-            } else if (variant) {
-                specialPrice = toNumber(variant.third_price);
-                originalPrice = firstPositive([
-                    variant.original_price,
-                    variant.primary_price,
-                    product?.primary_price
-                ]);
-            } else if (product) {
-                specialPrice = toNumber(product.third_price);
-                originalPrice = toNumber(product.primary_price);
-            }
-
-            // فقط زمانی برچسب نمایش داده شود که قیمت ویژه واقعاً کمتر از قیمت اصلی باشد.
-            if (specialPrice <= 0 || originalPrice <= 0 || specialPrice >= originalPrice) {
-                return '';
-            }
+            const originalPrice = toNumber(cart.primary_price);
+            const specialPrice = toNumber(secondRaw);
+            if (originalPrice <= 0 || specialPrice < 0 || specialPrice >= originalPrice) return '';
 
             const discountPercent = Math.round(((originalPrice - specialPrice) / originalPrice) * 100);
             if (discountPercent <= 0) return '';
 
+            const discountAmount = (originalPrice - specialPrice) * toNumber(cart.quantity);
+
             return `<div class="flex flex-wrap items-center gap-1.5 mt-1">
                 <span class="inline-flex items-center rounded-md px-2 py-1 text-[10px] font-bold" style="background:#fff1f2;color:#be123c;">قیمت ویژه</span>
-                <span class="text-[10px] font-bold" style="color:#e11d48;">${toFaNum(discountPercent)}٪ تخفیف</span>
+                <span class="text-[10px] font-bold" style="color:#e11d48;">${toFaNum(discountPercent)}٪ تخفیف (${money(discountAmount)})</span>
             </div>`;
         }
 

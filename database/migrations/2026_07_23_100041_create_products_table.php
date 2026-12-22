@@ -19,6 +19,7 @@ return new class extends Migration
             $table->bigInteger('primary_price')->nullable();
             $table->bigInteger('secondary_price')->nullable();
             $table->integer('count');
+            $table->string('weight')->nullable();
             $table->boolean('show_in_home')->default(false);
             $table->timestamps();
         });
