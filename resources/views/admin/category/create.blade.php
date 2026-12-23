@@ -371,7 +371,7 @@
                         @enderror
                     </div>
                 </div>
-                <div class="w-3/12 flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                <div class="lg:w-3/12 flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
                     <span class="text-sm font-semibold text-[#465F56]">نمایش در صفحه اصلی</span>
                     <label for="show_in_home" class="pf-switch mb-0">
                         <input type="checkbox" name="show_in_home" value="1" id="show_in_home" @if (old('show_in_home')) checked @endif>
