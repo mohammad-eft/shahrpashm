@@ -856,7 +856,7 @@
                                 @php
                                     $productId = $product->id;
                                     $productName = $product->title;
-                                    $productPrice = $product->price;
+                                    $productPrice = $product->primary_price;
                                 @endphp
                                 <label class="picker-option"
                                     data-picker-option
