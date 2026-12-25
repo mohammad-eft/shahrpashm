@@ -48,7 +48,7 @@
 
                                     {{-- Phone --}}
                                     <div>
-                                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                                        <label class="flex items-center gap-2 text-sm font-bold text-gray-700 mb-3">
                                             <span class="w-1.5 h-1.5 rounded-full bg-[#79A989]"></span>
                                             شماره تماس
                                         </label>
@@ -71,7 +71,7 @@
 
                                     {{-- Title --}}
                                     <div>
-                                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                                        <label class="flex items-center gap-2 text-sm font-bold text-gray-700 mb-3">
                                             <span class="w-1.5 h-1.5 rounded-full bg-[#79A989]"></span>
                                             عنوان درخواست
                                         </label>
@@ -95,7 +95,7 @@
 
                                     {{-- Description --}}
                                     <div>
-                                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                                        <label class="flex items-center gap-2 text-sm font-bold text-gray-700 mb-3">
                                             <span class="w-1.5 h-1.5 rounded-full bg-[#79A989]"></span>
                                             توضیحات درخواست
                                         </label>
@@ -252,7 +252,7 @@
 
                                     <div class="min-w-0">
                                         <p class="text-xs text-gray-400 mb-1">شماره تماس</p>
-                                        <p class="text-sm font-semibold text-[#254B38]" dir="ltr">
+                                        <p class="text-sm font-bold text-[#254B38]" dir="ltr">
                                             {{$setting['contactUsPhoneNumber'] ?? '09123456789'}}
                                         </p>
                                     </div>
@@ -272,7 +272,7 @@
 
                                     <div class="min-w-0">
                                         <p class="text-xs text-gray-400 mb-1">ایمیل</p>
-                                        <p class="text-sm font-semibold text-[#254B38] break-all">
+                                        <p class="text-sm font-bold text-[#254B38] break-all">
                                             {{$setting['contactUsEmail'] ?? 'example@gamil.com'}}
                                         </p>
                                     </div>
