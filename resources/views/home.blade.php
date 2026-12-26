@@ -943,7 +943,7 @@
         @endif
 
         {{-- NEWSLETTER --}}
-        <section class="w-full py-8">
+        <section class="w-full py-8 hidden">
 
             <div class="w-11/12 mx-auto relative overflow-hidden rounded-[30px] min-h-[190px]">
 
@@ -954,7 +954,7 @@
                 </div>
 
                 {{-- Content --}}
-                {{-- <div class="relative z-10 grid md:grid-cols-3 items-center gap-5 p-7 md:p-10 md:pr-34 min-h-[190px]">
+                <div class="relative z-10 grid md:grid-cols-3 items-center gap-5 p-7 md:p-10 md:pr-34 min-h-[190px]">
 
 
 
@@ -986,7 +986,7 @@
 
                     </div>
 
-                </div> --}}
+                </div>
             </div>
         </section>
 
